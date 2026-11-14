@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 🔑 FIX: Set the exact same background color here -->
+    <item>
+        <color android:color="#070B16" />
+    </item>
+
+    <!-- 🔑 FIX: We REMOVED the <bitmap> tag that was drawing the @mipmap/ic_launcher here -->
+</layer-list>

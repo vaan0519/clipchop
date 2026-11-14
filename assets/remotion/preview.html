@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <!-- MUST BE V7 for TypeScript support -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+
+
+
+    body {
+      background-color: transparent !important;
+      color: white;
+      margin: 0;
+      padding: 0;
+      /* PERMANENTLY DISABLE ALL TOUCH INTERACTION */
+      touch-action: none;
+      pointer-events: none;
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+  }
+  #root {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      /* Ensure the React root doesn't capture events */
+      pointer-events: none;
+  }
+
+
+
+
+        /* This box will pop up if anything crashes */
+        #error-box {
+            position: absolute; z-index: 9999; top: 10px; left: 10px; right: 10px;
+            background: rgba(220, 38, 38, 0.95); color: white; padding: 15px;
+            font-family: monospace; font-size: 14px; border-radius: 8px;
+            display: none; white-space: pre-wrap; word-wrap: break-word;
+        }
+  </style>
+</head>
+<body>
+<div id="error-box"></div>
+<div id="root"></div>
+
+<script>
+  // 1. ERROR HANDLERS
+  function showError(msg) {
+      console.error("WEBVIEW_ERROR: " + msg);
+      var box = document.getElementById('error-box');
+      box.style.display = 'block';
+      box.innerText += msg + '\n\n';
+  }
+
+  window.onerror = function(msg, url, line) { showError("Global Error: " + msg + " (Line " + line + ")"); };
+  window.addEventListener('unhandledrejection', function(event) { showError("Unhandled Promise: " + event.reason); });
+
+  console.log("HTML environment loaded.");
+  window.__moduleCache = {};
+
+  // Default to frame 60 so when the Webview loads, animations are "finished" and visible
+  window.__CURRENT_FRAME = 60;
+  window.RemotionFrameContext = React.createContext(0); // <-- ADD THIS
+
+  // Helper to fix Flutter asset paths inside the Webview
+  function resolveSrc(src) {
+      if (src && src.startsWith('assets/')) return '../../' + src;
+      return src;
+  }
+
+  // NEW: Dispatch a lightweight event to smoothly scrub the animation
+  window.updateFrame = function(frame) {
+      window.__CURRENT_FRAME = frame;
+      window.dispatchEvent(new CustomEvent('frameupdate', { detail: frame }));
+  };
+
+  // 2. THE BUNDLER
+  window.require = function(modulePath) {
+      if (modulePath === 'react') return window.React;
+      if (modulePath === 'react-dom' || modulePath === 'react-dom/client') return window.ReactDOM;
+
+      // THE FIX: Provide the missing Remotion hooks!
+      if (modulePath === 'remotion') {
+          return {
+              // UI Components
+              AbsoluteFill: function(p) { return React.createElement('div', {style: Object.assign({position:'absolute', width:'100%', height:'100%', overflow:'hidden'}, p.style)}, p.children); },
+
+// THE FIX: Sequence now calculates relative time and handles visibility!
+              Sequence: function(p) {
+                  var parentFrame = React.useContext(window.RemotionFrameContext);
+                  var relativeFrame = parentFrame - (p.from || 0);
+                  var isVisible = relativeFrame >= 0 && relativeFrame < (p.durationInFrames || Infinity);
+
+                  return React.createElement(
+                      window.RemotionFrameContext.Provider,
+                      { value: relativeFrame },
+                      React.createElement('div',
+                          {style: Object.assign({position:'absolute', width:'100%', height:'100%', display: isVisible ? 'block' : 'none'}, p.style)},
+                          p.children
+                      )
+                  );
+              },
+
+
+
+              // Removed autoPlay to prevent hardware decoder log spam
+              Video: function(p) { return React.createElement('video', {src: resolveSrc(p.src), style: Object.assign({width:'100%', height:'100%', objectFit:'cover'}, p.style)}); },
+              Audio: function(p) { return React.createElement('audio', {src: resolveSrc(p.src)}); },
+              Img: function(p) { return React.createElement('img', {src: resolveSrc(p.src), style: Object.assign({width:'100%', height:'100%', objectFit:'cover'}, p.style)}); },
+
+              // THE FIX: useCurrentFrame now accurately reads the relative sequence time
+              useCurrentFrame: function() {
+                  return React.useContext(window.RemotionFrameContext);
+              },
+
+              useVideoConfig: function() { return { fps: 30, durationInFrames: 300, width: 1080, height: 1920 }; },
+              interpolate: function(frame, inputRange, outputRange, options) {
+                  var inMin = inputRange[0], inMax = inputRange[inputRange.length - 1];
+                  var outMin = outputRange[0], outMax = outputRange[outputRange.length - 1];
+                  if (frame <= inMin) return outMin;
+                  if (frame >= inMax) return outMax;
+                  var ratio = (frame - inMin) / (inMax - inMin);
+                  if (typeof outMin === 'number' && typeof outMax === 'number') {
+                      return outMin + (outMax - outMin) * ratio;
+                  }
+                  return outMax;
+              },
+              spring: function(config) {
+                  var f = config.frame - (config.delay || 0);
+                  return f <= 0 ? 0 : (f >= 15 ? 1 : (f / 15)); // Simple linear mock for spring
+              },
+              random: function(seed) { return 0.5; },
+              interpolateColors: function(frame, inputRange, outputRange) { return outputRange[outputRange.length - 1]; },
+              Easing: {
+                  linear: function(t) { return t; },
+                  ease: function(t) { return t; },
+                  inOut: function(t) { return t; },
+                  bezier: function() { return function(t){return t;}; }
+              }
+          };
+      }
+
+      if (window.__moduleCache[modulePath]) return window.__moduleCache[modulePath];
+
+      if (modulePath.startsWith('./templates/')) {
+          if (window.__PRELOADED_TEMPLATES__ && window.__PRELOADED_TEMPLATES__[modulePath]) {
+              try {
+                  var rawCode = window.__PRELOADED_TEMPLATES__[modulePath];
+                  var transformed = Babel.transform(rawCode, {
+                      presets: [['env', { modules: 'commonjs' }], 'typescript', ['react', { runtime: 'classic' }]],
+                      filename: 'template.tsx'
+                  }).code;
+
+                  var exports = {};
+                  var module = { exports: exports };
+                  var wrapper = new Function('require', 'module', 'exports', transformed);
+                  wrapper(window.require, module, exports);
+
+var component = module.exports.default || module.exports.App || module.exports; // Added .App fallback
+                  window.__moduleCache[modulePath] = component;
+                  return component;
+              } catch (e) {
+                  showError("Transpile error in " + modulePath + ":\n" + e.message);
+              }
+          } else {
+              showError("File missing from Flutter injection: " + modulePath);
+          }
+      }
+      return {};
+  };
+
+  // 3. EXECUTE DART'S STRING
+  window.renderGeneratedCode = (code) => {
+      // 1. CLEAR PREVIOUS ERRORS
+      var box = document.getElementById('error-box');
+      box.style.display = 'none';
+      box.innerText = '';
+
+      // 2. CLEAR MODULE CACHE (This is the critical fix!)
+      window.__moduleCache = {};
+
+      try {
+          const transformed = Babel.transform(code, {
+              presets: [['env', { modules: 'commonjs' }], 'typescript', ['react', { runtime: 'classic' }]],
+              filename: 'composition.tsx'
+          }).code;
+
+          const module = { exports: {} };
+          const wrapper = new Function('require', 'React', 'ReactDOM', 'TemplateRegistry', 'module', 'exports', transformed);
+          wrapper(window.require, window.React, window.ReactDOM, window.TemplateRegistry, module, module.exports);
+      } catch (e) {
+          showError('CRITICAL RENDER ERROR:\n' + e.message);
+      }
+  };
+</script>
+</body>
+</html>

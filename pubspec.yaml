@@ -1,0 +1,73 @@
+name: ClipChop
+description: Remotion-inspired mobile video studio built with Flutter.
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  open_filex: ^4.5.0
+  file_picker: ^8.1.4
+  video_player: ^2.8.6
+  audio_session: ^0.2.3
+  path_provider: ^2.1.3
+  image: ^4.2.0
+  permission_handler: ^11.4.0
+  youtube_explode_dart: ^2.5.0
+  webview_flutter: ^4.0.0
+  archive: ^4.0.9
+  video_thumbnail: ^0.5.6
+  flutter_tts: ^4.2.5
+  #image_cropper: ^12.2.1
+  #video_editor_2: ^3.1.1
+  pro_video_editor: 2.10.0
+  easy_video_editor: 0.1.6
+  shared_preferences: ^2.5.5
+  ffmpeg_kit_flutter_new: ^4.6.2
+  wechat_assets_picker: ^10.1.3
+  http: any
+  google_mlkit_image_labeling: ^0.14.0
+  share_handler: ^0.0.25
+  gif_view: ^1.0.3
+
+  url_launcher: ^6.3.2
+  speech_to_text: ^7.4.0
+  flutter_colorpicker: ^1.1.0
+  share_plus: ^12.0.2
+  image_picker: ^1.2.3
+  record: ^7.1.1
+  
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  flutter_lints: any
+  flutter_launcher_icons: 0.14.4
+  change_app_package_name: ^1.5.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/tech_bg.mp4
+    - assets/island_aerial.mp4
+    - assets/space_loop.mp4
+    - assets/brand_card.jpg
+    - assets/ambient_bed.mp3
+    - assets/icons/app_icon.png
+    - assets/icons/
+    - assets/remotion/
+    - lib/templates/
+
+
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: "CustomAppIcon" # Give it a custom name instead of 'true'
+  image_path_ios: "assets/icons/app_icon.png" # Explicit iOS path
+  image_path_android: "assets/icons/app_icon.png" # Explicit Android path
+  remove_alpha_ios: true

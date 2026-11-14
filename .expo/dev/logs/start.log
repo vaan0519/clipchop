@@ -1,0 +1,324 @@
+{"_e":"root:init","_t":1781463372431,"format":"v0-jsonl","version":"56.1.15"}
+{"_e":"env:mode","_t":1781463372432,"nodeEnv":"development","babelEnv":"development","mode":"development"}
+{"_e":"env:load","_t":1781463372433,"mode":"development","files":[],"env":{}}
+{"_e":"devserver:start","_t":1781463372570,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../../../app","serverComponents":false,"serverActions":false,"serverRendering":false,"apiRoutes":false,"exporting":false}
+{"_e":"metro:config","_t":1781463372774,"serverRoot":"../../..","projectRoot":"../../..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"metro:instantiate","_t":1781463373255,"atlas":false,"workers":7,"host":"::","port":8081}
+{"_e":"metro:client_log","_t":1781463414769,"level":"error","data":["Project is incompatible with this version of Expo Go\n\nThis project requires a newer version of Expo Go.\n\nHow to fix this error:\nDownload the latest version of Expo Go from the Play Store."]}
+{"_e":"root:init","_t":1781463763665,"format":"v0-jsonl","version":"56.1.15"}
+{"_e":"env:mode","_t":1781463763666,"nodeEnv":"development","babelEnv":"development","mode":"development"}
+{"_e":"env:load","_t":1781463763667,"mode":"development","files":[],"env":{}}
+{"_e":"devserver:start","_t":1781463763816,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../../../app","serverComponents":false,"serverActions":false,"serverRendering":false,"apiRoutes":false,"exporting":false}
+{"_e":"metro:config","_t":1781463764046,"serverRoot":"../../..","projectRoot":"../../..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"metro:instantiate","_t":1781463764384,"atlas":false,"workers":7,"host":"::","port":8081}
+{"_e":"root:init","_t":1781463776341,"format":"v0-jsonl","version":"56.1.15"}
+{"_e":"env:mode","_t":1781463776341,"nodeEnv":"development","babelEnv":"development","mode":"development"}
+{"_e":"env:load","_t":1781463776342,"mode":"development","files":[],"env":{}}
+{"_e":"devserver:start","_t":1781463776459,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../../../app","serverComponents":false,"serverActions":false,"serverRendering":false,"apiRoutes":false,"exporting":false}
+{"_e":"metro:config","_t":1781463776643,"serverRoot":"../../..","projectRoot":"../../..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"metro:instantiate","_t":1781463776938,"atlas":false,"workers":7,"host":"::","port":8081}
+{"_e":"metro:client_log","_t":1781463839281,"level":"error","data":["Project is incompatible with this version of Expo Go\n\nThis project requires a newer version of Expo Go.\n\nHow to fix this error:\nDownload the latest version of Expo Go from the Play Store."]}
+{"_e":"metro:bundling:started","_t":1781463899075,"id":"1","platform":"ios","environment":null,"entry":"index.ts"}
+{"_e":"metro:bundling:progress","_t":1781463899075,"id":"1","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1781463899081,"id":"1","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1781463899616,"id":"1","progress":0.010000000000000002,"total":1,"current":1}
+{"_e":"metro:bundling:progress","_t":1781463899716,"id":"1","progress":0.04000000000000001,"total":5,"current":2}
+{"_e":"metro:bundling:progress","_t":1781463899767,"id":"1","progress":0.09,"total":5,"current":3}
+{"_e":"metro:bundling:progress","_t":1781463899870,"id":"1","progress":0.09,"total":17,"current":4}
+{"_e":"metro:bundling:progress","_t":1781463899943,"id":"1","progress":0.09,"total":17,"current":5}
+{"_e":"metro:bundling:progress","_t":1781463900043,"id":"1","progress":0.09,"total":110,"current":10}
+{"_e":"metro:bundling:progress","_t":1781463900164,"id":"1","progress":0.09,"total":111,"current":13}
+{"_e":"metro:bundling:progress","_t":1781463900265,"id":"1","progress":0.09,"total":123,"current":19}
+{"_e":"metro:bundling:progress","_t":1781463900366,"id":"1","progress":0.09,"total":143,"current":32}
+{"_e":"metro:bundling:progress","_t":1781463900467,"id":"1","progress":0.09,"total":153,"current":43}
+{"_e":"metro:bundling:progress","_t":1781463900567,"id":"1","progress":0.14163487108336223,"total":186,"current":70}
+{"_e":"metro:bundling:progress","_t":1781463900668,"id":"1","progress":0.2169262525802214,"total":219,"current":102}
+{"_e":"metro:bundling:progress","_t":1781463900771,"id":"1","progress":0.2573525494165912,"total":274,"current":139}
+{"_e":"metro:bundling:progress","_t":1781463900872,"id":"1","progress":0.3319591245997982,"total":302,"current":174}
+{"_e":"metro:bundling:progress","_t":1781463900972,"id":"1","progress":0.36,"total":345,"current":207}
+{"_e":"metro:bundling:progress","_t":1781463901076,"id":"1","progress":0.3618532787914433,"total":389,"current":234}
+{"_e":"metro:bundling:progress","_t":1781463901220,"id":"1","progress":0.4210127614940854,"total":393,"current":255}
+{"_e":"metro:bundling:progress","_t":1781463901321,"id":"1","progress":0.4498414131524486,"total":413,"current":277}
+{"_e":"metro:bundling:progress","_t":1781463901429,"id":"1","progress":0.5175715542673774,"total":417,"current":300}
+{"_e":"metro:bundling:progress","_t":1781463901535,"id":"1","progress":0.5703946403247102,"total":429,"current":324}
+{"_e":"metro:bundling:progress","_t":1781463901635,"id":"1","progress":0.6356829802775749,"total":444,"current":354}
+{"_e":"metro:bundling:progress","_t":1781463901736,"id":"1","progress":0.6678228696959186,"total":465,"current":380}
+{"_e":"metro:bundling:progress","_t":1781463901836,"id":"1","progress":0.7095091337959057,"total":482,"current":406}
+{"_e":"metro:bundling:progress","_t":1781463901937,"id":"1","progress":0.7532264194593166,"total":492,"current":427}
+{"_e":"metro:bundling:progress","_t":1781463902037,"id":"1","progress":0.7909185495265355,"total":497,"current":442}
+{"_e":"metro:bundling:progress","_t":1781463902141,"id":"1","progress":0.8145678252377749,"total":513,"current":463}
+{"_e":"metro:bundling:progress","_t":1781463902241,"id":"1","progress":0.8359183673469387,"total":525,"current":480}
+{"_e":"metro:bundling:progress","_t":1781463902342,"id":"1","progress":0.8359183673469387,"total":536,"current":487}
+{"_e":"metro:bundling:progress","_t":1781463902445,"id":"1","progress":0.8478916326662121,"total":543,"current":500}
+{"_e":"metro:bundling:progress","_t":1781463902546,"id":"1","progress":0.8513049272811967,"total":556,"current":513}
+{"_e":"metro:bundling:progress","_t":1781463902648,"id":"1","progress":0.882865516817102,"total":563,"current":529}
+{"_e":"metro:bundling:progress","_t":1781463902753,"id":"1","progress":0.9105460226145605,"total":568,"current":542}
+{"_e":"metro:bundling:progress","_t":1781463902856,"id":"1","progress":0.9132313713613438,"total":586,"current":560}
+{"_e":"metro:bundling:progress","_t":1781463902957,"id":"1","progress":0.9563445280049349,"total":589,"current":576}
+{"_e":"metro:bundling:progress","_t":1781463903057,"id":"1","progress":0.993333351913735,"total":599,"current":597}
+{"_e":"metro:bundling:progress","_t":1781463903600,"id":"1","progress":0.9966638888966307,"total":599,"current":598}
+{"_e":"metro:bundling:progress","_t":1781463903702,"id":"1","progress":0.9966638888966307,"total":640,"current":615}
+{"_e":"metro:bundling:progress","_t":1781463903801,"id":"1","progress":0.9966638888966307,"total":677,"current":651}
+{"_e":"metro:bundling:progress","_t":1781463903902,"id":"1","progress":0.9971077383183833,"total":691,"current":690}
+{"_e":"metro:bundling:progress","_t":1781463904538,"id":"1","progress":0.999,"total":691,"current":691}
+{"_e":"metro:bundling:progress","_t":1781463904638,"id":"1","progress":0.999,"total":702,"current":702}
+{"_e":"metro:bundling:done","_t":1781463904782,"id":"1","total":702,"ms":5706.433666}
+{"_e":"root:init","_t":1781463935365,"format":"v0-jsonl","version":"56.1.15"}
+{"_e":"env:mode","_t":1781463935365,"nodeEnv":"development","babelEnv":"development","mode":"development"}
+{"_e":"env:load","_t":1781463935367,"mode":"development","files":[],"env":{}}
+{"_e":"devserver:start","_t":1781463935536,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../../../app","serverComponents":false,"serverActions":false,"serverRendering":false,"apiRoutes":false,"exporting":false}
+{"_e":"metro:config","_t":1781463935803,"serverRoot":"../../..","projectRoot":"../../..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"metro:instantiate","_t":1781463936263,"atlas":false,"workers":7,"host":"::","port":8081}
+{"_e":"root:init","_t":1781464994803,"format":"v0-jsonl","version":"56.1.15"}
+{"_e":"env:mode","_t":1781464994804,"nodeEnv":"development","babelEnv":"development","mode":"development"}
+{"_e":"env:load","_t":1781464994805,"mode":"development","files":[],"env":{}}
+{"_e":"devserver:start","_t":1781464994966,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../../../app","serverComponents":false,"serverActions":false,"serverRendering":false,"apiRoutes":false,"exporting":false}
+{"_e":"metro:config","_t":1781464995195,"serverRoot":"../../..","projectRoot":"../../..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"metro:instantiate","_t":1781464995564,"atlas":false,"workers":7,"host":"::","port":8081}
+{"_e":"root:init","_t":1781465012487,"format":"v0-jsonl","version":"56.1.15"}
+{"_e":"env:mode","_t":1781465012487,"nodeEnv":"development","babelEnv":"development","mode":"development"}
+{"_e":"env:load","_t":1781465012489,"mode":"development","files":[],"env":{}}
+{"_e":"devserver:start","_t":1781465012608,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../../../app","serverComponents":false,"serverActions":false,"serverRendering":false,"apiRoutes":false,"exporting":false}
+{"_e":"metro:config","_t":1781465012836,"serverRoot":"../../..","projectRoot":"../../..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"metro:instantiate","_t":1781465013135,"atlas":false,"workers":7,"host":"::","port":8081}
+{"_e":"root:init","_t":1781465024633,"format":"v0-jsonl","version":"56.1.15"}
+{"_e":"env:mode","_t":1781465024634,"nodeEnv":"development","babelEnv":"development","mode":"development"}
+{"_e":"env:load","_t":1781465024635,"mode":"development","files":[],"env":{}}
+{"_e":"devserver:start","_t":1781465024754,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../../../app","serverComponents":false,"serverActions":false,"serverRendering":false,"apiRoutes":false,"exporting":false}
+{"_e":"metro:config","_t":1781465024933,"serverRoot":"../../..","projectRoot":"../../..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"metro:instantiate","_t":1781465025226,"atlas":false,"workers":7,"host":"::","port":8081}
+{"_e":"root:init","_t":1781465131862,"format":"v0-jsonl","version":"56.1.15"}
+{"_e":"env:mode","_t":1781465131863,"nodeEnv":"development","babelEnv":"development","mode":"development"}
+{"_e":"env:load","_t":1781465131864,"mode":"development","files":[],"env":{}}
+{"_e":"devserver:start","_t":1781465132005,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../../../app","serverComponents":false,"serverActions":false,"serverRendering":false,"apiRoutes":false,"exporting":false}
+{"_e":"metro:config","_t":1781465132210,"serverRoot":"../../..","projectRoot":"../../..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"metro:instantiate","_t":1781465132579,"atlas":false,"workers":7,"host":"::","port":8081}
+{"_e":"metro:bundling:started","_t":1781465221568,"id":"1","platform":"ios","environment":null,"entry":"index.ts"}
+{"_e":"metro:bundling:progress","_t":1781465221573,"id":"1","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1781465221589,"id":"1","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1781465221726,"id":"1","progress":0.05389030612244898,"total":56,"current":13}
+{"_e":"metro:bundling:progress","_t":1781465221827,"id":"1","progress":0.12187948601239453,"total":169,"current":59}
+{"_e":"metro:bundling:progress","_t":1781465221927,"id":"1","progress":0.16000000000000003,"total":220,"current":88}
+{"_e":"metro:bundling:progress","_t":1781465222027,"id":"1","progress":0.36848390817503496,"total":313,"current":190}
+{"_e":"metro:bundling:progress","_t":1781465222132,"id":"1","progress":0.4760678327111893,"total":429,"current":296}
+{"_e":"metro:bundling:progress","_t":1781465222232,"id":"1","progress":0.5990561963257123,"total":469,"current":363}
+{"_e":"metro:bundling:progress","_t":1781465222342,"id":"1","progress":0.6731534468556186,"total":479,"current":393}
+{"_e":"metro:bundling:progress","_t":1781465222441,"id":"1","progress":0.8428988662131519,"total":525,"current":482}
+{"_e":"metro:bundling:progress","_t":1781465222541,"id":"1","progress":0.8428988662131519,"total":541,"current":493}
+{"_e":"metro:bundling:progress","_t":1781465222642,"id":"1","progress":0.8702545613977919,"total":581,"current":542}
+{"_e":"metro:bundling:progress","_t":1781465222743,"id":"1","progress":0.9091400757166036,"total":645,"current":615}
+{"_e":"metro:bundling:progress","_t":1781465222853,"id":"1","progress":0.9275084055340159,"total":677,"current":652}
+{"_e":"metro:bundling:progress","_t":1781465222953,"id":"1","progress":0.9971160793671616,"total":693,"current":692}
+{"_e":"metro:bundling:done","_t":1781465223092,"id":"1","total":693,"ms":1520.817625}
+{"_e":"metro:server_log","_t":1781465253493,"level":"info","data":["Launching DevTools..."]}
+{"_e":"root:init","_t":1781466683048,"format":"v0-jsonl","version":"56.1.15"}
+{"_e":"env:mode","_t":1781466683049,"nodeEnv":"development","babelEnv":"development","mode":"development"}
+{"_e":"env:load","_t":1781466683051,"mode":"development","files":[],"env":{}}
+{"_e":"devserver:start","_t":1781466683211,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../../../app","serverComponents":false,"serverActions":false,"serverRendering":false,"apiRoutes":false,"exporting":false}
+{"_e":"metro:config","_t":1781466683460,"serverRoot":"../../..","projectRoot":"../../..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"metro:instantiate","_t":1781466683829,"atlas":false,"workers":7,"host":"::","port":8081}
+{"_e":"metro:bundling:started","_t":1781466687631,"id":"1","platform":"ios","environment":null,"entry":"index.ts"}
+{"_e":"metro:bundling:progress","_t":1781466687631,"id":"1","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1781466687633,"id":"1","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1781466687768,"id":"1","progress":0.12311480455524776,"total":57,"current":20}
+{"_e":"metro:bundling:progress","_t":1781466687868,"id":"1","progress":0.3036234902124114,"total":294,"current":162}
+{"_e":"metro:bundling:progress","_t":1781466687968,"id":"1","progress":0.7487546855476885,"total":490,"current":424}
+{"_e":"metro:bundling:progress","_t":1781466688068,"id":"1","progress":0.901226232173436,"total":671,"current":637}
+{"_e":"metro:bundling:done","_t":1781466688133,"id":"1","total":671,"ms":501.705583}
+{"_e":"metro:bundling:started","_t":1781466700611,"id":"2","platform":"ios","environment":null,"entry":"index.ts"}
+{"_e":"metro:bundling:progress","_t":1781466700611,"id":"2","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:done","_t":1781466700658,"id":"2","total":1,"ms":47.413709}
+{"_e":"metro:bundling:started","_t":1781466817068,"id":"3","platform":"ios","environment":null,"entry":"index.ts"}
+{"_e":"metro:bundling:started","_t":1781466830916,"id":"4","platform":"ios","environment":null,"entry":"index.ts"}
+{"_e":"metro:server_log","_t":1781475075652,"level":"error","data":["[timeout] connection terminated with Device for app='%s' on device='%s' after not responding for %s seconds.","host.exp.Exponent","iPhone 15 Pro Max","60"]}
+{"_e":"metro:server_log","_t":1781476028698,"level":"error","data":["[timeout] connection terminated with Device for app='%s' on device='%s' after not responding for %s seconds.","host.exp.Exponent","iPhone 15 Pro Max","60"]}
+{"_e":"metro:server_log","_t":1781477031650,"level":"error","data":["[timeout] connection terminated with Device for app='%s' on device='%s' after not responding for %s seconds.","host.exp.Exponent","iPhone 15 Pro Max","60"]}
+{"_e":"metro:server_log","_t":1781478004457,"level":"error","data":["[timeout] connection terminated with Device for app='%s' on device='%s' after not responding for %s seconds.","host.exp.Exponent","iPhone 15 Pro Max","60"]}
+{"_e":"metro:server_log","_t":1781478976378,"level":"error","data":["[timeout] connection terminated with Device for app='%s' on device='%s' after not responding for %s seconds.","host.exp.Exponent","iPhone 15 Pro Max","60"]}
+{"_e":"metro:server_log","_t":1781479949282,"level":"error","data":["[timeout] connection terminated with Device for app='%s' on device='%s' after not responding for %s seconds.","host.exp.Exponent","iPhone 15 Pro Max","60"]}
+{"_e":"metro:server_log","_t":1781480921619,"level":"error","data":["[timeout] connection terminated with Device for app='%s' on device='%s' after not responding for %s seconds.","host.exp.Exponent","iPhone 15 Pro Max","60"]}
+{"_e":"metro:server_log","_t":1781481403622,"level":"error","data":["[timeout] connection terminated with Device for app='%s' on device='%s' after not responding for %s seconds.","host.exp.Exponent","iPhone 15 Pro Max","60"]}
+{"_e":"metro:server_log","_t":1781482376519,"level":"error","data":["[timeout] connection terminated with Device for app='%s' on device='%s' after not responding for %s seconds.","host.exp.Exponent","iPhone 15 Pro Max","60"]}
+{"_e":"metro:server_log","_t":1781483349323,"level":"error","data":["[timeout] connection terminated with Device for app='%s' on device='%s' after not responding for %s seconds.","host.exp.Exponent","iPhone 15 Pro Max","60"]}
+{"_e":"metro:server_log","_t":1781484322129,"level":"error","data":["[timeout] connection terminated with Device for app='%s' on device='%s' after not responding for %s seconds.","host.exp.Exponent","iPhone 15 Pro Max","60"]}
+{"_e":"metro:server_log","_t":1781485063623,"level":"error","data":["[timeout] connection terminated with Device for app='%s' on device='%s' after not responding for %s seconds.","host.exp.Exponent","iPhone 15 Pro Max","60"]}
+{"_e":"metro:server_log","_t":1781486036447,"level":"error","data":["[timeout] connection terminated with Device for app='%s' on device='%s' after not responding for %s seconds.","host.exp.Exponent","iPhone 15 Pro Max","60"]}
+{"_e":"metro:server_log","_t":1781487009277,"level":"error","data":["[timeout] connection terminated with Device for app='%s' on device='%s' after not responding for %s seconds.","host.exp.Exponent","iPhone 15 Pro Max","60"]}
+{"_e":"metro:server_log","_t":1781487982089,"level":"error","data":["[timeout] connection terminated with Device for app='%s' on device='%s' after not responding for %s seconds.","host.exp.Exponent","iPhone 15 Pro Max","60"]}
+{"_e":"metro:server_log","_t":1781488723603,"level":"error","data":["[timeout] connection terminated with Device for app='%s' on device='%s' after not responding for %s seconds.","host.exp.Exponent","iPhone 15 Pro Max","60"]}
+{"_e":"metro:server_log","_t":1781489695530,"level":"error","data":["[timeout] connection terminated with Device for app='%s' on device='%s' after not responding for %s seconds.","host.exp.Exponent","iPhone 15 Pro Max","60"]}
+{"_e":"metro:server_log","_t":1781490668297,"level":"error","data":["[timeout] connection terminated with Device for app='%s' on device='%s' after not responding for %s seconds.","host.exp.Exponent","iPhone 15 Pro Max","60"]}
+{"_e":"metro:server_log","_t":1781491641111,"level":"error","data":["[timeout] connection terminated with Device for app='%s' on device='%s' after not responding for %s seconds.","host.exp.Exponent","iPhone 15 Pro Max","60"]}
+{"_e":"metro:server_log","_t":1781492383609,"level":"error","data":["[timeout] connection terminated with Device for app='%s' on device='%s' after not responding for %s seconds.","host.exp.Exponent","iPhone 15 Pro Max","60"]}
+{"_e":"metro:server_log","_t":1781493356443,"level":"error","data":["[timeout] connection terminated with Device for app='%s' on device='%s' after not responding for %s seconds.","host.exp.Exponent","iPhone 15 Pro Max","60"]}
+{"_e":"metro:server_log","_t":1781494316631,"level":"error","data":["[timeout] connection terminated with Device for app='%s' on device='%s' after not responding for %s seconds.","host.exp.Exponent","iPhone 15 Pro Max","60"]}
+{"_e":"metro:server_log","_t":1781495319686,"level":"error","data":["[timeout] connection terminated with Device for app='%s' on device='%s' after not responding for %s seconds.","host.exp.Exponent","iPhone 15 Pro Max","60"]}
+{"_e":"metro:server_log","_t":1781496043605,"level":"error","data":["[timeout] connection terminated with Device for app='%s' on device='%s' after not responding for %s seconds.","host.exp.Exponent","iPhone 15 Pro Max","60"]}
+{"_e":"metro:server_log","_t":1781497016391,"level":"error","data":["[timeout] connection terminated with Device for app='%s' on device='%s' after not responding for %s seconds.","host.exp.Exponent","iPhone 15 Pro Max","60"]}
+{"_e":"metro:server_log","_t":1781497989225,"level":"error","data":["[timeout] connection terminated with Device for app='%s' on device='%s' after not responding for %s seconds.","host.exp.Exponent","iPhone 15 Pro Max","60"]}
+{"_e":"metro:server_log","_t":1781498962127,"level":"error","data":["[timeout] connection terminated with Device for app='%s' on device='%s' after not responding for %s seconds.","host.exp.Exponent","iPhone 15 Pro Max","60"]}
+{"_e":"metro:server_log","_t":1781499703588,"level":"error","data":["[timeout] connection terminated with Device for app='%s' on device='%s' after not responding for %s seconds.","host.exp.Exponent","iPhone 15 Pro Max","60"]}
+{"_e":"metro:server_log","_t":1781500675512,"level":"error","data":["[timeout] connection terminated with Device for app='%s' on device='%s' after not responding for %s seconds.","host.exp.Exponent","iPhone 15 Pro Max","60"]}
+{"_e":"metro:server_log","_t":1781501647473,"level":"error","data":["[timeout] connection terminated with Device for app='%s' on device='%s' after not responding for %s seconds.","host.exp.Exponent","iPhone 15 Pro Max","60"]}
+{"_e":"metro:server_log","_t":1781502620426,"level":"error","data":["[timeout] connection terminated with Device for app='%s' on device='%s' after not responding for %s seconds.","host.exp.Exponent","iPhone 15 Pro Max","60"]}
+{"_e":"metro:server_log","_t":1781503363575,"level":"error","data":["[timeout] connection terminated with Device for app='%s' on device='%s' after not responding for %s seconds.","host.exp.Exponent","iPhone 15 Pro Max","60"]}
+{"_e":"metro:server_log","_t":1781504336398,"level":"error","data":["[timeout] connection terminated with Device for app='%s' on device='%s' after not responding for %s seconds.","host.exp.Exponent","iPhone 15 Pro Max","60"]}
+{"_e":"metro:server_log","_t":1781504661602,"level":"error","data":["[timeout] connection terminated with Device for app='%s' on device='%s' after not responding for %s seconds.","host.exp.Exponent","iPhone 15 Pro Max","60"]}
+{"_e":"metro:server_log","_t":1781505634397,"level":"error","data":["[timeout] connection terminated with Device for app='%s' on device='%s' after not responding for %s seconds.","host.exp.Exponent","iPhone 15 Pro Max","60"]}
+{"_e":"metro:server_log","_t":1781506601610,"level":"error","data":["[timeout] connection terminated with Device for app='%s' on device='%s' after not responding for %s seconds.","host.exp.Exponent","iPhone 15 Pro Max","60"]}
+{"_e":"metro:server_log","_t":1781507023584,"level":"error","data":["[timeout] connection terminated with Device for app='%s' on device='%s' after not responding for %s seconds.","host.exp.Exponent","iPhone 15 Pro Max","60"]}
+{"_e":"metro:server_log","_t":1781509749060,"level":"error","data":["[timeout] connection terminated with Device for app='%s' on device='%s' after not responding for %s seconds.","host.exp.Exponent","iPhone 15 Pro Max","60"]}
+{"_e":"root:init","_t":1781795472921,"format":"v0-jsonl","version":"56.1.15"}
+{"_e":"env:mode","_t":1781795472922,"nodeEnv":"development","babelEnv":"development","mode":"development"}
+{"_e":"env:load","_t":1781795472923,"mode":"development","files":[],"env":{}}
+{"_e":"devserver:start","_t":1781795473069,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../../../app","serverComponents":false,"serverActions":false,"serverRendering":false,"apiRoutes":false,"exporting":false}
+{"_e":"metro:config","_t":1781795473286,"serverRoot":"../../..","projectRoot":"../../..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"metro:instantiate","_t":1781795473648,"atlas":false,"workers":7,"host":"::","port":8081}
+{"_e":"metro:bundling:started","_t":1781795485003,"id":"1","platform":"ios","environment":null,"entry":"index.ts"}
+{"_e":"metro:bundling:progress","_t":1781795485003,"id":"1","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1781795485006,"id":"1","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1781795485544,"id":"1","progress":0.010000000000000002,"total":1,"current":1}
+{"_e":"metro:bundling:progress","_t":1781795485645,"id":"1","progress":0.09,"total":9,"current":3}
+{"_e":"metro:bundling:progress","_t":1781795486243,"id":"1","progress":0.16000000000000003,"total":9,"current":4}
+{"_e":"metro:bundling:progress","_t":1781795486346,"id":"1","progress":0.16000000000000003,"total":18,"current":7}
+{"_e":"metro:bundling:progress","_t":1781795486452,"id":"1","progress":0.16000000000000003,"total":51,"current":16}
+{"_e":"metro:bundling:progress","_t":1781795486557,"id":"1","progress":0.16000000000000003,"total":67,"current":21}
+{"_e":"metro:bundling:progress","_t":1781795486661,"id":"1","progress":0.16683197778218609,"total":71,"current":29}
+{"_e":"metro:bundling:progress","_t":1781795486762,"id":"1","progress":0.28444444444444444,"total":75,"current":40}
+{"_e":"metro:bundling:progress","_t":1781795486862,"id":"1","progress":0.28444444444444444,"total":173,"current":48}
+{"_e":"metro:bundling:progress","_t":1781795486965,"id":"1","progress":0.28444444444444444,"total":204,"current":64}
+{"_e":"metro:bundling:progress","_t":1781795487067,"id":"1","progress":0.28444444444444444,"total":212,"current":82}
+{"_e":"metro:bundling:progress","_t":1781795487168,"id":"1","progress":0.28444444444444444,"total":230,"current":94}
+{"_e":"metro:bundling:progress","_t":1781795487268,"id":"1","progress":0.28444444444444444,"total":238,"current":101}
+{"_e":"metro:bundling:progress","_t":1781795487369,"id":"1","progress":0.28444444444444444,"total":238,"current":102}
+{"_e":"metro:bundling:progress","_t":1781795487382,"id":"1","progress":0.28444444444444444,"total":238,"current":103}
+{"_e":"metro:bundling:progress","_t":1781795487484,"id":"1","progress":0.28444444444444444,"total":272,"current":125}
+{"_e":"metro:bundling:progress","_t":1781795487585,"id":"1","progress":0.28444444444444444,"total":293,"current":150}
+{"_e":"metro:bundling:progress","_t":1781795487686,"id":"1","progress":0.32653061224489793,"total":315,"current":180}
+{"_e":"metro:bundling:progress","_t":1781795487787,"id":"1","progress":0.38340250553537375,"total":323,"current":200}
+{"_e":"metro:bundling:progress","_t":1781795487888,"id":"1","progress":0.437756135851261,"total":331,"current":219}
+{"_e":"metro:bundling:progress","_t":1781795487989,"id":"1","progress":0.45889698231009357,"total":372,"current":252}
+{"_e":"metro:bundling:progress","_t":1781795488088,"id":"1","progress":0.45889698231009357,"total":428,"current":289}
+{"_e":"metro:bundling:progress","_t":1781795488188,"id":"1","progress":0.4868938271604939,"total":450,"current":314}
+{"_e":"metro:bundling:progress","_t":1781795488288,"id":"1","progress":0.49705449834561727,"total":478,"current":337}
+{"_e":"metro:bundling:progress","_t":1781795488390,"id":"1","progress":0.5339063201433049,"total":479,"current":350}
+{"_e":"metro:bundling:progress","_t":1781795488490,"id":"1","progress":0.6028323088108929,"total":492,"current":382}
+{"_e":"metro:bundling:progress","_t":1781795488591,"id":"1","progress":0.6670529039221601,"total":502,"current":410}
+{"_e":"metro:bundling:progress","_t":1781795488692,"id":"1","progress":0.7440708583415885,"total":524,"current":452}
+{"_e":"metro:bundling:progress","_t":1781795488794,"id":"1","progress":0.8211827983484049,"total":533,"current":483}
+{"_e":"metro:bundling:progress","_t":1781795488894,"id":"1","progress":0.8279360441522604,"total":555,"current":505}
+{"_e":"metro:bundling:progress","_t":1781795488994,"id":"1","progress":0.8617811384419777,"total":572,"current":531}
+{"_e":"metro:bundling:progress","_t":1781795489096,"id":"1","progress":0.8917983557467816,"total":593,"current":560}
+{"_e":"metro:bundling:progress","_t":1781795489199,"id":"1","progress":0.9609158587257618,"total":608,"current":596}
+{"_e":"metro:bundling:progress","_t":1781795489301,"id":"1","progress":0.993453372749261,"total":610,"current":608}
+{"_e":"metro:bundling:progress","_t":1781795489861,"id":"1","progress":0.9967239989250202,"total":610,"current":609}
+{"_e":"metro:bundling:progress","_t":1781795489961,"id":"1","progress":0.9967239989250202,"total":673,"current":643}
+{"_e":"metro:bundling:progress","_t":1781795490063,"id":"1","progress":0.9967239989250202,"total":702,"current":692}
+{"_e":"metro:bundling:progress","_t":1781795490163,"id":"1","progress":0.9971530263553054,"total":702,"current":701}
+{"_e":"metro:bundling:progress","_t":1781795490696,"id":"1","progress":0.999,"total":702,"current":702}
+{"_e":"metro:bundling:progress","_t":1781795490796,"id":"1","progress":0.999,"total":713,"current":713}
+{"_e":"metro:bundling:done","_t":1781795490915,"id":"1","total":713,"ms":5912.647125}
+{"_e":"metro:client_log","_t":1781799008533,"level":"error","data":["Text strings must be rendered within a <Text> component."]}
+{"_e":"metro:client_log","_t":1781799008542,"level":"error","data":["Text strings must be rendered within a <Text> component."]}
+{"_e":"root:init","_t":1781800868323,"format":"v0-jsonl","version":"56.1.15"}
+{"_e":"env:mode","_t":1781800868323,"nodeEnv":"development","babelEnv":"development","mode":"development"}
+{"_e":"env:load","_t":1781800868325,"mode":"development","files":[],"env":{}}
+{"_e":"devserver:start","_t":1781800868462,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../../../app","serverComponents":false,"serverActions":false,"serverRendering":false,"apiRoutes":false,"exporting":false}
+{"_e":"metro:config","_t":1781800868697,"serverRoot":"../../..","projectRoot":"../../..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"metro:instantiate","_t":1781800869078,"atlas":false,"workers":7,"host":"::","port":8081}
+{"_e":"metro:bundling:started","_t":1781801075660,"id":"1","platform":"ios","environment":null,"entry":"index.ts"}
+{"_e":"metro:bundling:progress","_t":1781801075661,"id":"1","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1781801075662,"id":"1","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1781801075762,"id":"1","progress":0.27157310057528267,"total":284,"current":148}
+{"_e":"metro:bundling:progress","_t":1781801075863,"id":"1","progress":0.7216239770432564,"total":485,"current":412}
+{"_e":"metro:bundling:progress","_t":1781801075963,"id":"1","progress":0.930153086419753,"total":675,"current":651}
+{"_e":"metro:bundling:progress","_t":1781801076063,"id":"1","progress":0.997111914865181,"total":692,"current":691}
+{"_e":"metro:bundling:progress","_t":1781801076201,"id":"1","progress":0.999,"total":692,"current":692}
+{"_e":"metro:bundling:done","_t":1781801076253,"id":"1","total":692,"ms":592.564875}
+{"_e":"metro:bundling:started","_t":1781801115984,"id":"2","platform":"ios","environment":null,"entry":"index.ts"}
+{"_e":"metro:bundling:progress","_t":1781801115984,"id":"2","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:done","_t":1781801116039,"id":"2","total":1,"ms":54.71675}
+{"_e":"metro:bundling:started","_t":1781801326972,"id":"3","platform":"ios","environment":null,"entry":"index.ts"}
+{"_e":"metro:bundling:progress","_t":1781801326973,"id":"3","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:done","_t":1781801327023,"id":"3","total":1,"ms":50.796458}
+{"_e":"metro:bundling:started","_t":1781801448856,"id":"4","platform":"ios","environment":null,"entry":"index.ts"}
+{"_e":"metro:bundling:progress","_t":1781801448857,"id":"4","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:done","_t":1781801448909,"id":"4","total":1,"ms":52.047209}
+{"_e":"metro:client_log","_t":1781803309741,"level":"error","data":["Text strings must be rendered within a <Text> component."]}
+{"_e":"metro:client_log","_t":1781803309753,"level":"error","data":["Text strings must be rendered within a <Text> component."]}
+{"_e":"metro:client_log","_t":1781803309753,"level":"error","data":["Text strings must be rendered within a <Text> component."]}
+{"_e":"metro:client_log","_t":1781803309754,"level":"error","data":["Text strings must be rendered within a <Text> component."]}
+{"_e":"metro:client_log","_t":1781803309754,"level":"error","data":["Text strings must be rendered within a <Text> component."]}
+{"_e":"metro:client_log","_t":1781803373570,"level":"error","data":["Text strings must be rendered within a <Text> component."]}
+{"_e":"metro:bundling:started","_t":1781803764515,"id":"b","platform":"ios","environment":null,"entry":"index.ts"}
+{"_e":"metro:bundling:progress","_t":1781803764515,"id":"b","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:done","_t":1781803764564,"id":"b","total":1,"ms":49.302834}
+{"_e":"metro:client_log","_t":1781803764855,"level":"error","data":["Text strings must be rendered within a <Text> component."]}
+{"_e":"metro:client_log","_t":1781803764861,"level":"error","data":["Text strings must be rendered within a <Text> component."]}
+{"_e":"metro:client_log","_t":1781803764861,"level":"error","data":["Text strings must be rendered within a <Text> component."]}
+{"_e":"metro:client_log","_t":1781803764861,"level":"error","data":["Text strings must be rendered within a <Text> component."]}
+{"_e":"metro:client_log","_t":1781803764861,"level":"error","data":["Text strings must be rendered within a <Text> component."]}
+{"_e":"metro:bundling:failed","_t":1781803842122,"id":null,"message":"SyntaxError: /Users/vivekkukreja/workspace/clipchop/src/screens/StudioScreen.tsx: Expected corresponding JSX closing tag for <Pressable>. (380:18)\n\n  378 |                       style={styles.layerButton}\n  379 |                     >\n> 380 |                   </View>\n      |                   ^\n  381 |\n  382 |                       <Text style={styles.layerButtonText}>+ Add layer</Text>\n  383 |                     </Pressable>","importStack":null,"filename":"src/screens/StudioScreen.tsx","targetModuleName":null,"originModulePath":null}
+{"_e":"root:init","_t":1781803885036,"format":"v0-jsonl","version":"56.1.15"}
+{"_e":"env:mode","_t":1781803885037,"nodeEnv":"development","babelEnv":"development","mode":"development"}
+{"_e":"env:load","_t":1781803885038,"mode":"development","files":[],"env":{}}
+{"_e":"devserver:start","_t":1781803885173,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../../../app","serverComponents":false,"serverActions":false,"serverRendering":false,"apiRoutes":false,"exporting":false}
+{"_e":"metro:config","_t":1781803885435,"serverRoot":"../../..","projectRoot":"../../..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"metro:instantiate","_t":1781803885803,"atlas":false,"workers":7,"host":"::","port":8081}
+{"_e":"metro:bundling:started","_t":1781803887796,"id":"1","platform":"ios","environment":null,"entry":"index.ts"}
+{"_e":"metro:bundling:progress","_t":1781803887796,"id":"1","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1781803887798,"id":"1","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1781803887898,"id":"1","progress":0.23424222084320107,"total":281,"current":136}
+{"_e":"metro:bundling:progress","_t":1781803887998,"id":"1","progress":0.7397415705600433,"total":486,"current":418}
+{"_e":"metro:bundling:progress","_t":1781803888098,"id":"1","progress":0.9206790907394878,"total":667,"current":640}
+{"_e":"metro:bundling:progress","_t":1781803888198,"id":"1","progress":0.997111914865181,"total":692,"current":691}
+{"_e":"metro:bundling:progress","_t":1781803888277,"id":"1","progress":0.999,"total":692,"current":692}
+{"_e":"metro:bundling:done","_t":1781803888325,"id":"1","total":692,"ms":529.195625}
+{"_e":"metro:client_log","_t":1781803888615,"level":"error","data":["Text strings must be rendered within a <Text> component."]}
+{"_e":"metro:client_log","_t":1781803888620,"level":"error","data":["Text strings must be rendered within a <Text> component."]}
+{"_e":"metro:client_log","_t":1781803888620,"level":"error","data":["Text strings must be rendered within a <Text> component."]}
+{"_e":"metro:client_log","_t":1781803888620,"level":"error","data":["Text strings must be rendered within a <Text> component."]}
+{"_e":"metro:client_log","_t":1781803888621,"level":"error","data":["Text strings must be rendered within a <Text> component."]}
+{"_e":"metro:bundling:started","_t":1781803982772,"id":"5","platform":"ios","environment":null,"entry":"index.ts"}
+{"_e":"metro:bundling:progress","_t":1781803982772,"id":"5","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:done","_t":1781803982816,"id":"5","total":1,"ms":44.040667}
+{"_e":"metro:client_log","_t":1781803983097,"level":"error","data":["Text strings must be rendered within a <Text> component."]}
+{"_e":"metro:client_log","_t":1781803983103,"level":"error","data":["Text strings must be rendered within a <Text> component."]}
+{"_e":"metro:client_log","_t":1781803983103,"level":"error","data":["Text strings must be rendered within a <Text> component."]}
+{"_e":"metro:client_log","_t":1781803983103,"level":"error","data":["Text strings must be rendered within a <Text> component."]}
+{"_e":"metro:client_log","_t":1781803983104,"level":"error","data":["Text strings must be rendered within a <Text> component."]}
+{"_e":"metro:bundling:started","_t":1781807466916,"id":"a","platform":"ios","environment":null,"entry":"index.ts"}
+{"_e":"metro:bundling:progress","_t":1781807466916,"id":"a","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:done","_t":1781807466965,"id":"a","total":1,"ms":48.970917}
+{"_e":"root:init","_t":1781807538763,"format":"v0-jsonl","version":"56.1.15"}
+{"_e":"env:mode","_t":1781807538763,"nodeEnv":"development","babelEnv":"development","mode":"development"}
+{"_e":"env:load","_t":1781807538765,"mode":"development","files":[],"env":{}}
+{"_e":"devserver:start","_t":1781807538895,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../../../app","serverComponents":false,"serverActions":false,"serverRendering":false,"apiRoutes":false,"exporting":false}
+{"_e":"metro:config","_t":1781807539104,"serverRoot":"../../..","projectRoot":"../../..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"metro:instantiate","_t":1781807539435,"atlas":false,"workers":7,"host":"::","port":8081}
+{"_e":"root:init","_t":1781807951450,"format":"v0-jsonl","version":"56.1.15"}
+{"_e":"env:mode","_t":1781807951451,"nodeEnv":"development","babelEnv":"development","mode":"development"}
+{"_e":"env:load","_t":1781807951452,"mode":"development","files":[],"env":{}}
+{"_e":"devserver:start","_t":1781807951579,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../../../app","serverComponents":false,"serverActions":false,"serverRendering":false,"apiRoutes":false,"exporting":false}
+{"_e":"metro:config","_t":1781807951802,"serverRoot":"../../..","projectRoot":"../../..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"metro:instantiate","_t":1781807952159,"atlas":false,"workers":7,"host":"::","port":8081}
+{"_e":"root:init","_t":1781808008944,"format":"v0-jsonl","version":"56.1.15"}
+{"_e":"env:mode","_t":1781808008944,"nodeEnv":"development","babelEnv":"development","mode":"development"}
+{"_e":"env:load","_t":1781808008945,"mode":"development","files":[],"env":{}}
+{"_e":"devserver:start","_t":1781808009053,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../../../app","serverComponents":false,"serverActions":false,"serverRendering":false,"apiRoutes":false,"exporting":false}
+{"_e":"metro:config","_t":1781808009223,"serverRoot":"../../..","projectRoot":"../../..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"metro:instantiate","_t":1781808009499,"atlas":false,"workers":7,"host":"::","port":8081}
+{"_e":"metro:bundling:started","_t":1781808039327,"id":"1","platform":"ios","environment":null,"entry":"index.ts"}
+{"_e":"metro:bundling:progress","_t":1781808039327,"id":"1","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1781808039331,"id":"1","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1781808039431,"id":"1","progress":0.12436696305631405,"total":207,"current":73}
+{"_e":"metro:bundling:progress","_t":1781808039532,"id":"1","progress":0.4487385687327624,"total":415,"current":278}
+{"_e":"metro:bundling:progress","_t":1781808039632,"id":"1","progress":0.7452269887546856,"total":490,"current":423}
+{"_e":"metro:bundling:progress","_t":1781808039732,"id":"1","progress":0.942412295496711,"total":616,"current":598}
+{"_e":"metro:bundling:progress","_t":1781808039833,"id":"1","progress":0.997111914865181,"total":692,"current":691}
+{"_e":"metro:bundling:progress","_t":1781808040009,"id":"1","progress":0.999,"total":692,"current":692}
+{"_e":"metro:bundling:done","_t":1781808040061,"id":"1","total":692,"ms":733.615416}
+{"_e":"metro:bundling:started","_t":1781808153982,"id":"2","platform":"ios","environment":null,"entry":"index.ts"}
+{"_e":"metro:bundling:progress","_t":1781808153982,"id":"2","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:done","_t":1781808154024,"id":"2","total":1,"ms":42.023125}
+{"_e":"metro:server_log","_t":1781817041195,"level":"error","data":["[timeout] connection terminated with Device for app='%s' on device='%s' after not responding for %s seconds.","host.exp.Exponent","iPhone 15 Pro Max","60"]}
