@@ -13,7 +13,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - name: Check signing secrets
         env:
@@ -35,6 +35,22 @@ jobs:
             /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift /usr/local/share/powershell
           sudo docker image prune --all --force || true
           df -h /
+
+      # The release build (AOT for 3 ABIs + R8) exhausts the runner's 16 GB RAM with the project's
+      # 8 GB Gradle heap + 4 GB metaspace, which kills the runner. Add swap and cap Gradle memory for CI
+      # only (~/.gradle/gradle.properties overrides the project's android/gradle.properties).
+      - name: Add swap and cap Gradle memory
+        run: |
+          sudo swapoff -a || true
+          sudo fallocate -l 12G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap /swapfile2 && sudo swapon /swapfile2
+          mkdir -p ~/.gradle
+          {
+            echo "org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1536m -XX:ReservedCodeCacheSize=256m"
+            echo "org.gradle.parallel=false"
+            echo "org.gradle.workers.max=2"
+            echo "kotlin.daemon.jvmargs=-Xmx1g"
+          } >> ~/.gradle/gradle.properties
+          free -h
 
       - uses: actions/checkout@v4
 
