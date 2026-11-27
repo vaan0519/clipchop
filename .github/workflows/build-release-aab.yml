@@ -1,0 +1,107 @@
+name: Build Play Store release (AAB)
+
+# Run manually from the Actions tab ("Run workflow"), or push a tag like v1.0.0.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+concurrency:
+  group: release-aab-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check signing secrets
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PW: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PW: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          missing=0
+          for v in KS KS_PW KEY_ALIAS KEY_PW; do
+            if [ -z "${!v}" ]; then echo "::error::Missing repository secret for $v (see Settings > Secrets and variables > Actions)"; missing=1; fi
+          done
+          exit $missing
+
+      # The FFmpeg native libs make the build too big for the runner's default free disk space.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/node_modules /opt/ghc /usr/local/.ghcup \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift /usr/local/share/powershell
+          sudo docker image prune --all --force || true
+          df -h /
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          # Pinned: newer Flutter releases require Gradle 9.3.1+, the project uses Gradle 8.14.
+          flutter-version: 3.44.x
+          cache: true
+
+      # android/app/build.gradle.kts already reads android/key.properties for the release signing config.
+      - name: Set up upload keystore
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PW: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PW: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$KS" | base64 --decode > android/app/upload-keystore.jks
+          {
+            echo "storeFile=upload-keystore.jks"
+            echo "storePassword=$KS_PW"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PW"
+          } > android/key.properties
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      # Version name comes from pubspec.yaml; the version code is the run number so every upload is higher than the last.
+      - name: Build release app bundle
+        run: flutter build appbundle --release --build-number=${{ github.run_number }}
+
+      - name: Verify bundle (signature, target SDK, 16 KB page size)
+        run: |
+          AAB=build/app/outputs/bundle/release/app-release.aab
+          ls -lh "$AAB"
+          echo "--- Signature"
+          jarsigner -verify -certs "$AAB" | tail -3
+          keytool -printcert -jarfile "$AAB" | grep -E "Owner|SHA256:" | head -2
+          echo "--- Merged manifest"
+          MANIFEST=$(find build/app/intermediates -path '*release*' -name AndroidManifest.xml | grep -i merged | head -1)
+          grep -oE 'android:(versionCode|versionName|minSdkVersion|targetSdkVersion)="[^"]*"' "$MANIFEST" || true
+          TARGET=$(grep -oE 'android:targetSdkVersion="[0-9]+"' "$MANIFEST" | grep -oE '[0-9]+' | head -1)
+          if [ -n "$TARGET" ] && [ "$TARGET" -lt 36 ]; then echo "::warning::targetSdk is $TARGET; Google Play requires 36 for new apps and updates."; fi
+          echo "--- 16 KB page-size alignment (arm64-v8a, x86_64)"
+          mkdir -p /tmp/aab && unzip -oq "$AAB" 'base/lib/*' -d /tmp/aab || true
+          bad=0
+          for so in /tmp/aab/base/lib/arm64-v8a/*.so /tmp/aab/base/lib/x86_64/*.so; do
+            [ -f "$so" ] || continue
+            align=$(readelf -lW "$so" | awk '/LOAD/{print $NF}' | sort -u | head -1)
+            if [ $((align)) -lt $((0x4000)) ]; then echo "NOT 16KB aligned: ${so#/tmp/aab/base/lib/} ($align)"; bad=1; fi
+          done
+          if [ $bad -eq 1 ]; then echo "::warning::Some native libraries are not 16 KB page-size aligned; Google Play may reject the upload."; else echo "All native libraries are 16 KB aligned."; fi
+
+      - name: Upload AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: clipchop-release-aab-${{ github.run_number }}
+          path: build/app/outputs/bundle/release/app-release.aab
+          retention-days: 30
+
+      - name: Remove keystore
+        if: always()
+        run: rm -f android/app/upload-keystore.jks android/key.properties
