@@ -869,7 +869,20 @@ class SaveResult {
 // ==========================================
 // SECTION 4: CORE UTILITIES & PROCESSORS
 // ==========================================
+// Perf: colorFromHex is a pure function called for every layer on every frame,
+// so memoize results (bounded) instead of re-parsing (and re-throwing) each time.
+final Map<String, Color> _colorFromHexCache = <String, Color>{};
+
 Color colorFromHex(String value) {
+  final cached = _colorFromHexCache[value];
+  if (cached != null) return cached;
+  final result = _colorFromHexUncached(value);
+  if (_colorFromHexCache.length >= 512) _colorFromHexCache.clear();
+  _colorFromHexCache[value] = result;
+  return result;
+}
+
+Color _colorFromHexUncached(String value) {
   try {
     final normalized = value.replaceFirst('#', '');
     if (normalized.length == 8) return Color(int.parse(normalized, radix: 16));
@@ -1177,7 +1190,14 @@ FrameState getLayerFrameState(CompositionLayer layer, int frame) {
   if (!isVisible) return const FrameState(opacity: 0, scale: 1, translateY: 0, translateX: 0, rotation: 0, isVisible: false);
   if (layer.keyframes.isEmpty) return const FrameState(opacity: 1.0, scale: 1.0, translateY: 0.0, translateX: 0.0, rotation: 0.0, isVisible: true);
 
-  final keyframes = layer.keyframes.toList()..sort((a, b) => a.frame.compareTo(b.frame));
+  // Perf: keyframes are almost always stored in strictly increasing frame order,
+  // in which case sorting a copy is a no-op. Only copy + sort when needed.
+  final source = layer.keyframes;
+  bool strictlyIncreasing = true;
+  for (var i = 1; i < source.length; i++) {
+    if (source[i - 1].frame >= source[i].frame) { strictlyIncreasing = false; break; }
+  }
+  final keyframes = strictlyIncreasing ? source : (source.toList()..sort((a, b) => a.frame.compareTo(b.frame)));
   Keyframe previous = keyframes.first;
   Keyframe next = keyframes.last;
 
@@ -1227,6 +1247,33 @@ String generateCompositionCode(CompositionTemplate composition) {
 
   final usedTypes = composition.layers.where((l) => l.kind == LayerKind.graphic).map((l) => jsonDecode(l.content)['type'] as String).toSet();
 
+  // Perf: this is called on every playback frame for feed previews. The output is a
+  // pure function of (json, componentName, registry sources of usedTypes), so reuse
+  // the previous result when all of those inputs are unchanged.
+  final registrySources = [for (final type in usedTypes) _globalGraphicCodeRegistry[type]];
+  final cachedEntry = _compositionCodeCache[json];
+  if (cachedEntry != null && cachedEntry.componentName == componentName && _sameRegistrySources(cachedEntry.registrySources, registrySources)) {
+    return cachedEntry.code;
+  }
+  final code = _buildCompositionCode(json, componentName, usedTypes);
+  if (_compositionCodeCache.length >= 32) _compositionCodeCache.clear();
+  _compositionCodeCache[json] = (componentName: componentName, registrySources: registrySources, code: code);
+  return code;
+}
+
+final Map<String, ({String componentName, List<String?> registrySources, String code})> _compositionCodeCache = {};
+
+bool _sameRegistrySources(List<String?> a, List<String?> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
+}
+
+final RegExp _functionNameRegex = RegExp(r'function\s+([A-Za-z0-9_]+)');
+
+String _buildCompositionCode(String json, String componentName, Set<String> usedTypes) {
   String injectedTemplates = "";
   String registryEntries = "";
 
@@ -1243,7 +1290,7 @@ String generateCompositionCode(CompositionTemplate composition) {
       sanitizedCode = "function MissingTemplate() { return React.createElement('div', {style:{color:'red', padding:'20px'}}, 'Template missing: $type'); }";
     }
 
-    final funcMatch = RegExp(r'function\s+([A-Za-z0-9_]+)').firstMatch(sanitizedCode);
+    final funcMatch = _functionNameRegex.firstMatch(sanitizedCode);
     final internalName = funcMatch != null ? funcMatch.group(1) : pascalName.replaceAll('Component', '');
 
     injectedTemplates += "const $pascalName = (() => { $sanitizedCode; return $internalName; })();\n";
@@ -2959,9 +3006,10 @@ class _RemotionPreviewViewState extends State<RemotionPreviewView> {
     }
   }
 
+  static final RegExp _importRegex = RegExp(r"from\s+['""]\.\/templates\/([^'""]+)['""]");
+
   Future<void> _injectCode() async {
-    final importRegex = RegExp(r"from\s+['""]\.\/templates\/([^'""]+)['""]");
-    final matches = importRegex.allMatches(widget.generatedReactCode);
+    final matches = _importRegex.allMatches(widget.generatedReactCode);
     final usedTypes = matches.map((m) => m.group(1)!).toSet();
 
     Map<String, String> preloadedTemplates = {};
@@ -11703,6 +11751,8 @@ class _PreviewLayerState extends State<PreviewLayer> {
   String _cachedContent = '';
   double? _imageWidth;
   double? _imageHeight;
+  String? _autocapSource; // Perf: content string the cached autocap config was decoded from
+  Map<String, dynamic> _autocapConfig = const {};
 
   @override
   void initState() {
@@ -11790,7 +11840,8 @@ class _PreviewLayerState extends State<PreviewLayer> {
 
     if (_controller != null) {
       final effectiveVolume = widget.layer.style.isMuted ? 0.0 : widget.layer.style.volume.clamp(0, 1).toDouble();
-      _controller!.setVolume(effectiveVolume);
+      // Perf: skip the per-frame platform-channel call when the volume is already set.
+      if (_controller!.value.volume != effectiveVolume) _controller!.setVolume(effectiveVolume);
     }
 
     if (oldWidget.layer.style.minCrop != widget.layer.style.minCrop || oldWidget.layer.style.maxCrop != widget.layer.style.maxCrop) {
@@ -12037,8 +12088,15 @@ class _PreviewLayerState extends State<PreviewLayer> {
       return BackdropFilter(filter: filter, child: const SizedBox.expand());
     }
     if (widget.layer.kind == LayerKind.autocap) {
-      Map<String, dynamic> config = {};
-      try { config = jsonDecode(widget.layer.content); } catch (_) {}
+      // Perf: only re-decode the caption JSON when the layer content actually changes,
+      // instead of on every playback frame.
+      if (_autocapSource != widget.layer.content) {
+        Map<String, dynamic> decoded = {};
+        try { decoded = jsonDecode(widget.layer.content); } catch (_) {}
+        _autocapSource = widget.layer.content;
+        _autocapConfig = decoded;
+      }
+      final Map<String, dynamic> config = _autocapConfig;
       final captions = (config['captions'] as List<dynamic>?) ?? [];
       final style = config['style'] ?? 'hormozi';
 
