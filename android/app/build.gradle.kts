@@ -28,7 +28,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.app.clipchop"
+        applicationId = "com.appdev.clipchop"
         minSdk = 24
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
