@@ -49,6 +49,8 @@ import 'package:image_picker/image_picker.dart';
 
 import 'package:record/record.dart';
 
+import 'onboarding_walkthrough.dart';
+
 WebViewController? globalTestWebViewController;
 
 final Map<String, String> _globalGraphicCodeRegistry = {};
@@ -6764,6 +6766,16 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
 
   StreamSubscription<SharedMedia>? _intentSubscription; // 🔑 FIX: Updated Type
 
+  // Onboarding walkthrough: keys on the controls it spotlights.
+  final GlobalKey _tourMenuKey = GlobalKey(debugLabel: 'tour_menu');
+  final GlobalKey _tourTitleKey = GlobalKey(debugLabel: 'tour_title');
+  final GlobalKey _tourStatsKey = GlobalKey(debugLabel: 'tour_stats');
+  final GlobalKey _tourAiKey = GlobalKey(debugLabel: 'tour_ai');
+  final GlobalKey _tourSaveKey = GlobalKey(debugLabel: 'tour_save');
+  final GlobalKey _tourCreateKey = GlobalKey(debugLabel: 'tour_create');
+  final CompositionPreviewWalkthroughKeys _tourPreviewKeys = CompositionPreviewWalkthroughKeys();
+  Timer? _tourStartTimer;
+
   // 🔑 NEW: Stop an active or rendering job
   void _stopJob(RenderJob job) {
     setState(() {
@@ -6975,14 +6987,50 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
     selectedLayerId = compositions.first.layers.isEmpty ? null : compositions.first.layers.first.id;
     codeController.text = generateCompositionCode(selectedComposition);
 
-    _loadLocalState().then((_) {
+    _loadLocalState().then((_) async {
       if (mounted) {
-        _showQuickStartMenu();
+        await _showQuickStartMenu();
+        _maybeStartWalkthrough();
       }
     });
 
     // 🔑 FIX: Trigger the asset extraction exactly once on boot!
     _copyAssetsToMediaFolder();
+  }
+
+  // Shows the onboarding walkthrough once, the first time the studio is idle and on top.
+  Future<void> _maybeStartWalkthrough() async {
+    if (await OnboardingWalkthrough.hasCompleted()) return;
+    _tourStartTimer?.cancel();
+    _tourStartTimer = Timer.periodic(const Duration(milliseconds: 600), (timer) {
+      if (!mounted) { timer.cancel(); return; }
+      final isOnTop = ModalRoute.of(context)?.isCurrent ?? false;
+      final drawerOpen = _scaffoldKey.currentState?.isDrawerOpen ?? false;
+      if (!isOnTop || drawerOpen || _isHydrating || _isProcessingProject) return;
+      timer.cancel();
+      _startWalkthrough();
+    });
+  }
+
+  void _startWalkthrough() {
+    if (!mounted || OnboardingWalkthrough.isShowing) return;
+    if (mainScrollController.hasClients) mainScrollController.jumpTo(0);
+    OnboardingWalkthrough.show(context, steps: [
+      const WalkthroughStep(icon: Icons.waving_hand, title: 'Welcome to ClipChop', body: "Here's a quick tour of the studio so you know where everything is. It takes about a minute."),
+      WalkthroughStep(targetKey: _tourMenuKey, icon: Icons.menu, circular: true, title: 'Menu', body: 'Open the side menu to turn on Developer Mode (code editor, JSON layers and raw templates) or to replay this tour.'),
+      WalkthroughStep(targetKey: _tourTitleKey, icon: Icons.edit_note, title: 'Your video', body: "This is the video you're editing. Tap its name to open Video Setup and change its size, length and more."),
+      WalkthroughStep(targetKey: _tourStatsKey, icon: Icons.insights, title: 'At a glance', body: 'Video size, length and number of layers. Tap here to open Video Setup too.'),
+      if (kEnableAiFeatures)
+        WalkthroughStep(targetKey: _tourAiKey, icon: Icons.auto_awesome, circular: true, title: 'AI Video Assistant', body: 'Describe what you want and the AI edits your whole video, or just the layer you have selected.'),
+      WalkthroughStep(targetKey: _tourSaveKey, icon: Icons.reply, circular: true, title: 'Save your video', body: 'Pick a quality and render your video to your phone. Renders are queued and keep going in the background.'),
+      WalkthroughStep(targetKey: _tourCreateKey, icon: Icons.create, circular: true, title: 'Create & open', body: 'Start a new video, open a saved one, browse templates, or duplicate, import and export projects.'),
+      WalkthroughStep(targetKey: _tourPreviewKeys.stage, icon: Icons.touch_app, spotlightPadding: 2, title: 'Live preview', body: 'Your video plays here. Long-press a layer to edit it on the canvas: drag to move, pinch to resize and twist to rotate.'),
+      WalkthroughStep(targetKey: _tourPreviewKeys.remix, icon: Icons.add_photo_alternate, circular: true, title: 'Remix media', body: 'Swap the photos and videos in this video for your own in one go.'),
+      WalkthroughStep(targetKey: _tourPreviewKeys.playback, icon: Icons.play_arrow, title: 'Playback', body: 'Drag the slider to jump through your video. Play or pause, undo and redo, and refresh the preview from here.'),
+      WalkthroughStep(targetKey: _tourPreviewKeys.addLayer, icon: Icons.add, circular: true, title: 'Add layers', body: 'Add text, video, images, audio, shapes, stickers, graphics, filters and auto-captions to your video.'),
+      WalkthroughStep(targetKey: _tourPreviewKeys.timelineToggle, icon: Icons.view_timeline, title: 'Timeline', body: 'Tap here to show the timeline. Tap a layer to edit it, drag its edges to trim, and long-press for duplicate, split, reorder and delete.'),
+      const WalkthroughStep(icon: Icons.rocket_launch, title: "You're all set!", body: 'Start creating. You can replay this tour any time from the side menu.'),
+    ]);
   }
 
   Future<void> _showQuickStartMenu() async {
@@ -7100,6 +7148,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
 
   @override
   void dispose() {
+    _tourStartTimer?.cancel();
     _backgroundFrameNotifier.dispose(); // 🔑 Add this
     _intentSubscription?.cancel(); // 🔑 ADD THIS
     WidgetsBinding.instance.removeObserver(this);
@@ -8859,6 +8908,15 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
                 await prefs.setBool('clipchop_developer_mode', val);
               },
             ),
+            ListTile(
+              leading: const Icon(Icons.school_outlined, color: AppColors.primary),
+              title: const Text('App Tour', style: TextStyle(color: Colors.white)),
+              subtitle: const Text('Replay the walkthrough of the studio.', style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
+              onTap: () {
+                _scaffoldKey.currentState?.closeDrawer();
+                Future.delayed(const Duration(milliseconds: 300), _startWalkthrough);
+              },
+            ),
           ],
         ),
       ),
@@ -8982,6 +9040,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
                 }),
                 onUndoPress: undo, onRedoPress: redo, canUndo: _undoStack.isNotEmpty, canRedo: _redoStack.isNotEmpty, onEditStart: _saveStateToUndo, onEditEnd: _commitCanvasEdits, onScrubFrame: setFrame,
                 onDeleteLayer: deleteLayer,
+                walkthroughKeys: _tourPreviewKeys,
                 // 🔑 ADD THIS: Opens the edit layer screen for the selected layer!
                 onOpenEditor: (layerId) {
                   final layer = selectedComposition.layers.firstWhere((item) => item.id == layerId);
@@ -9078,15 +9137,15 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
       //padding: const EdgeInsets.all(Gap.xs),
       child: Row(
         children: [
-          IconButton(
+          walkthroughTarget(_tourMenuKey, IconButton(
             icon: const Icon(Icons.menu, color: Colors.white, size: 22), // 🔑 Reduced from 28 to 22
             padding: const EdgeInsets.all(4.0), // 🔑 Tightens the bounding box
             constraints: const BoxConstraints(), // 🔑 Removes default Flutter margins
             onPressed: () => _scaffoldKey.currentState?.openDrawer(),
-          ),
+          )),
           const SizedBox(width: Gap.xs),
           Expanded(
-            child: InkWell(
+            child: walkthroughTarget(_tourTitleKey, InkWell(
               onTap: showSettingsDialog,
               borderRadius: BorderRadius.circular(Radii.sm),
               child: Padding(
@@ -9100,7 +9159,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
                   ],
                 ),
               ),
-            ),
+            )),
           ),
           // WITH THIS:
           Padding(
@@ -9108,7 +9167,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
             child: Row(
               children: [
                 if (kEnableAiFeatures) ...[
-                  IconButton(
+                  walkthroughTarget(_tourAiKey, IconButton(
                     tooltip: 'AI Video Assistant',
                     onPressed: () {
                       final activeLayer = selectedLayerId != null
@@ -9175,10 +9234,10 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
                       shape: const CircleBorder(),
                       side: const BorderSide(color: AppColors.border),
                     ),
-                  ),
+                  )),
                   const SizedBox(width: Gap.sm),
                 ],
-                IconButton(
+                walkthroughTarget(_tourSaveKey, IconButton(
                   tooltip: 'Save',
                   onPressed: showRenderDialog,
                   icon: Transform.flip(
@@ -9194,10 +9253,10 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
                     shape: const CircleBorder(),
                     side: const BorderSide(color: AppColors.border),
                   ),
-                ),
+                )),
 
                 const SizedBox(width: Gap.sm),
-                DecoratedBox(
+                walkthroughTarget(_tourCreateKey, DecoratedBox(
                   decoration: BoxDecoration(color: AppColors.surfaceSoft, shape: BoxShape.circle, border: Border.all(color: AppColors.border)),
                   child: ConstrainedBox(
                     constraints: const BoxConstraints.tightFor(width: 39, height: 39),
@@ -9222,7 +9281,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
                       ],
                     ),
                   ),
-                ),
+                )),
 
               ],
             ),
@@ -9281,7 +9340,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
   }
 
   Widget buildStats() {
-    return InkWell(
+    return walkthroughTarget(_tourStatsKey, InkWell(
       borderRadius: BorderRadius.circular(Radii.md), onTap: showSettingsDialog,
       child: SizedBox(
         height: 52,
@@ -9296,7 +9355,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
           ],
         ),
       ),
-    );
+    ));
   }
 
   Future<void> showSettingsDialog() async {
@@ -12437,6 +12496,7 @@ class CompositionPreview extends StatefulWidget {
     required this.onDeleteLayer,
     this.onOpenEditor,
     this.onRemixPress, // 🔑 ADDED THIS
+    this.walkthroughKeys,
     this.isExporting = false, this.renderKey, this.isMiniPreview = false, super.key,
   });
 
@@ -12449,6 +12509,7 @@ class CompositionPreview extends StatefulWidget {
   final bool isMiniPreview;
   final ValueChanged<String>? onOpenEditor;
   final VoidCallback? onRemixPress; // 🔑 ADDED THIS
+  final CompositionPreviewWalkthroughKeys? walkthroughKeys; // Onboarding walkthrough spotlight targets
 
   @override
   State<CompositionPreview> createState() => _CompositionPreviewState();
@@ -12486,7 +12547,7 @@ class _CompositionPreviewState extends State<CompositionPreview> {
                 final stageHeight = stageWidth / aspect;
 
                 return Center(
-                  child: SizedBox(
+                  child: walkthroughTarget(widget.walkthroughKeys?.stage, SizedBox(
                     width: stageWidth, height: stageHeight,
                     child: RepaintBoundary(
                       key: widget.renderKey,
@@ -12623,11 +12684,11 @@ class _CompositionPreviewState extends State<CompositionPreview> {
                                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                           children: [
                                             if (widget.onRemixPress != null)
-                                              _buildActionBtn(
+                                              walkthroughTarget(widget.walkthroughKeys?.remix, _buildActionBtn(
                                                   Icons.add_photo_alternate,
                                                   widget.onRemixPress,
                                                   Colors.white, true, btnSize: 32, iconSize: 16
-                                              )
+                                              ))
                                             else
                                               const SizedBox.shrink(),
 
@@ -12642,6 +12703,7 @@ class _CompositionPreviewState extends State<CompositionPreview> {
                                         // 🔑 NEW: Wrap the controls in the if statement
                                         if (_showControls) ...[
                                           const SizedBox(height: Gap.xs),
+                                          walkthroughTarget(widget.walkthroughKeys?.playback, Column(mainAxisSize: MainAxisSize.min, children: [
                                           SliderTheme(
                                             data: SliderTheme.of(context).copyWith(trackHeight: 2.0, thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 5.0), overlayShape: const RoundSliderOverlayShape(overlayRadius: 14.0), activeTrackColor: AppColors.primary, inactiveTrackColor: Colors.white24, thumbColor: Colors.white),
                                             child: Slider(value: widget.currentFrame.toDouble().clamp(0.0, widget.template.durationInFrames.toDouble()), min: 0.0, max: widget.template.durationInFrames.toDouble() > 0 ? widget.template.durationInFrames.toDouble() : 1.0, onChangeStart: (_) { if (widget.isPlaying) widget.onTogglePlayback(); }, onChanged: (val) => widget.onScrubFrame(val.round())),
@@ -12654,9 +12716,10 @@ class _CompositionPreviewState extends State<CompositionPreview> {
                                               if (!widget.isMiniPreview) _buildActionBtn(Icons.undo, widget.canUndo ? widget.onUndoPress : null, widget.canUndo ? AppColors.text : AppColors.textMuted.withValues(alpha: 0.5), widget.canUndo),
                                               Container(width: 48, height: 48, decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle, boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.4), blurRadius: 16, offset: const Offset(0, 8))]), child: IconButton(onPressed: widget.onTogglePlayback, icon: Icon(widget.isPlaying ? Icons.pause : Icons.play_arrow, color: Colors.white, size: 26))),
                                               if (!widget.isMiniPreview) _buildActionBtn(Icons.redo, widget.canRedo ? widget.onRedoPress : null, widget.canRedo ? AppColors.text : AppColors.textMuted.withValues(alpha: 0.5), widget.canRedo),
-                                              if (!widget.isMiniPreview) _buildActionBtn(Icons.add, widget.onAddLayerPress, AppColors.primary, true, iconSize: 24),
+                                              if (!widget.isMiniPreview) walkthroughTarget(widget.walkthroughKeys?.addLayer, _buildActionBtn(Icons.add, widget.onAddLayerPress, AppColors.primary, true, iconSize: 24)),
                                             ],
                                           ),
+                                          ])),
                                         ]
                                       ],
                                     ),
@@ -12667,7 +12730,7 @@ class _CompositionPreviewState extends State<CompositionPreview> {
                         ),
                       ),
                     ),
-                  ),
+                  )),
                 );
               },
             );
@@ -12681,7 +12744,7 @@ class _CompositionPreviewState extends State<CompositionPreview> {
             widget.isMiniPreview ? Expanded(child: stageBuilder) : stageBuilder,
             if (!widget.isExporting && !widget.isMiniPreview) ...[
               const SizedBox(height: Gap.sm),
-              InkWell(
+              walkthroughTarget(widget.walkthroughKeys?.timelineToggle, InkWell(
                 onTap: widget.onToggleTimeline,
                 splashColor: Colors.transparent, highlightColor: Colors.transparent,
                 child: Row(
@@ -12691,7 +12754,7 @@ class _CompositionPreviewState extends State<CompositionPreview> {
                     Expanded(child: Align(alignment: Alignment.centerRight, child: Text('${widget.template.fps} fps · ${widget.template.durationSeconds.g}s', style: const TextStyle(color: AppColors.textMuted, fontSize: 11, fontWeight: FontWeight.w900), maxLines: 1, overflow: TextOverflow.ellipsis))),
                   ],
                 ),
-              )
+              ))
             ]
           ],
         ),
