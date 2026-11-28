@@ -50,6 +50,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:record/record.dart';
 
 import 'onboarding_walkthrough.dart';
+import 'clipchop_pro.dart';
 
 WebViewController? globalTestWebViewController;
 
@@ -263,6 +264,8 @@ Future<Directory> getAppMediaDirectory() async {
 }
  */
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  ProService.instance.init(); // ClipChop Pro entitlement (cached locally, refreshed from Google Play)
   ErrorWidget.builder = (FlutterErrorDetails details) {
     final fullError = '${details.exceptionAsString()}\n${details.stack}';
     final tailError = fullError.length > 800 ? '...${fullError.substring(fullError.length - 800)}' : fullError;
@@ -806,6 +809,7 @@ class RenderJob {
     required this.id, required this.templateTitle, required this.templateLabel, required this.progress,
     required this.status, required this.compositionSnapshot, required this.codeSnapshot,
     required this.templateSnapshot, this.savedUri, this.error, this.directoryLabel,
+    this.watermark = false,
   });
 
   final String id, templateTitle, templateLabel;
@@ -815,6 +819,7 @@ class RenderJob {
   final String codeSnapshot;
   final RenderTemplate templateSnapshot;
   String? savedUri, error, directoryLabel;
+  final bool watermark; // ClipChop Pro: free exports carry a small watermark
 
   // 🔑 NEW: Factory and toJson for persistence
   factory RenderJob.fromJson(Map<String, dynamic> json) => RenderJob(
@@ -835,6 +840,7 @@ class RenderJob {
     savedUri: json['savedUri'] as String?,
     error: json['error'] as String?,
     directoryLabel: json['directoryLabel'] as String?,
+    watermark: json['watermark'] as bool? ?? false,
   );
 
   Map<String, dynamic> toJson() => {
@@ -849,6 +855,7 @@ class RenderJob {
     if (savedUri != null) 'savedUri': savedUri,
     if (error != null) 'error': error,
     if (directoryLabel != null) 'directoryLabel': directoryLabel,
+    'watermark': watermark,
   };
 }
 
@@ -4656,11 +4663,18 @@ class _MediaPickerDialogState extends State<MediaPickerDialog> with SingleTicker
                                       backgroundColor: AppColors.surfaceSoft,
                                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.sm), side: BorderSide(color: VoicePreset.roster.skip(4).any((p) => p.id == _selectedVoicePreset) ? AppColors.primary : AppColors.border)),
                                     ),
-                                    onSelected: (val) => setState(() => _selectedVoicePreset = val),
+                                    onSelected: (val) async {
+                                      // ClipChop Pro: premium voices unlock in place and are selected right after purchase.
+                                      if (kProVoicePresets.contains(val) && !await ProGate.ensure(context, ProFeature.voice)) return;
+                                      if (mounted) setState(() => _selectedVoicePreset = val);
+                                    },
                                     itemBuilder: (context) => VoicePreset.roster.skip(4).map((preset) {
                                       return PopupMenuItem<String>(
                                         value: preset.id,
-                                        child: Text(preset.label, style: const TextStyle(color: Colors.white, fontSize: 13)),
+                                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                          Text(preset.label, style: const TextStyle(color: Colors.white, fontSize: 13)),
+                                          if (kProVoicePresets.contains(preset.id)) ...[const SizedBox(width: 6), const ProBadge(small: true)],
+                                        ]),
                                       );
                                     }).toList(),
                                   ),
@@ -4772,6 +4786,7 @@ class LayerEditorSheet extends StatefulWidget {
 }
 
 class _LayerEditorSheetState extends State<LayerEditorSheet> {
+  int _proResetTick = 0; // ClipChop Pro: resets the caption style picker if an upgrade is dismissed
   bool _isDownloading = false;
   bool _isExtractingAudio = false; // Kept for TikTok Audio Extraction
 
@@ -5378,17 +5393,30 @@ class _LayerEditorSheetState extends State<LayerEditorSheet> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           DropdownButtonFormField<String>(
+                            key: ValueKey('caption-style-$currentStyle-$_proResetTick'),
                             value: currentStyle,
                             decoration: const InputDecoration(labelText: 'Caption Style (Instagram / TikTok)'),
                             dropdownColor: AppColors.surface,
                             style: const TextStyle(color: Colors.white),
-                            items: const [
-                              DropdownMenuItem(value: 'hormozi', child: Text('Hormozi (Bold Neon Yellow)')),
-                              DropdownMenuItem(value: 'karaoke', child: Text('Karaoke (Green Active Highlight)')),
-                              DropdownMenuItem(value: 'minimal', child: Text('Minimalist (Dark Box Background)')),
-                              DropdownMenuItem(value: 'classic', child: Text('Classic (White & Shadow)')),
+                            items: [
+                              for (final opt in const [
+                                ('hormozi', 'Hormozi (Bold Neon Yellow)'),
+                                ('karaoke', 'Karaoke (Green Active Highlight)'),
+                                ('minimal', 'Minimalist (Dark Box Background)'),
+                                ('classic', 'Classic (White & Shadow)'),
+                              ])
+                                DropdownMenuItem(value: opt.$1, child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                  Text(opt.$2),
+                                  if (kProCaptionStyles.contains(opt.$1)) ...[const SizedBox(width: 6), const ProBadge(small: true)],
+                                ])),
                             ],
-                            onChanged: (val) {
+                            onChanged: (val) async {
+                              // ClipChop Pro: premium styles unlock in place and apply right after purchase.
+                              if (val != null && kProCaptionStyles.contains(val) && !await ProGate.ensure(context, ProFeature.captionStyle)) {
+                                if (mounted) setState(() => _proResetTick++);
+                                return;
+                              }
+                              if (!mounted) return;
                               if (val != null) {
                                 cfg['style'] = val;
                                 setState(() => widget.layer.content = jsonEncode(cfg));
@@ -6294,7 +6322,10 @@ class RenderPanel extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(template.label, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12), maxLines: 1, overflow: TextOverflow.ellipsis),
+                            Row(children: [
+                              Flexible(child: Text(template.label, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                              if (renderTemplateNeedsPro(template)) ...[const SizedBox(width: 4), const ProBadge(small: true)],
+                            ]),
                             const SizedBox(height: 2),
                             Text('${template.resolution} · ${template.codec.toUpperCase()}', style: const TextStyle(color: AppColors.textMuted, fontSize: 10)),
                           ],
@@ -6303,6 +6334,23 @@ class RenderPanel extends StatelessWidget {
                     )).toList(),
                   );
                 }
+            ),
+            // ClipChop Pro: free exports carry a watermark; one tap to remove it.
+            ValueListenableBuilder<bool>(
+              valueListenable: ProService.instance.isProNotifier,
+              builder: (context, isPro, _) => isPro ? const SizedBox.shrink() : Padding(
+                padding: const EdgeInsets.only(top: Gap.md),
+                child: Row(children: [
+                  const Icon(Icons.water_drop_outlined, size: 16, color: AppColors.textMuted),
+                  const SizedBox(width: 6),
+                  const Expanded(child: Text('Free exports include a small "Made with ClipChop" watermark.', style: TextStyle(color: AppColors.textMuted, fontSize: 11))),
+                  TextButton(
+                    onPressed: () => showProPaywall(context, feature: ProFeature.noWatermark),
+                    style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8), visualDensity: VisualDensity.compact),
+                    child: const Text('Remove', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 12)),
+                  ),
+                ]),
+              ),
             ),
             const SizedBox(height: Gap.lg),
             SizedBox(
@@ -8583,7 +8631,10 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
     return null;
   }
 
-  void queueRender() {
+  Future<void> queueRender() async {
+    // ClipChop Pro: unlock 4K right here; the render continues automatically after purchase.
+    if (renderTemplateNeedsPro(selectedTemplate) && !await ProGate.ensure(context, ProFeature.export4k)) return;
+    if (!mounted) return;
     final snapshot = selectedComposition.clone();
     if (selectedTemplateId == 'mobile-fast') {
       if (snapshot.width >= snapshot.height) { snapshot.width = 1280; snapshot.height = (1280 / (snapshot.width / snapshot.height)).round(); }
@@ -8596,7 +8647,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
       else { snapshot.width = 2160; snapshot.height = 3840; }
     }
 
-    final newJob = RenderJob(id: '${snapshot.id}-${selectedTemplate.id}-${DateTime.now().millisecondsSinceEpoch}', templateTitle: snapshot.title, templateLabel: selectedTemplate.label, progress: 0, status: RenderStatus.queued, compositionSnapshot: snapshot, codeSnapshot: generateCompositionCode(snapshot), templateSnapshot: selectedTemplate);
+    final newJob = RenderJob(id: '${snapshot.id}-${selectedTemplate.id}-${DateTime.now().millisecondsSinceEpoch}', templateTitle: snapshot.title, templateLabel: selectedTemplate.label, progress: 0, status: RenderStatus.queued, compositionSnapshot: snapshot, codeSnapshot: generateCompositionCode(snapshot), templateSnapshot: selectedTemplate, watermark: !ProService.instance.isPro);
     setState(() { jobs.insert(0, newJob); if (jobs.length > 5) jobs.removeLast(); });
     notifyRenderChanged();
     _persistRenderJobs(); // 🔑 NEW: Save when queued
@@ -8956,6 +9007,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
                 await prefs.setBool('clipchop_developer_mode', val);
               },
             ),
+            const ProDrawerTile(),
             ListTile(
               leading: const Icon(Icons.school_outlined, color: AppColors.primary),
               title: const Text('App Tour', style: TextStyle(color: Colors.white)),
@@ -9034,6 +9086,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
                                 builder: (context, bgFrame, _) {
                                   return CompositionPreview(
                                     renderKey: _renderBoundaryKey, isExporting: true, currentFrame: bgFrame,
+                                    showWatermark: _activeRenderJob!.watermark,
                                     template: _activeRenderJob!.compositionSnapshot, currentCode: _activeRenderJob!.codeSnapshot,
                                     selectedLayerId: null, isPlaying: false, parentIsEditing: false, isTimelineVisible: false,
                                     mediaRefreshKey: 0,
@@ -9095,6 +9148,8 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
                   showLayerEditor(layer);
                 },
                 onRemixPress: () async {
+                  if (!await ProGate.ensure(context, ProFeature.remix)) return;
+                  if (!mounted) return;
                   final result = await Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -9430,6 +9485,9 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
       builder: (context) => VideoTemplatesScreen(
         templates: templates,
         onTemplateSelected: (template) async {
+          // ClipChop Pro: premium templates unlock in place and then open straight away.
+          if (kProVideoTemplateIds.contains(template.id) && !await ProGate.ensure(context, ProFeature.template)) return;
+          if (!context.mounted) return;
           // 1. Close the templates dialog
           Navigator.of(context).pop();
 
@@ -9646,6 +9704,9 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
                                 borderRadius: BorderRadius.circular(Radii.sm),
                                 onTap: () async {
                                   final baseType = json.decode(t.jsonConfig)['type'];
+                                  // ClipChop Pro: premium graphics unlock in place and are added right after purchase.
+                                  if (kProGraphicTypes.contains(baseType) && !await ProGate.ensure(context, ProFeature.graphic)) return;
+                                  if (!context.mounted) return;
                                   final componentName = baseType.split('-').map((s) => s[0].toUpperCase() + s.substring(1)).join();
                                   final initialCode = await rootBundle.loadString('lib/templates/$baseType.tsx');
                                   String cleanedCode = initialCode.replaceAll(RegExp(r'/\*\*[\s\S]*?\*/'), '').replaceAll(RegExp(r'import[\s\S]*?;'), '').replaceAll('"use client";', '').replaceAll("'use client';", '').replaceAll('export default function', 'function').replaceAll('export default', '');
@@ -9681,10 +9742,13 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
                                               borderRadius: BorderRadius.circular(Radii.sm),
                                               border: Border.all(color: AppColors.border),
                                             ),
-                                            child: ClipRRect(
-                                              borderRadius: BorderRadius.circular(Radii.sm),
-                                              child: LiveGraphicIconPreview(baseType: json.decode(t.jsonConfig)['type']),
-                                            ),
+                                            child: Stack(children: [
+                                              Positioned.fill(child: ClipRRect(
+                                                borderRadius: BorderRadius.circular(Radii.sm),
+                                                child: LiveGraphicIconPreview(baseType: json.decode(t.jsonConfig)['type']),
+                                              )),
+                                              if (kProGraphicTypes.contains(json.decode(t.jsonConfig)['type'])) const Positioned(top: 4, right: 4, child: ProBadge(small: true)),
+                                            ]),
                                           ),
                                         ),
                                       ),
@@ -12555,6 +12619,7 @@ class CompositionPreview extends StatefulWidget {
     this.onOpenEditor,
     this.onRemixPress, // 🔑 ADDED THIS
     this.walkthroughKeys,
+    this.showWatermark = false,
     this.isExporting = false, this.renderKey, this.isMiniPreview = false, super.key,
   });
 
@@ -12568,6 +12633,7 @@ class CompositionPreview extends StatefulWidget {
   final ValueChanged<String>? onOpenEditor;
   final VoidCallback? onRemixPress; // 🔑 ADDED THIS
   final CompositionPreviewWalkthroughKeys? walkthroughKeys; // Onboarding walkthrough spotlight targets
+  final bool showWatermark; // ClipChop Pro: draw the free-tier watermark into exported frames
 
   @override
   State<CompositionPreview> createState() => _CompositionPreviewState();
@@ -12640,6 +12706,9 @@ class _CompositionPreviewState extends State<CompositionPreview> {
                                     currentFrame: widget.currentFrame, fps: widget.template.fps, isPlaying: widget.isPlaying, parentIsEditing: widget.parentIsEditing,
                                     onEditingChange: widget.onEditingChange, onEditStart: widget.onEditStart,
                                   ),
+
+                                if (widget.showWatermark)
+                                  ExportWatermark(stageWidth: stageConstraints.maxWidth, stageHeight: stageConstraints.maxHeight),
 
                                 // WITH THIS:
                                 if (!widget.isExporting && widget.parentIsEditing && widget.selectedLayerId != null)
@@ -13432,6 +13501,7 @@ class _SampleFeedCardState extends State<SampleFeedCard> {
                     ],
                   ),
                 ),
+                if (!widget.isLibraryMode && kProVideoTemplateIds.contains(comp.id)) ...[const SizedBox(width: Gap.sm), const ProBadge()],
                 const SizedBox(width: Gap.sm),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -13707,6 +13777,16 @@ CompositionLayer createLayer(LayerKind kind, int lane, int durationInFrames, {in
 CompositionTemplate createBlankComposition(String title, int width, int height, int fps, double durationSeconds, String aspectRatio) {
   final safeFps = fps.clamp(1, 120).toInt(); final safeDuration = durationSeconds <= 0 ? 1.0 : durationSeconds; final durationInFrames = (safeFps * safeDuration).round();
   return CompositionTemplate(id: 'custom-${DateTime.now().millisecondsSinceEpoch}', title: title.trim().isEmpty ? 'Untitled video' : title.trim(), description: '', aspectRatio: aspectRatio, width: width.clamp(1, 10000).toInt(), height: height.clamp(1, 10000).toInt(), fps: safeFps, durationSeconds: safeDuration, durationInFrames: durationInFrames, palette: const ['#7C3AED', '#06B6D4', '#F97316'], layers: []);
+}
+
+/// ClipChop Pro: 4K ("Archive master") and any custom size above 1080p need Pro.
+bool renderTemplateNeedsPro(RenderTemplate t) {
+  if (t.id == 'archive') return true;
+  if (t.id == 'custom') {
+    final dims = t.resolution.split('x').map((v) => int.tryParse(v) ?? 0).toList();
+    return dims.any((d) => d > 1920);
+  }
+  return false;
 }
 
 final renderTemplates = [
