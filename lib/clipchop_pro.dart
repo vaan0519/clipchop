@@ -17,6 +17,11 @@ import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+/// Master switch for subscriptions. Off (default) = the whole app is free: no paywall,
+/// no PRO badges, no watermark, no Google Play billing calls.
+/// Turn on at build time: flutter build ... --dart-define=SUBSCRIPTIONS_ENABLED=true
+const bool kSubscriptionsEnabled = bool.fromEnvironment('SUBSCRIPTIONS_ENABLED', defaultValue: false);
+
 const String kProSubscriptionId = 'clipchop_pro';
 const String kProLifetimeId = 'clipchop_pro_lifetime';
 const String kBasePlanMonthly = 'monthly';
@@ -94,7 +99,8 @@ class ProService with WidgetsBindingObserver {
 
   static const String _cacheKey = 'clipchop_pro_active_v1';
 
-  final ValueNotifier<bool> isProNotifier = ValueNotifier<bool>(false);
+  // With subscriptions disabled everyone is treated as Pro, so every feature is unlocked.
+  final ValueNotifier<bool> isProNotifier = ValueNotifier<bool>(!kSubscriptionsEnabled);
   bool get isPro => isProNotifier.value;
 
   final InAppPurchase _iap = InAppPurchase.instance;
@@ -108,6 +114,7 @@ class ProService with WidgetsBindingObserver {
   Future<void> init() async {
     if (_initialized) return;
     _initialized = true;
+    if (!kSubscriptionsEnabled) return; // app is completely free: skip billing entirely
     try {
       final prefs = await SharedPreferences.getInstance();
       isProNotifier.value = prefs.getBool(_cacheKey) ?? false; // works offline
@@ -305,13 +312,14 @@ class ProGate {
   /// true as soon as the purchase completes, so the caller can carry on with
   /// the action the user tapped (no second tap needed).
   static Future<bool> ensure(BuildContext context, ProFeature feature) async {
-    if (ProService.instance.isPro) return true;
+    if (!kSubscriptionsEnabled || ProService.instance.isPro) return true;
     final result = await showProPaywall(context, feature: feature);
     return result || ProService.instance.isPro;
   }
 }
 
 Future<bool> showProPaywall(BuildContext context, {ProFeature feature = ProFeature.general}) async {
+  if (!kSubscriptionsEnabled) return true;
   final result = await showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
@@ -602,7 +610,7 @@ class ProBadge extends StatelessWidget {
     return ValueListenableBuilder<bool>(
       valueListenable: ProService.instance.isProNotifier,
       builder: (context, isPro, _) {
-        if (isPro && !force) return const SizedBox.shrink();
+        if (!kSubscriptionsEnabled || (isPro && !force)) return const SizedBox.shrink();
         return Container(
           padding: EdgeInsets.symmetric(horizontal: small ? 5 : 8, vertical: small ? 1 : 3),
           decoration: BoxDecoration(
@@ -649,6 +657,7 @@ class ProDrawerTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!kSubscriptionsEnabled) return const SizedBox.shrink();
     return ValueListenableBuilder<bool>(
       valueListenable: ProService.instance.isProNotifier,
       builder: (context, isPro, _) => ListTile(
