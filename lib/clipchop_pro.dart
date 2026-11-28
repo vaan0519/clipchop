@@ -1,11 +1,10 @@
-// ClipChop Pro: Google Play subscriptions + lifetime purchase, entitlement,
+// ClipChop Pro: Google Play subscriptions (monthly, 3-month, yearly), entitlement,
 // paywall and feature gating.
 //
 // Play Console setup this code expects:
 //   Subscription product: `clipchop_pro`
-//     Base plans: `monthly` (auto-renew), `yearly` (auto-renew), `monthly-prepaid` (prepaid, optional per region)
+//     Base plans: `monthly`, `quarterly` (3 months), `yearly` (auto-renew), `monthly-prepaid` (prepaid, optional per region)
 //     Offers (optional): a free-trial offer on `yearly`, an intro-price offer on `monthly`
-//   One-time product: `clipchop_pro_lifetime`
 // Prices, currencies, trials and intro prices are all read from Play at runtime.
 
 import 'dart:async';
@@ -23,8 +22,8 @@ import 'package:url_launcher/url_launcher.dart';
 const bool kSubscriptionsEnabled = bool.fromEnvironment('SUBSCRIPTIONS_ENABLED', defaultValue: false);
 
 const String kProSubscriptionId = 'clipchop_pro';
-const String kProLifetimeId = 'clipchop_pro_lifetime';
 const String kBasePlanMonthly = 'monthly';
+const String kBasePlanQuarterly = 'quarterly';
 const String kBasePlanYearly = 'yearly';
 const String kBasePlanMonthlyPrepaid = 'monthly-prepaid';
 
@@ -80,15 +79,18 @@ extension ProFeatureCopy on ProFeature {
 // ==========================================
 
 class ProPlan {
-  ProPlan({required this.id, required this.product, required this.recurringPrice, required this.recurringMicros, required this.currency, required this.isLifetime, required this.isPrepaid, this.trialLabel, this.introLabel});
+  ProPlan({required this.id, required this.product, required this.recurringPrice, required this.recurringMicros, required this.currency, required this.isPrepaid, this.trialLabel, this.introLabel});
 
-  final String id; // basePlanId, or kProLifetimeId
+  final String id; // basePlanId
   final ProductDetails product;
   final String recurringPrice;
   final int recurringMicros;
   final String currency;
-  final bool isLifetime;
   final bool isPrepaid;
+
+  /// Billing period length in months.
+  int get months => id == kBasePlanYearly ? 12 : id == kBasePlanQuarterly ? 3 : 1;
+  String get periodLabel => switch (months) { 12 => 'year', 3 => '3 months', _ => 'month' };
   final String? trialLabel; // e.g. "7-day free trial"
   final String? introLabel; // e.g. "First month €1.99"
 }
@@ -144,7 +146,7 @@ class ProService with WidgetsBindingObserver {
     } catch (_) {}
   }
 
-  /// Asks Play which purchases the user currently owns (active subscriptions + lifetime).
+  /// Asks Play which purchases the user currently owns (active subscriptions).
   Future<void> refreshEntitlement() async {
     try {
       final addition = _iap.getPlatformAddition<InAppPurchaseAndroidPlatformAddition>();
@@ -152,7 +154,7 @@ class ProService with WidgetsBindingObserver {
       if (response.error != null) return; // keep cached value when offline
       bool active = false;
       for (final p in response.pastPurchases) {
-        if (p.productID != kProSubscriptionId && p.productID != kProLifetimeId) continue;
+        if (p.productID != kProSubscriptionId) continue;
         if (p.billingClientPurchase.purchaseState != PurchaseStateWrapper.purchased) continue;
         active = true;
         // Play refunds purchases that aren't acknowledged within 3 days.
@@ -166,13 +168,9 @@ class ProService with WidgetsBindingObserver {
 
   Future<void> loadPlans() async {
     try {
-      final response = await _iap.queryProductDetails({kProSubscriptionId, kProLifetimeId});
+      final response = await _iap.queryProductDetails({kProSubscriptionId});
       final byPlan = <String, ProPlan>{};
       for (final pd in response.productDetails) {
-        if (pd.id == kProLifetimeId) {
-          byPlan[kProLifetimeId] = ProPlan(id: kProLifetimeId, product: pd, recurringPrice: pd.price, recurringMicros: (pd.rawPrice * 1000000).round(), currency: pd.currencyCode, isLifetime: true, isPrepaid: false);
-          continue;
-        }
         if (pd is! GooglePlayProductDetails || pd.subscriptionIndex == null) continue;
         final offers = pd.productDetails.subscriptionOfferDetails;
         if (offers == null || pd.subscriptionIndex! >= offers.length) continue;
@@ -191,7 +189,7 @@ class ProService with WidgetsBindingObserver {
         }
         final plan = ProPlan(
           id: offer.basePlanId, product: pd, recurringPrice: recurring.formattedPrice, recurringMicros: recurring.priceAmountMicros,
-          currency: recurring.priceCurrencyCode, isLifetime: false, isPrepaid: offer.basePlanId == kBasePlanMonthlyPrepaid,
+          currency: recurring.priceCurrencyCode, isPrepaid: offer.basePlanId == kBasePlanMonthlyPrepaid,
           trialLabel: trial, introLabel: intro,
         );
         // Play only returns offers the user is eligible for. Prefer an offer (trial/intro) over the plain base plan.
@@ -202,7 +200,7 @@ class ProService with WidgetsBindingObserver {
         }
       }
       plans = [
-        for (final id in [kBasePlanYearly, kBasePlanMonthly, kProLifetimeId, kBasePlanMonthlyPrepaid])
+        for (final id in [kBasePlanYearly, kBasePlanQuarterly, kBasePlanMonthly, kBasePlanMonthlyPrepaid])
           if (byPlan[id] != null) byPlan[id]!,
       ];
     } catch (_) {}
@@ -210,11 +208,11 @@ class ProService with WidgetsBindingObserver {
 
   ProPlan? plan(String id) => plans.where((p) => p.id == id).firstOrNull;
 
-  /// Percentage saved by paying yearly instead of monthly (same currency only).
-  int? yearlySavingsPercent() {
-    final y = plan(kBasePlanYearly), m = plan(kBasePlanMonthly);
-    if (y == null || m == null || y.currency != m.currency || m.recurringMicros <= 0) return null;
-    final pct = (100 * (1 - y.recurringMicros / (m.recurringMicros * 12))).round();
+  /// Percentage saved by a longer plan versus paying monthly (same currency only).
+  int? savingsPercent(ProPlan p) {
+    final m = plan(kBasePlanMonthly);
+    if (p.months <= 1 || m == null || p.currency != m.currency || m.recurringMicros <= 0) return null;
+    final pct = (100 * (1 - p.recurringMicros / (m.recurringMicros * p.months))).round();
     return pct > 0 ? pct : null;
   }
 
@@ -241,7 +239,7 @@ class ProService with WidgetsBindingObserver {
 
   Future<void> _onPurchases(List<PurchaseDetails> purchases) async {
     for (final p in purchases) {
-      final isOurs = p.productID == kProSubscriptionId || p.productID == kProLifetimeId;
+      final isOurs = p.productID == kProSubscriptionId;
       switch (p.status) {
         case PurchaseStatus.purchased:
         case PurchaseStatus.restored:
@@ -405,15 +403,13 @@ class _ProPaywallState extends State<_ProPaywall> {
   String _ctaLabel(ProPlan? plan) {
     if (plan == null) return 'Continue';
     if (plan.trialLabel != null) return 'Start ${plan.trialLabel}';
-    if (plan.isLifetime) return 'Unlock forever · ${plan.recurringPrice}';
     return 'Continue · ${plan.recurringPrice}';
   }
 
   String _finePrint(ProPlan? plan) {
     if (plan == null) return '';
-    if (plan.isLifetime) return 'One-time payment. No subscription.';
     if (plan.isPrepaid) return 'One month of Pro. Doesn\'t renew automatically.';
-    final period = plan.id == kBasePlanYearly ? 'year' : 'month';
+    final period = plan.periodLabel;
     if (plan.trialLabel != null) return 'Free for the trial, then ${plan.recurringPrice}/$period. Cancel anytime in Google Play before the trial ends and you won\'t be charged.';
     if (plan.introLabel != null) return '${plan.introLabel}, then ${plan.recurringPrice}/$period. Renews automatically. Cancel anytime in Google Play.';
     return 'Renews automatically at ${plan.recurringPrice}/$period. Cancel anytime in Google Play.';
@@ -451,7 +447,6 @@ class _ProPaywallState extends State<_ProPaywall> {
   }
 
   Widget _buildOffer(ProPlan? selectedPlan) {
-    final savings = _pro.yearlySavingsPercent();
     return Column(
       key: const ValueKey('offer'),
       mainAxisSize: MainAxisSize.min,
@@ -498,7 +493,7 @@ class _ProPaywallState extends State<_ProPaywall> {
             _PlanTile(
               plan: plan,
               selected: plan.id == _selected,
-              badge: plan.id == kBasePlanYearly ? (savings != null ? 'Save $savings%' : 'Best value') : null,
+              badge: _pro.savingsPercent(plan) != null ? 'Save ${_pro.savingsPercent(plan)}%' : (plan.id == kBasePlanYearly ? 'Best value' : null),
               onTap: () => setState(() => _selected = plan.id),
             ),
         if (_message != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(_message!, textAlign: TextAlign.center, style: const TextStyle(color: Colors.redAccent, fontSize: 12))),
@@ -538,9 +533,9 @@ class _PlanTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final title = plan.isLifetime ? 'Lifetime' : plan.isPrepaid ? '1-month pass' : plan.id == kBasePlanYearly ? 'Yearly' : 'Monthly';
-    final price = plan.isLifetime ? plan.recurringPrice : '${plan.recurringPrice}/${plan.id == kBasePlanYearly ? 'year' : 'month'}';
-    final sub = plan.trialLabel ?? plan.introLabel ?? (plan.isLifetime ? 'Pay once, keep Pro forever' : plan.isPrepaid ? 'No auto-renewal' : plan.id == kBasePlanYearly && plan.recurringMicros > 0 ? '${_perMonth(plan)} per month' : 'Cancel anytime');
+    final title = plan.isPrepaid ? '1-month pass' : switch (plan.months) { 12 => 'Yearly', 3 => '3 months', _ => 'Monthly' };
+    final price = plan.months == 1 ? '${plan.recurringPrice}/month' : plan.months == 12 ? '${plan.recurringPrice}/year' : plan.recurringPrice;
+    final sub = plan.trialLabel ?? plan.introLabel ?? (plan.isPrepaid ? 'No auto-renewal' : plan.months > 1 && plan.recurringMicros > 0 ? '${_perMonth(plan)} per month' : 'Cancel anytime');
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: InkWell(
@@ -583,8 +578,8 @@ class _PlanTile extends StatelessWidget {
   }
 
   static String _perMonth(ProPlan plan) {
-    // Formats yearly/12 using the yearly price's own symbol placement (e.g. "$3.33", "3,33 €", "₹83").
-    final monthly = plan.recurringMicros / 12 / 1000000;
+    // Formats price/months using the price's own symbol placement (e.g. "$3.33", "3,33 €", "₹83").
+    final monthly = plan.recurringMicros / plan.months / 1000000;
     final digits = RegExp(r'[\d.,]+').firstMatch(plan.recurringPrice)?.group(0);
     if (digits == null) return '';
     final usesComma = digits.contains(',') && (!digits.contains('.') || digits.lastIndexOf(',') > digits.lastIndexOf('.'));
