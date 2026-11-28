@@ -39,13 +39,28 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      # Debug build: signed with the default debug key, so no keystore/secrets are needed.
-      - name: Build test APK
-        run: flutter build apk --debug
+      # Debug builds: signed with the default debug key, so no keystore/secrets are needed.
+      # Two variants: subscriptions off (app completely free) and subscriptions on (ClipChop Pro).
+      - name: Build test APK (free, subscriptions off)
+        run: |
+          flutter build apk --debug
+          mkdir -p out && cp build/app/outputs/flutter-apk/app-debug.apk out/clipchop-free.apk
 
-      - name: Upload APK
+      - name: Build test APK (subscriptions on)
+        run: |
+          flutter build apk --debug --dart-define=SUBSCRIPTIONS_ENABLED=true
+          cp build/app/outputs/flutter-apk/app-debug.apk out/clipchop-subscriptions.apk
+
+      - name: Upload APK (free)
         uses: actions/upload-artifact@v4
         with:
-          name: clipchop-test-apk-${{ github.run_number }}
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          name: clipchop-test-apk-free-${{ github.run_number }}
+          path: out/clipchop-free.apk
+          retention-days: 14
+
+      - name: Upload APK (subscriptions on)
+        uses: actions/upload-artifact@v4
+        with:
+          name: clipchop-test-apk-subscriptions-${{ github.run_number }}
+          path: out/clipchop-subscriptions.apk
           retention-days: 14
