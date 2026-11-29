@@ -8411,8 +8411,8 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
       _persistState();
       final scenes = composition.layers.where((l) => l.kind == LayerKind.video).length;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Found $scenes ${scenes == 1 ? 'scene' : 'scenes'}. Tap Remix to drop in your own media.'),
-        backgroundColor: AppColors.surfaceSoft,
+        content: Text('Found $scenes ${scenes == 1 ? 'scene' : 'scenes'}. Tap Remix to drop in your own media.', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+        backgroundColor: AppColors.primary,
       ));
     } catch (e) {
       if (mounted) {

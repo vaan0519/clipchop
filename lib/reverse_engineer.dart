@@ -15,11 +15,15 @@ import 'package:ffmpeg_kit_flutter_new/ffprobe_kit.dart';
 
 import 'main.dart';
 
-/// How different two consecutive frames must be (0–1) to count as a cut.
-const double kSceneCutThreshold = 0.30;
-
-/// Cuts closer together than this are merged (flashes, fades, glitches).
-const double kMinSceneSeconds = 0.5;
+// Scene-cut detection tuning.
+// A frame is a cut if its change score is clearly high on its own, OR it is a sharp spike
+// compared with the frames around it (catches fast cuts between similar-looking shots).
+const double kHardCutScore = 0.28; // always a cut at or above this
+const double kSoftCutScore = 0.08; // never a cut below this
+const double kSpikeRatio = 3.0; // soft cut: score must be this many times the local median
+const int kSpikeWindow = 6; // frames on each side used for the local median
+/// Minimum scene length. Fast-cut edits often hold a shot for only 4-6 frames.
+const double kMinSceneSeconds = 0.12;
 
 class _VideoInfo {
   _VideoInfo(this.width, this.height, this.fps, this.durationSeconds);
@@ -74,26 +78,58 @@ Future<bool> _hasAudio(String path) async {
 
 /// Returns the timestamps (seconds) where a new scene starts, excluding 0.
 Future<List<double>> detectSceneCuts(String path, double durationSeconds) async {
-  // Downscale first: scene scores barely change and detection is many times faster.
+  // Score every frame (downscaled: scores barely change and it's many times faster).
   final session = await FFmpegKit.execute(
-    "-hide_banner -nostats -loglevel info -i '$path' -an -sn -vf \"scale=320:-2,select='gt(scene,$kSceneCutThreshold)',showinfo\" -f null -",
+    "-hide_banner -nostats -loglevel info -i '$path' -an -sn -vf \"scale=320:-2,select='gte(scene,0)',metadata=mode=print\" -f null -",
   );
   final logs = await session.getAllLogsAsString() ?? '';
-  final times = RegExp(r'pts_time:\s*([0-9]+(?:\.[0-9]+)?)')
-      .allMatches(logs)
-      .map((m) => double.parse(m.group(1)!))
-      .toList()
-    ..sort();
 
-  final cuts = <double>[];
-  var last = 0.0;
-  for (final t in times) {
-    if (t - last < kMinSceneSeconds) continue; // too close to the previous cut
-    if (durationSeconds - t < kMinSceneSeconds) break; // too close to the end
-    cuts.add(t);
-    last = t;
+  // metadata=print logs "frame:N pts:... pts_time:T" followed by "lavfi.scene_score=S".
+  final times = <double>[];
+  final scores = <double>[];
+  double? pendingTime;
+  for (final line in const LineSplitter().convert(logs)) {
+    final t = RegExp(r'pts_time:\s*([0-9]+(?:\.[0-9]+)?)').firstMatch(line);
+    if (t != null) { pendingTime = double.parse(t.group(1)!); continue; }
+    final sc = RegExp(r'lavfi\.scene_score=([0-9]+(?:\.[0-9]+)?)').firstMatch(line);
+    if (sc != null && pendingTime != null) {
+      times.add(pendingTime);
+      scores.add(double.parse(sc.group(1)!));
+      pendingTime = null;
+    }
   }
-  return cuts;
+  return pickSceneCuts(times, scores, durationSeconds);
+}
+
+/// Picks cut timestamps from per-frame change scores (pure; easy to tune and test).
+List<double> pickSceneCuts(List<double> times, List<double> scores, double durationSeconds) {
+  final n = math.min(times.length, scores.length);
+  final candidates = <int>[];
+  for (var i = 1; i < n; i++) {
+    final s = scores[i];
+    if (s < kSoftCutScore) continue;
+    // Must be a local peak (a cut is one frame; gradual motion isn't).
+    if ((i > 0 && scores[i - 1] > s) || (i + 1 < n && scores[i + 1] > s)) continue;
+    if (s >= kHardCutScore) { candidates.add(i); continue; }
+    final window = <double>[
+      for (var j = math.max(0, i - kSpikeWindow); j <= math.min(n - 1, i + kSpikeWindow); j++)
+        if (j != i) scores[j],
+    ]..sort();
+    final median = window.isEmpty ? 0.0 : window[window.length ~/ 2];
+    if (s >= kSpikeRatio * math.max(median, 0.01)) candidates.add(i);
+  }
+
+  // Keep the strongest cuts first, then drop weaker ones too close to an accepted cut.
+  candidates.sort((a, b) => scores[b].compareTo(scores[a]));
+  final accepted = <double>[];
+  for (final i in candidates) {
+    final t = times[i];
+    if (t < kMinSceneSeconds || durationSeconds - t < kMinSceneSeconds) continue;
+    if (accepted.any((a) => (a - t).abs() < kMinSceneSeconds)) continue;
+    accepted.add(t);
+  }
+  accepted.sort();
+  return accepted;
 }
 
 String _aspectLabel(int w, int h) {
