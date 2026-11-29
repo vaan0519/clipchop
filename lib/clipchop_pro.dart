@@ -4,7 +4,7 @@
 // Play Console setup this code expects:
 //   Subscription product: `clipchop_pro`
 //     Base plans: `monthly`, `quarterly` (3 months), `yearly` (auto-renew), `monthly-prepaid` (prepaid, optional per region)
-//     Offers (optional): a free-trial offer on `yearly`, an intro-price offer on `monthly`
+//     Offers (optional): an intro-price offer on `monthly`. No free-trial offers: new users get the in-app 10-day Pro taste instead.
 // Prices, currencies, trials and intro prices are all read from Play at runtime.
 
 import 'dart:async';
