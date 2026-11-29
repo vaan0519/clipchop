@@ -21,6 +21,10 @@ import 'package:url_launcher/url_launcher.dart';
 /// Turn on at build time: flutter build ... --dart-define=SUBSCRIPTIONS_ENABLED=true
 const bool kSubscriptionsEnabled = bool.fromEnvironment('SUBSCRIPTIONS_ENABLED', defaultValue: false);
 
+/// Subscription builds only: first-time users get every Pro feature free for this many days
+/// before the app starts asking them to subscribe.
+const int kProTasteDays = 10;
+
 const String kProSubscriptionId = 'clipchop_pro';
 const String kBasePlanMonthly = 'monthly';
 const String kBasePlanQuarterly = 'quarterly';
@@ -59,7 +63,7 @@ const Set<String> kProCaptionStyles = {'karaoke', 'minimal'};
 /// AI voice presets that need Pro (the 4 headline voices stay free).
 const Set<String> kProVoicePresets = {'sassy', 'gamer', 'chill', 'hype', 'creepy', 'robot'};
 
-enum ProFeature { noWatermark, export4k, template, graphic, captionStyle, voice, remix, general }
+enum ProFeature { noWatermark, export4k, template, graphic, captionStyle, voice, remix, tasteEnded, general }
 
 extension ProFeatureCopy on ProFeature {
   String get headline => switch (this) {
@@ -70,6 +74,7 @@ extension ProFeatureCopy on ProFeature {
         ProFeature.captionStyle => 'Unlock all caption styles',
         ProFeature.voice => 'Unlock all AI voices',
         ProFeature.remix => 'Remix your media in one go',
+        ProFeature.tasteEnded => 'Your $kProTasteDays free Pro days are over. Keep Pro?',
         ProFeature.general => 'Get ClipChop Pro',
       };
 }
@@ -100,10 +105,22 @@ class ProService with WidgetsBindingObserver {
   static final ProService instance = ProService._();
 
   static const String _cacheKey = 'clipchop_pro_active_v1';
+  static const String _tasteStartKey = 'clipchop_pro_taste_started_v1';
+  static const String _tasteEndPromptedKey = 'clipchop_pro_taste_end_prompted_v1';
 
-  // With subscriptions disabled everyone is treated as Pro, so every feature is unlocked.
+  /// True when Pro features are unlocked: an active subscription, or the first-days Pro taste.
+  /// With subscriptions disabled everyone is treated as Pro, so every feature is unlocked.
   final ValueNotifier<bool> isProNotifier = ValueNotifier<bool>(!kSubscriptionsEnabled);
   bool get isPro => isProNotifier.value;
+
+  /// True only for a paid, active subscription (not the free taste).
+  final ValueNotifier<bool> subscribedNotifier = ValueNotifier<bool>(false);
+  bool get isSubscribed => subscribedNotifier.value;
+
+  DateTime? _tasteEndsAt;
+  Timer? _tasteTimer;
+  bool get inTaste => kSubscriptionsEnabled && !isSubscribed && _tasteEndsAt != null && DateTime.now().isBefore(_tasteEndsAt!);
+  int get tasteDaysLeft => !inTaste ? 0 : (_tasteEndsAt!.difference(DateTime.now()).inHours / 24).ceil();
 
   final InAppPurchase _iap = InAppPurchase.instance;
   StreamSubscription<List<PurchaseDetails>>? _sub;
@@ -119,8 +136,16 @@ class ProService with WidgetsBindingObserver {
     if (!kSubscriptionsEnabled) return; // app is completely free: skip billing entirely
     try {
       final prefs = await SharedPreferences.getInstance();
-      isProNotifier.value = prefs.getBool(_cacheKey) ?? false; // works offline
+      subscribedNotifier.value = prefs.getBool(_cacheKey) ?? false; // works offline
+      // First launch starts the Pro taste.
+      var startMs = prefs.getInt(_tasteStartKey);
+      if (startMs == null) {
+        startMs = DateTime.now().millisecondsSinceEpoch;
+        await prefs.setInt(_tasteStartKey, startMs);
+      }
+      _tasteEndsAt = DateTime.fromMillisecondsSinceEpoch(startMs).add(const Duration(days: kProTasteDays));
     } catch (_) {}
+    _recompute();
     try {
       _sub = _iap.purchaseStream.listen(_onPurchases, onError: (_) {});
       WidgetsBinding.instance.addObserver(this);
@@ -135,11 +160,36 @@ class ProService with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // Picks up renewals, cancellations, refunds and purchases made in the Play Store app.
-    if (state == AppLifecycleState.resumed && storeAvailable) unawaited(refreshEntitlement());
+    if (state != AppLifecycleState.resumed) return;
+    _recompute(); // the Pro taste may have ended while the app was in the background
+    if (storeAvailable) unawaited(refreshEntitlement());
+  }
+
+  void _recompute() {
+    if (!kSubscriptionsEnabled) return;
+    final unlocked = isSubscribed || inTaste;
+    if (isProNotifier.value != unlocked) isProNotifier.value = unlocked;
+    // Lock Pro features at the exact moment the taste ends, even if the app stays open.
+    _tasteTimer?.cancel();
+    if (inTaste) _tasteTimer = Timer(_tasteEndsAt!.difference(DateTime.now()) + const Duration(seconds: 1), _recompute);
+  }
+
+  /// True once, the first time the app is opened after the Pro taste ended without a subscription.
+  Future<bool> consumeTasteEndedPrompt() async {
+    if (!kSubscriptionsEnabled || isSubscribed || _tasteEndsAt == null || inTaste) return false;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getBool(_tasteEndPromptedKey) ?? false) return false;
+      await prefs.setBool(_tasteEndPromptedKey, true);
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<void> _setPro(bool value) async {
-    if (isProNotifier.value != value) isProNotifier.value = value;
+    if (subscribedNotifier.value != value) subscribedNotifier.value = value;
+    _recompute();
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(_cacheKey, value);
@@ -234,7 +284,7 @@ class ProService with WidgetsBindingObserver {
 
   Future<bool> restore() async {
     await refreshEntitlement();
-    return isPro;
+    return isSubscribed;
   }
 
   Future<void> _onPurchases(List<PurchaseDetails> purchases) async {
@@ -280,6 +330,7 @@ class ProService with WidgetsBindingObserver {
 
   void dispose() {
     _sub?.cancel();
+    _tasteTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
   }
 
@@ -378,7 +429,7 @@ class _ProPaywallState extends State<_ProPaywall> {
     setState(() { _buying = true; _message = null; });
     final ok = await _pro.buy(plan);
     if (!mounted) return;
-    if (ok || _pro.isPro) {
+    if (ok || _pro.isSubscribed) {
       setState(() { _buying = false; _success = true; });
       await Future.delayed(const Duration(milliseconds: 900));
       if (mounted) Navigator.of(context).pop(true);
@@ -602,10 +653,11 @@ class ProBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Shown to free users and during the Pro taste (so people learn what Pro includes); hidden for subscribers.
     return ValueListenableBuilder<bool>(
-      valueListenable: ProService.instance.isProNotifier,
-      builder: (context, isPro, _) {
-        if (!kSubscriptionsEnabled || (isPro && !force)) return const SizedBox.shrink();
+      valueListenable: ProService.instance.subscribedNotifier,
+      builder: (context, isSubscribed, _) {
+        if (!kSubscriptionsEnabled || (isSubscribed && !force)) return const SizedBox.shrink();
         return Container(
           padding: EdgeInsets.symmetric(horizontal: small ? 5 : 8, vertical: small ? 1 : 3),
           decoration: BoxDecoration(
@@ -653,18 +705,28 @@ class ProDrawerTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!kSubscriptionsEnabled) return const SizedBox.shrink();
-    return ValueListenableBuilder<bool>(
-      valueListenable: ProService.instance.isProNotifier,
-      builder: (context, isPro, _) => ListTile(
-        leading: const Icon(Icons.workspace_premium, color: _kAccent),
-        title: Row(children: [
-          Text(isPro ? 'ClipChop Pro' : 'Go Pro', style: const TextStyle(color: Colors.white)),
-          const SizedBox(width: 8),
-          const ProBadge(force: true, small: true),
-        ]),
-        subtitle: Text(isPro ? 'Active · Manage subscription' : 'No watermark, 4K, all templates & voices', style: const TextStyle(color: _kMuted, fontSize: 12)),
-        onTap: () => isPro ? ProService.instance.openManageSubscriptions() : showProPaywall(context),
-      ),
+    final pro = ProService.instance;
+    return ListenableBuilder(
+      listenable: Listenable.merge([pro.isProNotifier, pro.subscribedNotifier]),
+      builder: (context, _) {
+        final subscribed = pro.isSubscribed;
+        final days = pro.tasteDaysLeft;
+        final subtitle = subscribed
+            ? 'Active · Manage subscription'
+            : pro.inTaste
+                ? 'Free Pro trial · $days ${days == 1 ? 'day' : 'days'} left · Subscribe'
+                : 'No watermark, 4K, all templates & voices';
+        return ListTile(
+          leading: const Icon(Icons.workspace_premium, color: _kAccent),
+          title: Row(children: [
+            Text(subscribed || pro.inTaste ? 'ClipChop Pro' : 'Go Pro', style: const TextStyle(color: Colors.white)),
+            const SizedBox(width: 8),
+            const ProBadge(force: true, small: true),
+          ]),
+          subtitle: Text(subtitle, style: const TextStyle(color: _kMuted, fontSize: 12)),
+          onTap: () => subscribed ? pro.openManageSubscriptions() : showProPaywall(context),
+        );
+      },
     );
   }
 }

@@ -6871,6 +6871,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
   final GlobalKey _tourCreateKey = GlobalKey(debugLabel: 'tour_create');
   final CompositionPreviewWalkthroughKeys _tourPreviewKeys = CompositionPreviewWalkthroughKeys();
   Timer? _tourStartTimer;
+  Timer? _proPromptTimer;
 
   // 🔑 NEW: Stop an active or rendering job
   void _stopJob(RenderJob job) {
@@ -7087,6 +7088,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
       if (mounted) {
         await _showQuickStartMenu();
         _maybeStartWalkthrough();
+        _maybeShowProTasteEnded();
       }
     });
 
@@ -7105,6 +7107,21 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
       if (!isOnTop || drawerOpen || _isHydrating || _isProcessingProject) return;
       timer.cancel();
       _startWalkthrough();
+    });
+  }
+
+  // ClipChop Pro (subscription builds): once the free Pro days are over, offer Pro once,
+  // as soon as the studio is idle and on top.
+  Future<void> _maybeShowProTasteEnded() async {
+    if (!await ProService.instance.consumeTasteEndedPrompt()) return;
+    _proPromptTimer?.cancel();
+    _proPromptTimer = Timer.periodic(const Duration(milliseconds: 700), (timer) {
+      if (!mounted) { timer.cancel(); return; }
+      final isOnTop = ModalRoute.of(context)?.isCurrent ?? false;
+      final drawerOpen = _scaffoldKey.currentState?.isDrawerOpen ?? false;
+      if (!isOnTop || drawerOpen || OnboardingWalkthrough.isShowing || _isHydrating || _isProcessingProject) return;
+      timer.cancel();
+      showProPaywall(context, feature: ProFeature.tasteEnded);
     });
   }
 
@@ -7245,6 +7262,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
   @override
   void dispose() {
     _tourStartTimer?.cancel();
+    _proPromptTimer?.cancel();
     _backgroundFrameNotifier.dispose(); // 🔑 Add this
     _intentSubscription?.cancel(); // 🔑 ADD THIS
     WidgetsBinding.instance.removeObserver(this);
