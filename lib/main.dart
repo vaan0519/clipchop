@@ -50,6 +50,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:record/record.dart';
 
 import 'onboarding_walkthrough.dart';
+import 'reverse_engineer.dart';
 
 WebViewController? globalTestWebViewController;
 
@@ -6801,6 +6802,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
 
   bool _isHydrating = false;
   bool _isProcessingProject = false;
+  String? _processingMessage; // optional custom text for the processing overlay
   int _mediaRefreshKey = 0;
   bool _isDeveloperMode = false; // 🔑 NEW: Controls complexity toggle
 
@@ -8380,6 +8382,50 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
     });
   }
 
+  // Reverse Engineer: pick a video, detect its scene cuts and open it as a new editable video
+  // (one video layer per scene + the original audio), ready to remix with the user's own media.
+  Future<void> _reverseEngineerVideo() async {
+    final picked = await FilePicker.platform.pickFiles(type: FileType.video);
+    final path = picked?.files.single.path;
+    if (path == null || !mounted) return;
+
+    setState(() { _isProcessingProject = true; _processingMessage = 'Reading video…'; });
+    try {
+      final name = path.split('/').last.split('.').first;
+      final composition = await reverseEngineerVideo(
+        path,
+        title: _getUniqueTitle('Remake of $name'),
+        onStatus: (status) { if (mounted) setState(() => _processingMessage = status); },
+      );
+      if (!mounted) return;
+      _undoStack.clear(); _redoStack.clear();
+      setState(() {
+        compositions = [composition, ...compositions];
+        selectedCompositionId = composition.id;
+        selectedLayerId = null;
+        currentFrame = 0; isPlaying = false; _isCanvasEditing = false;
+        playbackTimer?.cancel(); playbackTimer = null;
+        syncCodeFromComposition();
+      });
+      _hydrateComposition(selectedComposition);
+      _persistState();
+      final scenes = composition.layers.where((l) => l.kind == LayerKind.video).length;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text('Found $scenes ${scenes == 1 ? 'scene' : 'scenes'}. Tap Remix to drop in your own media.'),
+        backgroundColor: AppColors.surfaceSoft,
+      ));
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text("Couldn't reverse engineer this video: ${e.toString().replaceFirst('Exception: ', '')}", style: const TextStyle(color: Colors.white)),
+          backgroundColor: AppColors.warning,
+        ));
+      }
+    } finally {
+      if (mounted) setState(() { _isProcessingProject = false; _processingMessage = null; });
+    }
+  }
+
   void duplicateVideo() {
     _undoStack.clear(); _redoStack.clear();
     final duplicate = selectedComposition.clone();
@@ -9013,7 +9059,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
                         children: [
                           const CircularProgressIndicator(color: AppColors.primary),
                           const SizedBox(height: Gap.lg),
-                          Text(_isProcessingProject ? "Loading media..." : "Downloading media...", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w400, letterSpacing: 1.0)),
+                          Text(_processingMessage ?? (_isProcessingProject ? "Loading media..." : "Downloading media..."), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w400, letterSpacing: 1.0)),
                         ],
                       ),
                     ),
@@ -9313,6 +9359,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
                       onSelected: (value) {
                         if (value == 'new') createVideo();
                         if (value == 'templates') showVideoTemplatesDialog();
+                        if (value == 'reverse') _reverseEngineerVideo();
                         if (value == 'open') showLibraryDialog();
                         if (value == 'duplicate') duplicateVideo();
                         if (value == 'import') _importProject();
@@ -9322,6 +9369,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
                         PopupMenuItem(value: 'new', child: Row(children: [Icon(Icons.add), SizedBox(width: 8), Text('New Video')])),
                         PopupMenuItem(value: 'open', child: Row(children: [Icon(Icons.folder_open), SizedBox(width: 8), Text('Open Video')])),
                         PopupMenuItem(value: 'templates', child: Row(children: [Icon(Icons.movie_creation_outlined), SizedBox(width: 8), Text('Templates')])),
+                        PopupMenuItem(value: 'reverse', child: Row(children: [Icon(Icons.auto_fix_high), SizedBox(width: 8), Text('Reverse Engineer')])),
                         PopupMenuDivider(),
                         PopupMenuItem(value: 'duplicate', child: Row(children: [Icon(Icons.copy), SizedBox(width: 8), Text('Duplicate Project')])),
                         PopupMenuItem(value: 'import', child: Row(children: [Icon(Icons.file_download), SizedBox(width: 8), Text('Import Project')])),
