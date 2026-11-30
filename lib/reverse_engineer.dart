@@ -197,9 +197,11 @@ Future<CompositionTemplate> reverseEngineerVideo(String sourcePath, {required St
       ..endTrimMs = (endFrame / fps * 1000).round()
       ..isMuted = true // the soundtrack lives on its own audio layer
       ..volume = 0;
-    // Hard cuts, exactly like the original.
+    // Hard cuts, exactly like the original: no intro/outro transitions. createLayer already
+    // generated transition keyframes for a random default, so clear those too.
     layer.introAnimation = 'None';
     layer.outroAnimation = 'None';
+    layer.keyframes = [];
     composition.layers.add(layer);
   }
 
@@ -221,6 +223,7 @@ Future<CompositionTemplate> reverseEngineerVideo(String sourcePath, {required St
         ..endTrimMs = (info.durationSeconds * 1000).round();
       audio.introAnimation = 'None';
       audio.outroAnimation = 'None';
+      audio.keyframes = [];
       composition.layers.add(audio);
     }
   }

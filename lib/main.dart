@@ -8394,26 +8394,28 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
       final name = path.split('/').last.split('.').first;
       final composition = await reverseEngineerVideo(
         path,
-        title: _getUniqueTitle('Remake of $name'),
+        title: 'Remake of $name',
         onStatus: (status) { if (mounted) setState(() => _processingMessage = status); },
       );
       if (!mounted) return;
-      _undoStack.clear(); _redoStack.clear();
-      setState(() {
-        compositions = [composition, ...compositions];
-        selectedCompositionId = composition.id;
-        selectedLayerId = null;
-        currentFrame = 0; isPlaying = false; _isCanvasEditing = false;
-        playbackTimer?.cancel(); playbackTimer = null;
-        syncCodeFromComposition();
-      });
-      _hydrateComposition(selectedComposition);
-      _persistState();
+      setState(() { _isProcessingProject = false; _processingMessage = null; });
+
       final scenes = composition.layers.where((l) => l.kind == LayerKind.video).length;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Found $scenes ${scenes == 1 ? 'scene' : 'scenes'}. Tap Remix to drop in your own media.', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+        content: Text('Found $scenes ${scenes == 1 ? 'scene' : 'scenes'}. Swap in your own media, then tap ✓.', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
         backgroundColor: AppColors.primary,
       ));
+
+      // Same flow as templates: Remix Media first, then ask Insert / Create.
+      final result = await Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => RemixMediaScreen(template: composition, currentFrame: 0)),
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      if (result != null && result is CompositionTemplate) {
+        await _promptTemplateInsertOrCreate(result);
+      }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
