@@ -11460,7 +11460,7 @@ class _RemixMediaScreenState extends State<RemixMediaScreen> {
     final List<AssetEntity>? result = await AssetPicker.pickAssets(
       context, 
       useRootNavigator: true, // 🔑 FIX 2: Force picker to the root navigator
-      pickerConfig: AssetPickerConfig(requestType: RequestType.common, maxAssets: 25, pickerTheme: customTheme)
+      pickerConfig: AssetPickerConfig(requestType: RequestType.common, maxAssets: 50, pickerTheme: customTheme)
     );
     
     if (result == null || result.isEmpty) return;
