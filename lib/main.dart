@@ -9752,7 +9752,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
   Future<void> _addMediaGallery() async {
     Navigator.of(context).pop();
     final ThemeData customTheme = AssetPicker.themeData(AppColors.primary).copyWith(scaffoldBackgroundColor: AppColors.background, appBarTheme: const AppBarTheme(backgroundColor: AppColors.surface, iconTheme: IconThemeData(color: Colors.white), elevation: 0), bottomAppBarTheme: const BottomAppBarThemeData(color: AppColors.surface), canvasColor: AppColors.surface);
-    final List<AssetEntity>? result = await AssetPicker.pickAssets(context, pickerConfig: AssetPickerConfig(requestType: RequestType.common, maxAssets: 15, pickerTheme: customTheme, textDelegate: const EnglishAssetPickerTextDelegate()));
+    final List<AssetEntity>? result = await AssetPicker.pickAssets(context, pickerConfig: AssetPickerConfig(requestType: RequestType.common, maxAssets: 50, pickerTheme: customTheme, textDelegate: const EnglishAssetPickerTextDelegate()));
     if (result == null || result.isEmpty) return;
 
     final fps = selectedComposition.fps;
@@ -9844,7 +9844,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
     final List<AssetEntity>? result = await AssetPicker.pickAssets(
       context, 
       useRootNavigator: true, // 🔑 FIX 3: Force picker to the root navigator so it always mounts cleanly
-      pickerConfig: AssetPickerConfig(requestType: RequestType.common, maxAssets: 15, pickerTheme: customTheme, textDelegate: const EnglishAssetPickerTextDelegate())
+      pickerConfig: AssetPickerConfig(requestType: RequestType.common, maxAssets: 50, pickerTheme: customTheme, textDelegate: const EnglishAssetPickerTextDelegate())
     );
     
     if (result == null || result.isEmpty) return;
