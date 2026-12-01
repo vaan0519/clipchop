@@ -515,6 +515,23 @@ class ClipchopApp extends StatelessWidget {
           secondary: AppColors.success,
           surface: AppColors.surface,
         ),
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(elevation: 6, shadowColor: AppColors.primary.withValues(alpha: 0.6)),
+        ),
+        snackBarTheme: const SnackBarThemeData(
+          backgroundColor: AppColors.surfaceSoft,
+          contentTextStyle: TextStyle(color: AppColors.text, fontWeight: FontWeight.w600),
+          actionTextColor: AppColors.primary,
+          elevation: 10,
+        ),
+        dialogTheme: const DialogThemeData(backgroundColor: AppColors.surface, elevation: 24, shadowColor: Colors.black),
+        bottomSheetTheme: const BottomSheetThemeData(backgroundColor: AppColors.surface, elevation: 16, shadowColor: Colors.black),
+        popupMenuTheme: PopupMenuThemeData(
+          color: AppColors.surfaceSoft,
+          elevation: 12,
+          shadowColor: Colors.black,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.md), side: const BorderSide(color: AppColors.highlight)),
+        ),
         inputDecorationTheme: const InputDecorationTheme(
           // 🔑 FIX: Changed from AppColors.border to Colors.white38 to make the underline lighter and distinct from dividers
           enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.transparent)),
@@ -529,17 +546,24 @@ class ClipchopApp extends StatelessWidget {
 }
 
 class AppColors {
-  static const background = Color(0xFF070B16);
-  static const backgroundAlt = Color(0xFF0F172A);
-  static const surface = Color(0xFF111827);
-  static const surfaceSoft = Color(0xFF1F2937);
-  static const border = Color(0xFF334155);
+  static const background = Color(0xFF080A1A);
+  static const backgroundAlt = Color(0xFF111435);
+  static const surface = Color(0xFF141A33);
+  static const surfaceSoft = Color(0xFF232A4A);
+  static const border = Color(0xFF3A4266);
   static const text = Color(0xFFF8FAFC);
-  static const textMuted = Color(0xFF94A3B8);
-  static const primary = Color(0xFF8B5CF6);
+  static const textMuted = Color(0xFF9AA3C0);
+  static const primary = Color(0xFF9466FF);
   static const primarySoft = Color(0xFF312E81);
+  static const accent = Color(0xFFD946EF); // gradient partner for primary
   static const success = Color(0xFF22C55E);
   static const warning = Color(0xFFF97316);
+
+  // Depth tokens, used consistently for raised surfaces and primary actions.
+  static const highlight = Color(0x14FFFFFF); // faint top-light edge on raised surfaces
+  static const primaryGradient = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [primary, accent]);
+  static const raisedGradient = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [surfaceSoft, surface]);
+  static List<BoxShadow> glow([double strength = 1]) => [BoxShadow(color: primary.withValues(alpha: 0.45 * strength), blurRadius: 18 * strength, offset: const Offset(0, 6))];
 }
 
 class Gap {
@@ -1590,7 +1614,7 @@ class TabPill extends StatelessWidget {
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: Gap.xs, horizontal: Gap.xs),
-          decoration: BoxDecoration(color: selected ? AppColors.primary : Colors.transparent, borderRadius: BorderRadius.circular(Radii.pill)),
+          decoration: BoxDecoration(gradient: selected ? AppColors.primaryGradient : null, boxShadow: selected ? AppColors.glow(0.6) : null, borderRadius: BorderRadius.circular(Radii.pill)),
           child: Text(label, textAlign: TextAlign.center, style: TextStyle(color: selected ? AppColors.text : AppColors.textMuted, fontWeight: FontWeight.w200, letterSpacing: 0.6, fontSize: 13)),
         ),
       ),
@@ -1606,7 +1630,7 @@ class StatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(Gap.sm),
-      decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.surface, AppColors.backgroundAlt]), border: Border.all(color: AppColors.border), borderRadius: BorderRadius.circular(Radii.md), boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.14), blurRadius: 16, offset: const Offset(0, 8))]),
+      decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.surfaceSoft, AppColors.backgroundAlt]), border: Border.all(color: AppColors.border), borderRadius: BorderRadius.circular(Radii.md), boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 10)), BoxShadow(color: AppColors.primary.withValues(alpha: 0.06), blurRadius: 24)]),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -7063,7 +7087,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
   void _startWalkthrough() {
     if (!mounted || OnboardingWalkthrough.isShowing) return;
     if (mainScrollController.hasClients) mainScrollController.jumpTo(0);
-    OnboardingWalkthrough.show(context, steps: [
+    OnboardingWalkthrough.show(context, accent: AppColors.primary, surface: AppColors.surface, steps: [
       const WalkthroughStep(icon: Icons.waving_hand, title: 'Welcome to ClipChop', body: "Here's a quick tour of the studio so you know where everything is. It takes about a minute."),
       WalkthroughStep(targetKey: _tourMenuKey, icon: Icons.menu, circular: true, title: 'Menu', body: 'Open the side menu to turn on Developer Mode (code editor, JSON layers and raw templates) or to replay this tour.'),
       WalkthroughStep(targetKey: _tourTitleKey, icon: Icons.edit_note, title: 'Your video', body: "This is the video you're editing. Tap its name to open Video Setup and change its size, length and more."),
@@ -8970,7 +8994,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
       ),
       body: SafeArea(
         child: DecoratedBox(
-          decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF111827), AppColors.background, Color(0xFF020617)])),
+          decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.backgroundAlt, AppColors.background, Color(0xFF04050F)])),
           child: Stack(
             children: [
               GestureDetector(
@@ -12387,7 +12411,7 @@ class CompositionPreview extends StatelessWidget {
   Widget _buildActionBtn(IconData icon, VoidCallback? onPressed, Color iconColor, bool enabled, {double btnSize = 42, double iconSize = 22}) {
     return Container(
       width: btnSize, height: btnSize,
-      decoration: BoxDecoration(color: AppColors.surfaceSoft.withValues(alpha: 0.7), shape: BoxShape.circle, border: Border.all(color: AppColors.border, width: 1), boxShadow: enabled ? [BoxShadow(color: Colors.black.withValues(alpha: 0.45), blurRadius: 16, offset: const Offset(0, 8))] : null),
+      decoration: BoxDecoration(gradient: AppColors.raisedGradient, shape: BoxShape.circle, border: Border.all(color: AppColors.highlight, width: 1), boxShadow: enabled ? [BoxShadow(color: Colors.black.withValues(alpha: 0.45), blurRadius: 16, offset: const Offset(0, 8))] : null),
       // 🔑 FIX: Added padding: EdgeInsets.zero so the icon fits in smaller circles
       child: IconButton(padding: EdgeInsets.zero, onPressed: onPressed, icon: Icon(icon, color: iconColor, size: iconSize)),
     );
@@ -12499,7 +12523,7 @@ class CompositionPreview extends StatelessWidget {
                                           children: [
                                             if (!isMiniPreview) _buildActionBtn(Icons.refresh, onRenderPress, AppColors.primary, true),
                                             if (!isMiniPreview) _buildActionBtn(Icons.undo, canUndo ? onUndoPress : null, canUndo ? AppColors.text : AppColors.textMuted.withValues(alpha: 0.5), canUndo),
-                                            Container(width: 48, height: 48, decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle, boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.4), blurRadius: 16, offset: const Offset(0, 8))]), child: IconButton(onPressed: onTogglePlayback, icon: Icon(isPlaying ? Icons.pause : Icons.play_arrow, color: Colors.white, size: 26))),
+                                            Container(width: 48, height: 48, decoration: BoxDecoration(gradient: AppColors.primaryGradient, shape: BoxShape.circle, boxShadow: AppColors.glow()), child: IconButton(onPressed: onTogglePlayback, icon: Icon(isPlaying ? Icons.pause : Icons.play_arrow, color: Colors.white, size: 26))),
                                             if (!isMiniPreview) _buildActionBtn(Icons.redo, canRedo ? onRedoPress : null, canRedo ? AppColors.text : AppColors.textMuted.withValues(alpha: 0.5), canRedo),
                                             if (!isMiniPreview) _buildActionBtn(Icons.add, onAddLayerPress, AppColors.primary, true, iconSize: 24),
                                           ],
@@ -12585,7 +12609,7 @@ class _CompositionPreviewState extends State<CompositionPreview> {
   Widget _buildActionBtn(IconData icon, VoidCallback? onPressed, Color iconColor, bool enabled, {double btnSize = 42, double iconSize = 22}) {
     return Container(
       width: btnSize, height: btnSize,
-      decoration: BoxDecoration(color: AppColors.surfaceSoft.withValues(alpha: 0.7), shape: BoxShape.circle, border: Border.all(color: AppColors.border, width: 1), boxShadow: enabled ? [BoxShadow(color: Colors.black.withValues(alpha: 0.45), blurRadius: 16, offset: const Offset(0, 8))] : null),
+      decoration: BoxDecoration(gradient: AppColors.raisedGradient, shape: BoxShape.circle, border: Border.all(color: AppColors.highlight, width: 1), boxShadow: enabled ? [BoxShadow(color: Colors.black.withValues(alpha: 0.45), blurRadius: 16, offset: const Offset(0, 8))] : null),
       child: IconButton(padding: EdgeInsets.zero, onPressed: onPressed, icon: Icon(icon, color: iconColor, size: iconSize)),
     );
   }
@@ -12772,7 +12796,7 @@ class _CompositionPreviewState extends State<CompositionPreview> {
                                             children: [
                                               if (!widget.isMiniPreview) _buildActionBtn(Icons.refresh, widget.onRenderPress, AppColors.primary, true),
                                               if (!widget.isMiniPreview) _buildActionBtn(Icons.undo, widget.canUndo ? widget.onUndoPress : null, widget.canUndo ? AppColors.text : AppColors.textMuted.withValues(alpha: 0.5), widget.canUndo),
-                                              Container(width: 48, height: 48, decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle, boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.4), blurRadius: 16, offset: const Offset(0, 8))]), child: IconButton(onPressed: widget.onTogglePlayback, icon: Icon(widget.isPlaying ? Icons.pause : Icons.play_arrow, color: Colors.white, size: 26))),
+                                              Container(width: 48, height: 48, decoration: BoxDecoration(gradient: AppColors.primaryGradient, shape: BoxShape.circle, boxShadow: AppColors.glow()), child: IconButton(onPressed: widget.onTogglePlayback, icon: Icon(widget.isPlaying ? Icons.pause : Icons.play_arrow, color: Colors.white, size: 26))),
                                               if (!widget.isMiniPreview) _buildActionBtn(Icons.redo, widget.canRedo ? widget.onRedoPress : null, widget.canRedo ? AppColors.text : AppColors.textMuted.withValues(alpha: 0.5), widget.canRedo),
                                               if (!widget.isMiniPreview) walkthroughTarget(widget.walkthroughKeys?.addLayer, _buildActionBtn(Icons.add, widget.onAddLayerPress, AppColors.primary, true, iconSize: 24)),
                                             ],
