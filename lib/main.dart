@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'dart:typed_data'; // 🔑 NEW: Required for Endian and ByteData (WAV Audio creation)
 
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/rendering.dart';
@@ -393,9 +394,9 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen> with Ticker
   @override
   Widget build(BuildContext context) {
     // Shared text styles for perfect alignment
-    final textStyle = TextStyle(color: AppColors.text, fontSize: 28, fontWeight: FontWeight.w900, letterSpacing: 8.0);
+    final textStyle = TextStyle(color: AppColors.text, fontSize: 28, fontWeight: FontWeight.w700, letterSpacing: 8.0);
     // 🔑 Muted slate-grey for a premium, subtle look
-    final clipStyle = TextStyle(color: AppColors.textMuted, fontSize: 28, fontWeight: FontWeight.w900, letterSpacing: 8.0);
+    final clipStyle = TextStyle(color: AppColors.textMuted, fontSize: 28, fontWeight: FontWeight.w700, letterSpacing: 8.0);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -563,13 +564,13 @@ class AppPalette {
 
 /// Light: same violet brand on clean light surfaces.
 const kLightPalette = AppPalette(
-  background: Color(0xFFF5F6FB),
-  backgroundAlt: Color(0xFFECEEF8),
+  background: Color(0xFFF6F7FB),
+  backgroundAlt: Color(0xFFEFF1F6),
   surface: Color(0xFFFFFFFF),
-  surfaceSoft: Color(0xFFEEF0F8),
-  border: Color(0xFFD9DCEB),
-  text: Color(0xFF12142B),
-  textMuted: Color(0xFF5F6683),
+  surfaceSoft: Color(0xFFEFF1F6),
+  border: Color(0xFFE1E4EC),
+  text: Color(0xFF1B1F29),
+  textMuted: Color(0xFF6B7385),
   primary: Color(0xFF7E4DF5),
   primarySoft: Color(0xFFE6DEFF),
   accent: Color(0xFFD946EF),
@@ -671,9 +672,27 @@ class AppTheme {
         contentTextStyle: TextStyle(color: AppColors.text, fontWeight: FontWeight.w600),
         actionTextColor: AppColors.primary,
         elevation: 10,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.md)),
       ),
-      dialogTheme: DialogThemeData(backgroundColor: AppColors.surface, elevation: 24, shadowColor: AppColors.shadow(1)),
-      bottomSheetTheme: BottomSheetThemeData(backgroundColor: AppColors.surface, elevation: 16, shadowColor: AppColors.shadow(1)),
+      dialogTheme: DialogThemeData(backgroundColor: AppColors.surface, elevation: 24, shadowColor: AppColors.shadow(1), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.lg))),
+      bottomSheetTheme: BottomSheetThemeData(backgroundColor: AppColors.surface, elevation: 16, shadowColor: AppColors.shadow(1), shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.lg)))),
+      // Switches: clear contrast in both modes (white thumb on a violet track when on, outlined grey when off).
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((st) => st.contains(WidgetState.disabled)
+            ? AppColors.border
+            : st.contains(WidgetState.selected) ? Colors.white : AppColors.textMuted),
+        trackColor: WidgetStateProperty.resolveWith((st) => st.contains(WidgetState.selected) && !st.contains(WidgetState.disabled) ? AppColors.primary : AppColors.surfaceSoft),
+        trackOutlineColor: WidgetStateProperty.resolveWith((st) => st.contains(WidgetState.selected) && !st.contains(WidgetState.disabled) ? AppColors.primary : AppColors.border),
+      ),
+      sliderTheme: SliderThemeData(activeTrackColor: AppColors.primary, inactiveTrackColor: AppColors.border, thumbColor: AppColors.primary),
+      chipTheme: base.chipTheme.copyWith(backgroundColor: AppColors.surfaceSoft, side: BorderSide(color: AppColors.border), shape: const StadiumBorder()),
+      dividerColor: AppColors.border,
+      // iPhone-style page transitions.
+      pageTransitionsTheme: const PageTransitionsTheme(builders: {
+        TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+      }),
       popupMenuTheme: PopupMenuThemeData(
         color: AppColors.surfaceSoft,
         elevation: 12,
@@ -681,9 +700,14 @@ class AppTheme {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.md), side: BorderSide(color: AppColors.highlight)),
       ),
       inputDecorationTheme: InputDecorationTheme(
-        enabledBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Colors.transparent)),
-        focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: AppColors.text.withValues(alpha: 0.24), width: 1)),
+        filled: true,
+        fillColor: AppColors.surfaceSoft,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.md), borderSide: BorderSide(color: AppColors.border)),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.md), borderSide: BorderSide(color: AppColors.border)),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.md), borderSide: BorderSide(color: AppColors.primary)),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         labelStyle: TextStyle(color: AppColors.textMuted),
+        hintStyle: TextStyle(color: AppColors.textMuted),
       ),
     );
   }
@@ -1705,7 +1729,7 @@ class Eyebrow extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Text(text.toUpperCase(), style: TextStyle(color: AppColors.primary, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1));
+  Widget build(BuildContext context) => Text(text.toUpperCase(), style: TextStyle(color: AppColors.primary, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1));
 }
 
 class TextEdit extends StatelessWidget {
@@ -1757,7 +1781,7 @@ class StatCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(value, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900)),
+          Text(value, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
           const SizedBox(height: Gap.xs),
           Text(label.toUpperCase(), style: TextStyle(color: AppColors.textMuted, fontSize: 10, fontWeight: FontWeight.w700)),
         ],
@@ -2603,7 +2627,6 @@ class _GeminiApiKeyDialogState extends State<GeminiApiKeyDialog> with WidgetsBin
                         scale: 0.8,
                         child: Switch(
                           value: _thinkingMode,
-                          activeColor: AppColors.primary,
                           onChanged: canThink ? (val) {
                             setState(() => _thinkingMode = val);
                             setGeminiThinkingMode(val);
@@ -2623,7 +2646,6 @@ class _GeminiApiKeyDialogState extends State<GeminiApiKeyDialog> with WidgetsBin
                         scale: 0.8,
                         child: Switch(
                           value: _contextMode,
-                          activeColor: AppColors.primary,
                           onChanged: canContext ? (val) {
                             setState(() => _contextMode = val);
                             setGeminiContextMode(val); 
@@ -4744,7 +4766,6 @@ class _MediaPickerDialogState extends State<MediaPickerDialog> with SingleTicker
                                 scale: 0.8,
                                 child: Switch(
                                   value: _useAiVoice,
-                                  activeColor: AppColors.primary,
                                   onChanged: (val) async {
                                     if (val) {
                                       final keys = await getStoredGeminiKeys();
@@ -5150,7 +5171,7 @@ class _LayerEditorSheetState extends State<LayerEditorSheet> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Eyebrow('${widget.layer.kind.label} layer'),
-                        Text(widget.isNew ? 'Add ${widget.layer.reactComponent}' : 'Edit ${widget.layer.reactComponent}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900), maxLines: 1, overflow: TextOverflow.ellipsis),
+                        Text(widget.isNew ? 'Add ${widget.layer.reactComponent}' : 'Edit ${widget.layer.reactComponent}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
                       ],
                     ),
                   ),
@@ -5374,7 +5395,7 @@ class _LayerEditorSheetState extends State<LayerEditorSheet> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Eyebrow('${widget.layer.kind.label} layer'),
-                        Text(widget.isNew ? 'Add ${widget.layer.reactComponent}' : 'Edit ${widget.layer.reactComponent}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900), maxLines: 1, overflow: TextOverflow.ellipsis),
+                        Text(widget.isNew ? 'Add ${widget.layer.reactComponent}' : 'Edit ${widget.layer.reactComponent}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
                       ],
                     ),
                   ),
@@ -6358,7 +6379,7 @@ class _ProjectSettingsPanelState extends State<ProjectSettingsPanel> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Eyebrow('Settings'),
-        const Text('Video Setup', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+        const Text('Video Setup', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
         const SizedBox(height: Gap.lg),
         TextFormField(initialValue: draft.title, decoration: const InputDecoration(labelText: 'Video title'), onChanged: (value) => update(() => draft.title = value)),
         const SizedBox(height: Gap.md),
@@ -6531,7 +6552,7 @@ class RenderPanel extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Expanded(child: Text(job.templateTitle, style: const TextStyle(fontWeight: FontWeight.w800), maxLines: 1, overflow: TextOverflow.ellipsis)),
-                                Text(job.status.name.toUpperCase(), style: TextStyle(color: job.status == RenderStatus.failed ? Colors.redAccent : AppColors.success, fontSize: 11, fontWeight: FontWeight.w900)),
+                                Text(job.status.name.toUpperCase(), style: TextStyle(color: job.status == RenderStatus.failed ? Colors.redAccent : AppColors.success, fontSize: 11, fontWeight: FontWeight.w700)),
                               ],
                             ),
                             Text(job.templateLabel, style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
@@ -7214,18 +7235,18 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
     OnboardingWalkthrough.show(context, accent: AppColors.primary, surface: AppColors.surface, steps: [
       const WalkthroughStep(icon: Icons.waving_hand, title: 'Welcome to ClipChop', body: "Here's a quick tour of the studio so you know where everything is. It takes about a minute."),
       WalkthroughStep(targetKey: _tourMenuKey, icon: Icons.menu, circular: true, title: 'Menu', body: 'Open the side menu to turn on Developer Mode (code editor, JSON layers and raw templates) or to replay this tour.'),
-      WalkthroughStep(targetKey: _tourTitleKey, icon: Icons.edit_note, title: 'Your video', body: "This is the video you're editing. Tap its name to open Video Setup and change its size, length and more."),
-      WalkthroughStep(targetKey: _tourStatsKey, icon: Icons.insights, title: 'At a glance', body: 'Video size, length and number of layers. Tap here to open Video Setup too.'),
+      WalkthroughStep(targetKey: _tourTitleKey, icon: Icons.edit_note, title: 'Your Video', body: "This is the video you're editing. Tap its name to open Video Setup and change its size, length and more."),
+      WalkthroughStep(targetKey: _tourStatsKey, icon: Icons.insights, title: 'At a Glance', body: 'Video size, length and number of layers. Tap here to open Video Setup too.'),
       if (kEnableAiFeatures)
         WalkthroughStep(targetKey: _tourAiKey, icon: Icons.auto_awesome, circular: true, title: 'AI Video Assistant', body: 'Describe what you want and the AI edits your whole video, or just the layer you have selected.'),
-      WalkthroughStep(targetKey: _tourSaveKey, icon: Icons.reply, circular: true, title: 'Save your video', body: 'Pick a quality and render your video to your phone. Renders are queued and keep going in the background.'),
-      WalkthroughStep(targetKey: _tourCreateKey, icon: Icons.create, circular: true, title: 'Create & open', body: 'Start a new video, open a saved one, browse templates, or duplicate, import and export projects.'),
-      WalkthroughStep(targetKey: _tourPreviewKeys.stage, icon: Icons.touch_app, spotlightPadding: 2, title: 'Live preview', body: 'Your video plays here. Long-press a layer to edit it on the canvas: drag to move, pinch to resize and twist to rotate.'),
-      WalkthroughStep(targetKey: _tourPreviewKeys.remix, icon: Icons.add_photo_alternate, circular: true, title: 'Remix media', body: 'Swap the photos and videos in this video for your own in one go.'),
+      WalkthroughStep(targetKey: _tourSaveKey, icon: Icons.reply, circular: true, title: 'Save Your Video', body: 'Pick a quality and render your video to your phone. Renders are queued and keep going in the background.'),
+      WalkthroughStep(targetKey: _tourCreateKey, icon: Icons.create, circular: true, title: 'Create & Open', body: 'Start a new video, open a saved one, browse templates, or duplicate, import and export projects.'),
+      WalkthroughStep(targetKey: _tourPreviewKeys.stage, icon: Icons.touch_app, spotlightPadding: 2, title: 'Live Preview', body: 'Your video plays here. Long-press a layer to edit it on the canvas: drag to move, pinch to resize and twist to rotate.'),
+      WalkthroughStep(targetKey: _tourPreviewKeys.remix, icon: Icons.add_photo_alternate, circular: true, title: 'Remix Media', body: 'Swap the photos and videos in this video for your own in one go.'),
       WalkthroughStep(targetKey: _tourPreviewKeys.playback, icon: Icons.play_arrow, title: 'Playback', body: 'Drag the slider to jump through your video. Play or pause, undo and redo, and refresh the preview from here.'),
-      WalkthroughStep(targetKey: _tourPreviewKeys.addLayer, icon: Icons.add, circular: true, title: 'Add layers', body: 'Add text, video, images, audio, shapes, stickers, graphics, filters and auto-captions to your video.'),
+      WalkthroughStep(targetKey: _tourPreviewKeys.addLayer, icon: Icons.add, circular: true, title: 'Add Layers', body: 'Add text, video, images, audio, shapes, stickers, graphics, filters and auto-captions to your video.'),
       WalkthroughStep(targetKey: _tourPreviewKeys.timelineToggle, icon: Icons.view_timeline, title: 'Timeline', body: 'Tap here to show the timeline. Tap a layer to edit it, drag its edges to trim, and long-press for duplicate, split, reorder and delete.'),
-      const WalkthroughStep(icon: Icons.rocket_launch, title: "You're all set!", body: 'Start creating. You can replay this tour any time from the side menu.'),
+      const WalkthroughStep(icon: Icons.rocket_launch, title: "You're All Set!", body: 'Start creating. You can replay this tour any time from the side menu.'),
     ]);
   }
 
@@ -7243,7 +7264,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
             children: [
               Icon(Icons.auto_awesome, color: AppColors.primary, size: 48),
               const SizedBox(height: Gap.md),
-              Text('Welcome to ClipChop', style: TextStyle(color: AppColors.text, fontSize: 20, fontWeight: FontWeight.w900)),
+              Text('Welcome to ClipChop', style: TextStyle(color: AppColors.text, fontSize: 20, fontWeight: FontWeight.w700)),
               const SizedBox(height: Gap.sm),
               Text('What would you like to create today?', textAlign: TextAlign.center, style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
               const SizedBox(height: Gap.xl),
@@ -9122,18 +9143,18 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
                 leading: Icon(dark ? Icons.dark_mode_outlined : Icons.light_mode_outlined, color: AppColors.primary),
                 title: Text('Dark Mode', style: TextStyle(color: AppColors.text)),
                 subtitle: Text(dark ? 'On' : 'Off · Light mode', style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
-                trailing: Transform.scale(scale: 0.8, child: Switch(value: dark, activeColor: AppColors.primary, onChanged: (v) => AppTheme.setDark(v))),
+                trailing: Transform.scale(scale: 0.8, child: Switch(value: dark, onChanged: (v) => AppTheme.setDark(v))),
                 onTap: () => AppTheme.setDark(!dark),
               ),
             ),
             ListTile(
+              leading: Icon(Icons.code, color: AppColors.primary),
               title: Text('Developer Mode', style: TextStyle(color: AppColors.text)),
               subtitle: Text('Show code editor, JSON layers, and raw React templates.', style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
               trailing: Transform.scale(
                 scale: 0.8,
                 child: Switch(
                   value: _isDeveloperMode,
-                  activeColor: AppColors.primary,
                   onChanged: (val) async {
                     setState(() {
                       _isDeveloperMode = val;
@@ -9407,7 +9428,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
                   children: [
                     const Eyebrow('Editing video:'),
                     const SizedBox(height: Gap.xs),
-                    Text(selectedComposition.title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900), maxLines: 1, overflow: TextOverflow.ellipsis),
+                    Text(selectedComposition.title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
                   ],
                 ),
               ),
@@ -9567,7 +9588,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
                   onTap: () {
                     setState(() { showLayers = true; _showReorderArrows = false; });
                   },
-                  child: Text('LAYERS', style: TextStyle(fontSize: 13, fontWeight: showLayers ? FontWeight.w900 : FontWeight.w600, color: showLayers ? AppColors.text : AppColors.textMuted.withValues(alpha: 0.5), letterSpacing: 1.5)),
+                  child: Text('LAYERS', style: TextStyle(fontSize: 13, fontWeight: showLayers ? FontWeight.w700 : FontWeight.w600, color: showLayers ? AppColors.text : AppColors.textMuted.withValues(alpha: 0.5), letterSpacing: 1.5)),
                 ),
                 const SizedBox(width: Gap.xxl),
                 GestureDetector(
@@ -9575,7 +9596,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
                     setState(() { showLayers = false; _showReorderArrows = false; syncCodeFromComposition(); });
                     if (selectedLayerId != null) selectPreviewLayer(selectedLayerId!);
                   },
-                  child: Text('CODE', style: TextStyle(fontSize: 13, fontWeight: !showLayers ? FontWeight.w900 : FontWeight.w600, color: !showLayers ? AppColors.text : AppColors.textMuted.withValues(alpha: 0.5), letterSpacing: 1.5)),
+                  child: Text('CODE', style: TextStyle(fontSize: 13, fontWeight: !showLayers ? FontWeight.w700 : FontWeight.w600, color: !showLayers ? AppColors.text : AppColors.textMuted.withValues(alpha: 0.5), letterSpacing: 1.5)),
                 ),
               ],
             ),
@@ -9811,7 +9832,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text("Graphics Library", style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.text)),
+                      Text("Graphics Library", style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.text)),
                       IconButton(icon: Icon(Icons.close, color: AppColors.text), onPressed: () => Navigator.pop(context))
                     ],
                   ),
@@ -10157,7 +10178,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
             mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Eyebrow('Layer Stack'),
-              const Text('Add Layer', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+              const Text('Add Layer', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
               const SizedBox(height: Gap.lg),
               Padding(padding: const EdgeInsets.only(bottom: Gap.sm), child: SizedBox(width: double.infinity, child: ElevatedButton(style: graphicButtonStyle, onPressed: _addMediaGallery, child: const Text('+ REEL')))),
               Padding(padding: const EdgeInsets.only(bottom: Gap.sm), child: SizedBox(width: double.infinity, child: ElevatedButton(style: graphicButtonStyle, onPressed: () { Navigator.of(context).pop(); _showGraphicLibrary(); }, child: const Text('+ GRAPHIC')))),
@@ -11101,7 +11122,6 @@ class _ReelPreviewScreenState extends State<ReelPreviewScreen> {
                     scale: 0.8,
                     child: Switch(
                       value: tempEnableTransitions,
-                      activeColor: AppColors.primary,
                       onChanged: (val) => setDialogState(() => tempEnableTransitions = val),
                     ),
                   ),
@@ -12733,9 +12753,9 @@ class CompositionPreview extends StatelessWidget {
                 splashColor: Colors.transparent, highlightColor: Colors.transparent,
                 child: Row(
                   children: [
-                    Expanded(child: Align(alignment: Alignment.centerLeft, child: Text('Frame $currentFrame (${(currentFrame / template.fps).toStringAsFixed(2)} s)', style: const TextStyle(color: AppColors.textMuted, fontSize: 11, fontWeight: FontWeight.w900), maxLines: 1, overflow: TextOverflow.ellipsis))),
+                    Expanded(child: Align(alignment: Alignment.centerLeft, child: Text('Frame $currentFrame (${(currentFrame / template.fps).toStringAsFixed(2)} s)', style: const TextStyle(color: AppColors.textMuted, fontSize: 11, fontWeight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis))),
                     SizedBox(width: 34, height: 34, child: Container(decoration: BoxDecoration(color: isTimelineVisible ? Colors.transparent : AppColors.primary.withValues(alpha: 0.1), shape: BoxShape.circle, border: Border.all(color: isTimelineVisible ? AppColors.text.withValues(alpha: 0.3) : AppColors.primary.withValues(alpha: 0.1), width: 0.5)), child: IconButton(padding: EdgeInsets.zero, constraints: const BoxConstraints(), onPressed: null, icon: Icon(isTimelineVisible ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down, color: AppColors.text, size: 28)))),
-                    Expanded(child: Align(alignment: Alignment.centerRight, child: Text('${template.fps} fps · ${template.durationSeconds.g}s', style: const TextStyle(color: AppColors.textMuted, fontSize: 11, fontWeight: FontWeight.w900), maxLines: 1, overflow: TextOverflow.ellipsis))),
+                    Expanded(child: Align(alignment: Alignment.centerRight, child: Text('${template.fps} fps · ${template.durationSeconds.g}s', style: const TextStyle(color: AppColors.textMuted, fontSize: 11, fontWeight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis))),
                   ],
                 ),
               )
@@ -13013,9 +13033,9 @@ class _CompositionPreviewState extends State<CompositionPreview> {
                 splashColor: Colors.transparent, highlightColor: Colors.transparent,
                 child: Row(
                   children: [
-                    Expanded(child: Align(alignment: Alignment.centerLeft, child: Text('Frame ${widget.currentFrame} (${(widget.currentFrame / widget.template.fps).toStringAsFixed(2)} s)', style: TextStyle(color: AppColors.textMuted, fontSize: 11, fontWeight: FontWeight.w900), maxLines: 1, overflow: TextOverflow.ellipsis))),
+                    Expanded(child: Align(alignment: Alignment.centerLeft, child: Text('Frame ${widget.currentFrame} (${(widget.currentFrame / widget.template.fps).toStringAsFixed(2)} s)', style: TextStyle(color: AppColors.textMuted, fontSize: 11, fontWeight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis))),
                     SizedBox(width: 34, height: 34, child: Container(decoration: BoxDecoration(color: widget.isTimelineVisible ? Colors.transparent : AppColors.primary.withValues(alpha: 0.1), shape: BoxShape.circle, border: Border.all(color: widget.isTimelineVisible ? AppColors.text.withValues(alpha: 0.3) : AppColors.primary.withValues(alpha: 0.1), width: 0.5)), child: IconButton(padding: EdgeInsets.zero, constraints: const BoxConstraints(), onPressed: null, icon: Icon(widget.isTimelineVisible ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down, color: AppColors.text, size: 28)))),
-                    Expanded(child: Align(alignment: Alignment.centerRight, child: Text('${widget.template.fps} fps · ${widget.template.durationSeconds.g}s', style: TextStyle(color: AppColors.textMuted, fontSize: 11, fontWeight: FontWeight.w900), maxLines: 1, overflow: TextOverflow.ellipsis))),
+                    Expanded(child: Align(alignment: Alignment.centerRight, child: Text('${widget.template.fps} fps · ${widget.template.durationSeconds.g}s', style: TextStyle(color: AppColors.textMuted, fontSize: 11, fontWeight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis))),
                   ],
                 ),
               ))
@@ -13396,7 +13416,7 @@ class _TimelineRowState extends State<TimelineRow> {
                                   child: Container(
                                     alignment: Alignment.center, padding: const EdgeInsets.symmetric(horizontal: 6.0),
                                     decoration: BoxDecoration(color: colorFromHex(widget.layer.color), border: Border.all(color: Colors.grey.withValues(alpha: 0.25))),
-                                    child: Text(widget.layer.reactComponent, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.grey, fontSize: 11, fontWeight: FontWeight.w900)),
+                                    child: Text(widget.layer.reactComponent, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.grey, fontSize: 11, fontWeight: FontWeight.w700)),
                                   ),
                                 ),
                               ),

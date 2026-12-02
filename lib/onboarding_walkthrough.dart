@@ -278,7 +278,7 @@ class _WalkthroughOverlayState extends State<_WalkthroughOverlay> with TickerPro
                   ),
                   const SizedBox(width: 10),
                 ],
-                Expanded(child: Text(step.title, style: TextStyle(color: AppColors.text, fontSize: 16, fontWeight: FontWeight.w900))),
+                Expanded(child: Text(step.title, style: TextStyle(color: AppColors.text, fontSize: 16, fontWeight: FontWeight.w700))),
                 Text('$_visiblePosition / $_visibleCount', style: TextStyle(color: AppColors.text.withValues(alpha: 0.5), fontSize: 11, fontWeight: FontWeight.w700)),
               ],
             ),
@@ -293,7 +293,7 @@ class _WalkthroughOverlayState extends State<_WalkthroughOverlay> with TickerPro
                   TextButton(
                     onPressed: _finish,
                     style: TextButton.styleFrom(foregroundColor: AppColors.text.withValues(alpha: 0.6), padding: const EdgeInsets.symmetric(horizontal: 8)),
-                    child: const Text('Skip tour'),
+                    child: const Text('Skip Tour'),
                   ),
                 const Spacer(),
                 if (!isFirst)
@@ -311,7 +311,7 @@ class _WalkthroughOverlayState extends State<_WalkthroughOverlay> with TickerPro
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     padding: const EdgeInsets.symmetric(horizontal: 18),
                   ),
-                  child: Text(isLast ? "Let's go" : 'Next'),
+                  child: Text(isLast ? "Let's Go" : 'Next'),
                 ),
               ],
             ),
