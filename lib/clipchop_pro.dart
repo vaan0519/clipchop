@@ -492,7 +492,7 @@ class _ProPaywallState extends State<_ProPaywall> {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Icon(Icons.verified, color: _kAccent, size: 56),
           SizedBox(height: 12),
-          Text('You\'re Pro!', style: TextStyle(color: AppColors.text, fontSize: 20, fontWeight: FontWeight.w700)),
+          Text('You\'re Pro!', style: TextStyle(color: AppColors.text, fontSize: 20, fontWeight: FontWeight.w900)),
           SizedBox(height: 4),
           Text('Picking up where you left off…', style: TextStyle(color: _kMuted, fontSize: 13)),
         ]),
@@ -514,7 +514,7 @@ class _ProPaywallState extends State<_ProPaywall> {
           IconButton(onPressed: () => Navigator.of(context).pop(false), icon: Icon(Icons.close, color: _kMuted), visualDensity: VisualDensity.compact),
         ]),
         const SizedBox(height: 6),
-        Text(widget.feature.headline, style: TextStyle(color: AppColors.text, fontSize: 22, fontWeight: FontWeight.w700)),
+        Text(widget.feature.headline, style: TextStyle(color: AppColors.text, fontSize: 22, fontWeight: FontWeight.w900)),
         const SizedBox(height: 12),
         for (final b in const [
           (Icons.water_drop_outlined, 'No watermark on your videos'),
@@ -559,7 +559,7 @@ class _ProPaywallState extends State<_ProPaywall> {
             style: ElevatedButton.styleFrom(backgroundColor: _kAccent, foregroundColor: Colors.white, disabledBackgroundColor: _kAccent.withValues(alpha: 0.4), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
             child: _buying
                 ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
-                : Text(_ctaLabel(selectedPlan), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                : Text(_ctaLabel(selectedPlan), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
           ),
         ),
         const SizedBox(height: 8),
@@ -609,13 +609,13 @@ class _PlanTile extends StatelessWidget {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  Text(title, style: TextStyle(color: AppColors.text, fontWeight: FontWeight.w600, fontSize: 15)),
+                  Text(title, style: TextStyle(color: AppColors.text, fontWeight: FontWeight.w800, fontSize: 15)),
                   if (badge != null) ...[
                     const SizedBox(width: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                       decoration: BoxDecoration(color: _kAccent, borderRadius: BorderRadius.circular(20)),
-                      child: Text(badge!, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700)),
+                      child: Text(badge!, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w900)),
                     ),
                   ],
                 ]),
@@ -624,7 +624,7 @@ class _PlanTile extends StatelessWidget {
               ]),
             ),
             const SizedBox(width: 8),
-            Text(price, style: TextStyle(color: AppColors.text, fontWeight: FontWeight.w600, fontSize: 14)),
+            Text(price, style: TextStyle(color: AppColors.text, fontWeight: FontWeight.w800, fontSize: 14)),
           ]),
         ),
       ),
@@ -664,10 +664,10 @@ class ProBadge extends StatelessWidget {
         return Container(
           padding: EdgeInsets.symmetric(horizontal: small ? 5 : 8, vertical: small ? 1 : 3),
           decoration: BoxDecoration(
-            gradient: LinearGradient(colors: [AppColors.primary, Color.lerp(AppColors.primary, const Color(0xFFB794F6), 0.6)!]),
+            gradient: const LinearGradient(colors: [Color(0xFF8B5CF6), Color(0xFFEC4899)]),
             borderRadius: BorderRadius.circular(20),
           ),
-          child: Text('PRO', style: TextStyle(color: Colors.white, fontSize: small ? 8 : 10, fontWeight: FontWeight.w700, letterSpacing: 0.6)),
+          child: Text('PRO', style: TextStyle(color: Colors.white, fontSize: small ? 8 : 10, fontWeight: FontWeight.w900, letterSpacing: 0.6)),
         );
       },
     );
@@ -693,7 +693,7 @@ class ExportWatermark extends StatelessWidget {
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(Icons.content_cut, color: Colors.white.withValues(alpha: 0.9), size: fontSize * 1.1),
             SizedBox(width: fontSize * 0.3),
-            Text('Made with ClipChop', style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: fontSize, fontWeight: FontWeight.w600)),
+            Text('Made with ClipChop', style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: fontSize, fontWeight: FontWeight.w800)),
           ]),
         ),
       ),
