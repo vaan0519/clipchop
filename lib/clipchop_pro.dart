@@ -16,6 +16,8 @@ import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'main.dart' show AppColors;
+
 /// Master switch for subscriptions. Off (default) = the whole app is free: no paywall,
 /// no PRO badges, no watermark, no Google Play billing calls.
 /// Turn on at build time: flutter build ... --dart-define=SUBSCRIPTIONS_ENABLED=true
@@ -37,11 +39,12 @@ const String kAppPackageName = 'com.appdev.clipchop';
 const String kTermsUrl = '';
 const String kPrivacyUrl = '';
 
-const Color _kAccent = Color(0xFF8B5CF6);
-const Color _kSurface = Color(0xFF111827);
-const Color _kSurfaceSoft = Color(0xFF1F2937);
-const Color _kBorder = Color(0xFF374151);
-const Color _kMuted = Color(0xFF9CA3AF);
+// Colours come from the app palette, so the paywall follows light/dark mode.
+Color get _kAccent => AppColors.primary;
+Color get _kSurface => AppColors.surface;
+Color get _kSurfaceSoft => AppColors.surfaceSoft;
+Color get _kBorder => AppColors.border;
+Color get _kMuted => AppColors.textMuted;
 
 // ==========================================
 // What is Pro (free tier stays generous)
@@ -470,7 +473,7 @@ class _ProPaywallState extends State<_ProPaywall> {
   Widget build(BuildContext context) {
     final selectedPlan = _selected == null ? null : _pro.plan(_selected!);
     return Container(
-      decoration: const BoxDecoration(color: _kSurface, borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      decoration: BoxDecoration(color: _kSurface, borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       padding: EdgeInsets.fromLTRB(20, 12, 20, 16 + MediaQuery.of(context).viewPadding.bottom),
       child: SingleChildScrollView(
         child: AnimatedSwitcher(
@@ -482,14 +485,14 @@ class _ProPaywallState extends State<_ProPaywall> {
   }
 
   Widget _buildSuccess() {
-    return const Padding(
+    return Padding(
       key: ValueKey('success'),
       padding: EdgeInsets.symmetric(vertical: 40),
       child: Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Icon(Icons.verified, color: _kAccent, size: 56),
           SizedBox(height: 12),
-          Text('You\'re Pro!', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900)),
+          Text('You\'re Pro!', style: TextStyle(color: AppColors.text, fontSize: 20, fontWeight: FontWeight.w700)),
           SizedBox(height: 4),
           Text('Picking up where you left off…', style: TextStyle(color: _kMuted, fontSize: 13)),
         ]),
@@ -508,10 +511,10 @@ class _ProPaywallState extends State<_ProPaywall> {
         Row(children: [
           const ProBadge(force: true),
           const Spacer(),
-          IconButton(onPressed: () => Navigator.of(context).pop(false), icon: const Icon(Icons.close, color: _kMuted), visualDensity: VisualDensity.compact),
+          IconButton(onPressed: () => Navigator.of(context).pop(false), icon: Icon(Icons.close, color: _kMuted), visualDensity: VisualDensity.compact),
         ]),
         const SizedBox(height: 6),
-        Text(widget.feature.headline, style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900)),
+        Text(widget.feature.headline, style: TextStyle(color: AppColors.text, fontSize: 22, fontWeight: FontWeight.w700)),
         const SizedBox(height: 12),
         for (final b in const [
           (Icons.water_drop_outlined, 'No watermark on your videos'),
@@ -525,18 +528,18 @@ class _ProPaywallState extends State<_ProPaywall> {
             child: Row(children: [
               Icon(b.$1, color: _kAccent, size: 18),
               const SizedBox(width: 10),
-              Expanded(child: Text(b.$2, style: const TextStyle(color: Colors.white, fontSize: 13.5))),
+              Expanded(child: Text(b.$2, style: TextStyle(color: AppColors.text, fontSize: 13.5))),
             ]),
           ),
         const SizedBox(height: 12),
         if (_loading)
-          const Padding(padding: EdgeInsets.symmetric(vertical: 24), child: Center(child: CircularProgressIndicator(color: _kAccent)))
+          Padding(padding: EdgeInsets.symmetric(vertical: 24), child: Center(child: CircularProgressIndicator(color: _kAccent)))
         else if (_pro.plans.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),
             child: Column(children: [
-              const Text('Pro plans aren\'t available right now. Check your connection and Google Play, then try again.', textAlign: TextAlign.center, style: TextStyle(color: _kMuted, fontSize: 13)),
-              TextButton(onPressed: _ensurePlans, child: const Text('Try again', style: TextStyle(color: _kAccent))),
+              Text('Pro plans aren\'t available right now. Check your connection and Google Play, then try again.', textAlign: TextAlign.center, style: TextStyle(color: _kMuted, fontSize: 13)),
+              TextButton(onPressed: _ensurePlans, child: Text('Try again', style: TextStyle(color: _kAccent))),
             ]),
           )
         else
@@ -556,18 +559,18 @@ class _ProPaywallState extends State<_ProPaywall> {
             style: ElevatedButton.styleFrom(backgroundColor: _kAccent, foregroundColor: Colors.white, disabledBackgroundColor: _kAccent.withValues(alpha: 0.4), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
             child: _buying
                 ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
-                : Text(_ctaLabel(selectedPlan), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                : Text(_ctaLabel(selectedPlan), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
           ),
         ),
         const SizedBox(height: 8),
-        Text(_finePrint(selectedPlan), textAlign: TextAlign.center, style: const TextStyle(color: _kMuted, fontSize: 11, height: 1.35)),
+        Text(_finePrint(selectedPlan), textAlign: TextAlign.center, style: TextStyle(color: _kMuted, fontSize: 11, height: 1.35)),
         const SizedBox(height: 4),
         Wrap(
           alignment: WrapAlignment.center,
           children: [
-            TextButton(onPressed: _buying ? null : _restore, child: const Text('Restore purchase', style: TextStyle(color: _kMuted, fontSize: 12))),
-            if (kTermsUrl.isNotEmpty) TextButton(onPressed: () => launchUrl(Uri.parse(kTermsUrl)), child: const Text('Terms', style: TextStyle(color: _kMuted, fontSize: 12))),
-            if (kPrivacyUrl.isNotEmpty) TextButton(onPressed: () => launchUrl(Uri.parse(kPrivacyUrl)), child: const Text('Privacy', style: TextStyle(color: _kMuted, fontSize: 12))),
+            TextButton(onPressed: _buying ? null : _restore, child: Text('Restore purchase', style: TextStyle(color: _kMuted, fontSize: 12))),
+            if (kTermsUrl.isNotEmpty) TextButton(onPressed: () => launchUrl(Uri.parse(kTermsUrl)), child: Text('Terms', style: TextStyle(color: _kMuted, fontSize: 12))),
+            if (kPrivacyUrl.isNotEmpty) TextButton(onPressed: () => launchUrl(Uri.parse(kPrivacyUrl)), child: Text('Privacy', style: TextStyle(color: _kMuted, fontSize: 12))),
           ],
         ),
       ],
@@ -606,22 +609,22 @@ class _PlanTile extends StatelessWidget {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  Text(title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15)),
+                  Text(title, style: TextStyle(color: AppColors.text, fontWeight: FontWeight.w600, fontSize: 15)),
                   if (badge != null) ...[
                     const SizedBox(width: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                       decoration: BoxDecoration(color: _kAccent, borderRadius: BorderRadius.circular(20)),
-                      child: Text(badge!, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w900)),
+                      child: Text(badge!, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700)),
                     ),
                   ],
                 ]),
                 const SizedBox(height: 2),
-                Text(sub, style: const TextStyle(color: _kMuted, fontSize: 12)),
+                Text(sub, style: TextStyle(color: _kMuted, fontSize: 12)),
               ]),
             ),
             const SizedBox(width: 8),
-            Text(price, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14)),
+            Text(price, style: TextStyle(color: AppColors.text, fontWeight: FontWeight.w600, fontSize: 14)),
           ]),
         ),
       ),
@@ -661,10 +664,10 @@ class ProBadge extends StatelessWidget {
         return Container(
           padding: EdgeInsets.symmetric(horizontal: small ? 5 : 8, vertical: small ? 1 : 3),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(colors: [Color(0xFF8B5CF6), Color(0xFFEC4899)]),
+            gradient: LinearGradient(colors: [AppColors.primary, Color.lerp(AppColors.primary, const Color(0xFFB794F6), 0.6)!]),
             borderRadius: BorderRadius.circular(20),
           ),
-          child: Text('PRO', style: TextStyle(color: Colors.white, fontSize: small ? 8 : 10, fontWeight: FontWeight.w900, letterSpacing: 0.6)),
+          child: Text('PRO', style: TextStyle(color: Colors.white, fontSize: small ? 8 : 10, fontWeight: FontWeight.w700, letterSpacing: 0.6)),
         );
       },
     );
@@ -690,7 +693,7 @@ class ExportWatermark extends StatelessWidget {
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(Icons.content_cut, color: Colors.white.withValues(alpha: 0.9), size: fontSize * 1.1),
             SizedBox(width: fontSize * 0.3),
-            Text('Made with ClipChop', style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: fontSize, fontWeight: FontWeight.w800)),
+            Text('Made with ClipChop', style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: fontSize, fontWeight: FontWeight.w600)),
           ]),
         ),
       ),
@@ -717,13 +720,13 @@ class ProDrawerTile extends StatelessWidget {
                 ? 'Free Pro trial · $days ${days == 1 ? 'day' : 'days'} left · Subscribe'
                 : 'No watermark, 4K, all templates & voices';
         return ListTile(
-          leading: const Icon(Icons.workspace_premium, color: _kAccent),
+          leading: Icon(Icons.workspace_premium, color: _kAccent),
           title: Row(children: [
-            Text(subscribed || pro.inTaste ? 'ClipChop Pro' : 'Go Pro', style: const TextStyle(color: Colors.white)),
+            Text(subscribed || pro.inTaste ? 'ClipChop Pro' : 'Go Pro', style: TextStyle(color: AppColors.text)),
             const SizedBox(width: 8),
             const ProBadge(force: true, small: true),
           ]),
-          subtitle: Text(subtitle, style: const TextStyle(color: _kMuted, fontSize: 12)),
+          subtitle: Text(subtitle, style: TextStyle(color: _kMuted, fontSize: 12)),
           onTap: () => subscribed ? pro.openManageSubscriptions() : showProPaywall(context),
         );
       },
