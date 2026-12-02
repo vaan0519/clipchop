@@ -541,6 +541,7 @@ class _ClipchopAppState extends State<ClipchopApp> {
       debugShowCheckedModeBanner: false,
       title: 'Clipchop',
       theme: AppTheme.build(),
+      navigatorObservers: [appRouteObserver],
       builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
         value: (dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(statusBarColor: Colors.transparent),
         child: child ?? const SizedBox.shrink(),
@@ -627,6 +628,44 @@ class AppColors {
   static List<BoxShadow> glow([double strength = 1]) => [BoxShadow(color: primary.withValues(alpha: (isDark ? 0.45 : 0.30) * strength), blurRadius: 18 * strength, offset: const Offset(0, 6))];
   /// Shadows: black in dark mode (as before), a soft navy tint in light mode.
   static Color shadow(double alpha) => isDark ? Colors.black.withValues(alpha: alpha) : _p.shadowTint.withValues(alpha: alpha * 0.4);
+}
+
+/// Lets screens know when a dialog, sheet, menu or another screen opens on top of them.
+final RouteObserver<ModalRoute<dynamic>> appRouteObserver = RouteObserver<ModalRoute<dynamic>>();
+
+/// Pauses a screen's playback whenever anything (alert, sheet, menu, screen) opens on top of it,
+/// so the new window can play its own video/audio without the two playing at once.
+mixin PauseWhenCovered<T extends StatefulWidget> on State<T> implements RouteAware {
+  ModalRoute<dynamic>? _coveredRoute;
+
+  /// Pause any playing video/audio on this screen.
+  void pauseWhenCovered();
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route != null && route != _coveredRoute) {
+      if (_coveredRoute != null) appRouteObserver.unsubscribe(this);
+      _coveredRoute = route;
+      appRouteObserver.subscribe(this, route);
+    }
+  }
+
+  @override
+  void dispose() {
+    appRouteObserver.unsubscribe(this);
+    super.dispose();
+  }
+
+  @override
+  void didPushNext() => pauseWhenCovered();
+  @override
+  void didPopNext() {}
+  @override
+  void didPush() {}
+  @override
+  void didPop() {}
 }
 
 /// Light / dark mode setting (light by default), saved on the device.
@@ -3789,7 +3828,14 @@ class MediaPickerDialog extends StatefulWidget {
   State<MediaPickerDialog> createState() => _MediaPickerDialogState();
 }
 
-class _MediaPickerDialogState extends State<MediaPickerDialog> with SingleTickerProviderStateMixin {
+class _MediaPickerDialogState extends State<MediaPickerDialog> with SingleTickerProviderStateMixin, PauseWhenCovered {
+  @override
+  void pauseWhenCovered() {
+    // Song / video previews and the voice preview stop when another window opens on top.
+    if (_previewPlayerController?.value.isPlaying == true) { _previewPlayerController?.pause(); if (mounted) setState(() {}); }
+    if (_ttsPlayerController?.value.isPlaying == true) { _ttsPlayerController?.pause(); if (mounted) setState(() {}); }
+  }
+
   late TabController _tabController;
   List<File> _localMedia = [];
   final TextEditingController _urlController = TextEditingController();
@@ -6939,7 +6985,7 @@ class StudioScreen extends StatefulWidget {
 }
 
 
-class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver {
+class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver, PauseWhenCovered {
   late List<CompositionTemplate> compositions;
   late String selectedCompositionId;
   String? selectedLayerId;
@@ -8674,6 +8720,11 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
     );
   }
 
+  @override
+  void pauseWhenCovered() {
+    if (isPlaying) togglePlayback();
+  }
+
   void togglePlayback() {
     if (isPlaying) {
       playbackTimer?.cancel();
@@ -9109,6 +9160,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
 
     return Scaffold(
       key: _scaffoldKey, // 🔑 Attach drawer controller
+      onDrawerChanged: (open) { if (open) pauseWhenCovered(); },
       drawer: Drawer(
         backgroundColor: AppColors.surface,
         child: ListView(
@@ -9193,9 +9245,9 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
           ],
         ),
       ),
-      body: SafeArea(
-        child: DecoratedBox(
-          decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.backgroundAlt, AppColors.background, AppColors.isDark ? const Color(0xFF04050F) : AppColors.background])),
+      body: DecoratedBox(
+        decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.backgroundAlt, AppColors.background, AppColors.isDark ? const Color(0xFF04050F) : AppColors.background])),
+        child: SafeArea(
           child: Stack(
             children: [
               GestureDetector(
@@ -10506,7 +10558,12 @@ class ReelPreviewScreen extends StatefulWidget {
   State<ReelPreviewScreen> createState() => _ReelPreviewScreenState();
 }
 
-class _ReelPreviewScreenState extends State<ReelPreviewScreen> {
+class _ReelPreviewScreenState extends State<ReelPreviewScreen> with PauseWhenCovered {
+  @override
+  void pauseWhenCovered() {
+    if (_isPlaying) _togglePlayback();
+  }
+
   bool _isLoading = true;
   String _loadingStatus = "Preparing media..."; // 🔑 ADD THIS
   bool _isAudioExpanded = false;
@@ -11636,7 +11693,12 @@ class RemixMediaScreen extends StatefulWidget {
   State<RemixMediaScreen> createState() => _RemixMediaScreenState();
 }
 
-class _RemixMediaScreenState extends State<RemixMediaScreen> {
+class _RemixMediaScreenState extends State<RemixMediaScreen> with PauseWhenCovered {
+  @override
+  void pauseWhenCovered() {
+    if (_isPlaying) _togglePlayback();
+  }
+
   bool _isLoading = false;
   String _loadingStatus = "";
   late CompositionTemplate _previewTemplate;
@@ -13189,6 +13251,49 @@ class _TimelineEditorState extends State<TimelineEditor> {
   final double _pixelsPerFrame = 4.0; // 🔑 4px per frame = 120px per second (at 30fps). Nice and wide!
   bool _isUserScrolling = false;
 
+  // Auto-scroll the layer list so the layer being played stays visible.
+  final GlobalKey _rowsKey = GlobalKey();
+  final Map<String, GlobalKey> _rowKeys = {};
+  bool _isUserScrollingRows = false;
+  String? _lastFollowedLayerId;
+
+  GlobalKey _rowKey(String id) => _rowKeys.putIfAbsent(id, () => GlobalKey());
+
+  /// The layer "being played": the most recently started layer under the playhead,
+  /// ignoring layers that run for the whole video (e.g. background music).
+  String? _currentLayerId() {
+    final f = widget.currentFrame;
+    final total = widget.template.durationInFrames;
+    CompositionLayer? best;
+    for (final l in widget.template.layers) {
+      final active = f >= l.startFrame && f < l.startFrame + l.durationInFrames;
+      final spansAll = l.startFrame <= 0 && l.startFrame + l.durationInFrames >= total;
+      if (!active || spansAll) continue;
+      if (best == null || l.startFrame > best.startFrame) best = l;
+    }
+    return best?.id;
+  }
+
+  void _followPlayingLayer() {
+    final id = _currentLayerId();
+    if (id == null || id == _lastFollowedLayerId) return;
+    _lastFollowedLayerId = id;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _isUserScrollingRows || widget.movingLayerId != null) return;
+      final controller = widget.scrollController;
+      final rowBox = _rowKeys[id]?.currentContext?.findRenderObject() as RenderBox?;
+      final rowsBox = _rowsKey.currentContext?.findRenderObject() as RenderBox?;
+      if (!controller.hasClients || rowBox == null || rowsBox == null || !rowBox.attached || !rowsBox.attached) return;
+      final top = rowBox.localToGlobal(Offset.zero, ancestor: rowsBox).dy;
+      final bottom = top + rowBox.size.height;
+      final pos = controller.position;
+      // Only scroll when the row is off-screen; then bring it to the top so the next layers show below it.
+      if (top < pos.pixels || bottom > pos.pixels + pos.viewportDimension) {
+        controller.animateTo(top.clamp(0.0, pos.maxScrollExtent), duration: const Duration(milliseconds: 280), curve: Curves.easeOutCubic);
+      }
+    });
+  }
+
   @override
   void initState() {
     super.initState();
@@ -13204,6 +13309,7 @@ class _TimelineEditorState extends State<TimelineEditor> {
         _horizontalController.jumpTo(widget.currentFrame * _pixelsPerFrame);
       }
     }
+    if (oldWidget.currentFrame != widget.currentFrame) _followPlayingLayer();
   }
 
   @override
@@ -13231,7 +13337,12 @@ class _TimelineEditorState extends State<TimelineEditor> {
                 child: NotificationListener<ScrollNotification>(
                   onNotification: (notification) {
                     // 🔑 FIX: Ignore vertical scroll events bubbling up from the layer list!
-                    if (notification.metrics.axis != Axis.horizontal) return false;
+                    if (notification.metrics.axis != Axis.horizontal) {
+                      // ...but remember when the user scrolls the layer list themselves, so auto-follow doesn't fight them.
+                      if (notification is ScrollStartNotification && notification.dragDetails != null) _isUserScrollingRows = true;
+                      if (notification is ScrollEndNotification) _isUserScrollingRows = false;
+                      return false;
+                    }
 
                     if (notification is ScrollStartNotification && notification.dragDetails != null) {
                       _isUserScrolling = true;
@@ -13258,9 +13369,10 @@ class _TimelineEditorState extends State<TimelineEditor> {
                         child: SingleChildScrollView(
                           controller: widget.scrollController,
                           child: Column(
+                            key: _rowsKey,
                             children: [
                               for (var i = 0; i < widget.template.layers.length; i++)
-                                GestureDetector(
+                                KeyedSubtree(key: _rowKey(widget.template.layers[i].id), child: GestureDetector(
                                   onLongPressStart: (details) async {
                                     final position = details.globalPosition;
                                     final selectedValue = await showMenu<String>(
@@ -13294,7 +13406,7 @@ class _TimelineEditorState extends State<TimelineEditor> {
                                     isMoving: widget.movingLayerId == widget.template.layers[i].id, onDoneMoving: () => widget.onSetMovingLayer(null),
                                     onUpdateTiming: (start, duration) => widget.onUpdateLayerTiming(widget.template.layers[i].id, start, duration),
                                   ),
-                                ),
+                                )),
                             ],
                           ),
                         ),
