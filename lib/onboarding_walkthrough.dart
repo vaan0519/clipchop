@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'main.dart' show AppColors;
+
 /// A single step of the onboarding walkthrough.
 ///
 /// If [targetKey] is null (or its widget is not currently on screen), the step
@@ -260,7 +262,7 @@ class _WalkthroughOverlayState extends State<_WalkthroughOverlay> with TickerPro
           color: widget.surface,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: widget.accent.withValues(alpha: 0.45)),
-          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.5), blurRadius: 24, offset: const Offset(0, 10))],
+          boxShadow: [BoxShadow(color: AppColors.shadow(0.5), blurRadius: 24, offset: const Offset(0, 10))],
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -276,12 +278,12 @@ class _WalkthroughOverlayState extends State<_WalkthroughOverlay> with TickerPro
                   ),
                   const SizedBox(width: 10),
                 ],
-                Expanded(child: Text(step.title, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900))),
-                Text('$_visiblePosition / $_visibleCount', style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 11, fontWeight: FontWeight.w700)),
+                Expanded(child: Text(step.title, style: TextStyle(color: AppColors.text, fontSize: 16, fontWeight: FontWeight.w900))),
+                Text('$_visiblePosition / $_visibleCount', style: TextStyle(color: AppColors.text.withValues(alpha: 0.5), fontSize: 11, fontWeight: FontWeight.w700)),
               ],
             ),
             const SizedBox(height: 10),
-            Text(step.body, style: TextStyle(color: Colors.white.withValues(alpha: 0.82), fontSize: 13, height: 1.4)),
+            Text(step.body, style: TextStyle(color: AppColors.text.withValues(alpha: 0.82), fontSize: 13, height: 1.4)),
             const SizedBox(height: 12),
             _buildDots(),
             const SizedBox(height: 6),
@@ -290,14 +292,14 @@ class _WalkthroughOverlayState extends State<_WalkthroughOverlay> with TickerPro
                 if (!isLast)
                   TextButton(
                     onPressed: _finish,
-                    style: TextButton.styleFrom(foregroundColor: Colors.white.withValues(alpha: 0.6), padding: const EdgeInsets.symmetric(horizontal: 8)),
+                    style: TextButton.styleFrom(foregroundColor: AppColors.text.withValues(alpha: 0.6), padding: const EdgeInsets.symmetric(horizontal: 8)),
                     child: const Text('Skip tour'),
                   ),
                 const Spacer(),
                 if (!isFirst)
                   TextButton(
                     onPressed: _back,
-                    style: TextButton.styleFrom(foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(horizontal: 12)),
+                    style: TextButton.styleFrom(foregroundColor: AppColors.text, padding: const EdgeInsets.symmetric(horizontal: 12)),
                     child: const Text('Back'),
                   ),
                 const SizedBox(width: 4),
@@ -349,7 +351,7 @@ class _WalkthroughOverlayState extends State<_WalkthroughOverlay> with TickerPro
             width: i == current ? 18 : 6,
             height: 6,
             decoration: BoxDecoration(
-              color: i == current ? widget.accent : Colors.white.withValues(alpha: i < current ? 0.5 : 0.2),
+              color: i == current ? widget.accent : AppColors.text.withValues(alpha: i < current ? 0.5 : 0.2),
               borderRadius: BorderRadius.circular(3),
             ),
           ),
@@ -377,7 +379,7 @@ class _SpotlightPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final backdrop = Paint()..color = Colors.black.withValues(alpha: 0.72);
+    final backdrop = Paint()..color = Colors.black.withValues(alpha: AppColors.isDark ? 0.72 : 0.55);
     final full = Path()..addRect(Offset.zero & size);
     final h = hole;
     if (h == null) {
