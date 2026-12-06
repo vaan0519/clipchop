@@ -10,8 +10,8 @@ import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:clipchop/main.dart' as app;
-import 'package:clipchop/store_demo.dart';
+import '../lib/main.dart' as app;
+import '../lib/store_demo.dart';
 
 const String kHost = String.fromEnvironment('DEMO_HOST', defaultValue: 'http://10.0.2.2:8765');
 const bool kDark = bool.fromEnvironment('CAPTURE_DARK');
