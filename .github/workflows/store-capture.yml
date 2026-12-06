@@ -8,7 +8,7 @@ permissions:
 jobs:
   capture:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
@@ -42,17 +42,18 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          ram-size: 4096M
+          ram-size: 6144M
+          cores: 4
           disk-size: 6G
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: false
-          script: bash .github/scripts/store_capture.sh build/app/outputs/flutter-apk/app-debug.apk "$RUNNER_TEMP/capture"
+          script: DEMO_DIR="$RUNNER_TEMP/demo" bash .github/scripts/store_capture.sh build/app/outputs/flutter-apk/app-debug.apk "$RUNNER_TEMP/capture"
       - name: Publish to store-assets branch
         if: always()
         run: |
           set -e
           D="$RUNNER_TEMP/capture"; [ -d "$D" ] || exit 0
-          mkdir -p "$RUNNER_TEMP/demo_out" && cp "$RUNNER_TEMP/demo/viral_edit.mp4" "$RUNNER_TEMP/demo/clip1.mp4" "$D/" 2>/dev/null || true
+          mkdir -p "$RUNNER_TEMP/demo_out" && cp "$RUNNER_TEMP"/demo/*.mp4 "$RUNNER_TEMP"/demo/*.jpg "$D/" 2>/dev/null || true
           cd "$D"
           git init -q && git checkout -q -b store-assets-${{ matrix.dark && 'dark' || 'light' }}
           git config user.name "github-actions" && git config user.email "actions@github.com"

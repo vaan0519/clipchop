@@ -7243,6 +7243,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    if (kStoreDemo) _registerStoreDemoHooks();
 
 
     compositions = [];
@@ -8045,6 +8046,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
           for (String url in fallbackUrls) {
             url = url.trim();
             if (url.isEmpty) continue;
+            if (kStoreDemo && StoreDemo.remapUrl != null) url = StoreDemo.remapUrl!(url, layer.kind.name);
 
             final urlHash = base64Url.encode(utf8.encode(url)).replaceAll('=', '');
             final isImage = layer.kind == LayerKind.image;
@@ -8754,6 +8756,31 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
         _verifyEditingState();
       });
     });
+  }
+
+  void _registerStoreDemoHooks() {
+    StoreDemo.seek = (f) { if (mounted) setFrame(f); };
+    StoreDemo.clearSelection = () {
+      if (!mounted) return;
+      setState(() { _isCanvasEditing = false; selectedLayerId = null; _movingLayerId = null; _showReorderArrows = false; });
+    };
+    StoreDemo.showTimeline = (v) { if (mounted) setState(() { showLayers = true; _isTimelineVisible = v; }); };
+    StoreDemo.scrollMain = (fraction) async {
+      if (!mounted || !mainScrollController.hasClients) return;
+      final pos = mainScrollController.position;
+      await mainScrollController.animateTo(pos.maxScrollExtent * fraction, duration: const Duration(milliseconds: 600), curve: Curves.easeOut);
+    };
+    StoreDemo.openLayer = (i) async {
+      final layers = selectedComposition.layers;
+      if (i < 0 || i >= layers.length) return;
+      await showLayerEditor(layers[i]);
+    };
+    StoreDemo.showCode = () {
+      if (!mounted) return;
+      setState(() { _isDeveloperMode = true; showLayers = false; _isTimelineVisible = true; });
+      syncCodeFromComposition();
+    };
+    StoreDemo.layerSummary = () => selectedComposition.layers.map((l) => '${l.kind.name}:${l.name}').toList();
   }
 
   void setFrame(int frame) {
@@ -11624,7 +11651,7 @@ class _ReelPreviewScreenState extends State<ReelPreviewScreen> with PauseWhenCov
                           fit: StackFit.expand,
                           children: [
                             // 1. Artwork Image Layer
-                            if (song['artworkUrl100'] != null)
+                            if (!kStoreDemo && song['artworkUrl100'] != null)
                               Image.network(song['artworkUrl100'], fit: BoxFit.cover)
                             else
                               Center(child: Icon(Icons.music_note, color: AppColors.text.withValues(alpha: 0.54), size: 32)),
@@ -13673,6 +13700,7 @@ class _SampleFeedCardState extends State<SampleFeedCard> {
         for (var url in urls) {
           url = url.trim();
           if (!url.startsWith('http')) continue;
+          if (kStoreDemo && StoreDemo.remapUrl != null) url = StoreDemo.remapUrl!(url, layer.kind.name);
 
           final urlHash = base64Url.encode(utf8.encode(url)).replaceAll('=', '');
           final isImage = layer.kind == LayerKind.image;

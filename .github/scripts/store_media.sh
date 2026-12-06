@@ -22,6 +22,9 @@ for spec in "tos 30 1.2" "tos 75 0.8" "tos 140 1.0" "tos 210 0.7" "tos 245 1.3" 
   set -- $spec; n=$((n+1)); cut "$1" "$2" "$3" "seg$n.mp4"; echo "file 'seg$n.mp4'" >> list.txt
 done
 ffmpeg -nostdin -loglevel error -y -f concat -safe 0 -i list.txt -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -c:a aac viral_edit.mp4
+# Photos and a music bed for gallery/templates
+k=0; for t in 150 300 470; do k=$((k+1)); ffmpeg -nostdin -loglevel error -y -ss $t -i tos.src -frames:v 1 -vf "crop=ih*9/16:ih,scale=1080:1920" -q:v 3 "photo$k.jpg"; done
+ffmpeg -nostdin -loglevel error -y -ss 600 -t 30 -i tos.src -vn -c:a libmp3lame -b:a 160k music.mp3
 cat > manifest.json <<'J'
 {"viral":"viral_edit.mp4",
  "reel":[{"file":"clip1.mp4","duration":4.0},{"file":"clip2.mp4","duration":4.0},{"file":"clip3.mp4","duration":4.0},{"file":"clip4.mp4","duration":4.0},{"file":"clip5.mp4","duration":4.0}],

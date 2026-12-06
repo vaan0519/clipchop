@@ -16,4 +16,16 @@ class StoreDemo {
   /// Caption chunks used by Auto Captions instead of calling Gemini.
   /// Each item: {'startMs': int, 'endMs': int, 'text': String}
   static List<Map<String, dynamic>>? captions;
+
+  /// Maps remote template media URLs to locally served demo media.
+  static String Function(String url, String kind)? remapUrl;
+
+  // Studio controls registered by the studio screen (demo builds only).
+  static void Function(int frame)? seek;
+  static void Function()? clearSelection;
+  static void Function(bool visible)? showTimeline;
+  static Future<void> Function(double fraction)? scrollMain;
+  static Future<void> Function(int index)? openLayer;
+  static List<String> Function()? layerSummary;
+  static void Function()? showCode;
 }

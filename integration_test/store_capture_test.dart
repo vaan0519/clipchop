@@ -1,6 +1,7 @@
 // Drives the main features for Play Store screenshots / ad videos.
 // The host (CI) watches logcat for "STORECAP" markers and grabs the screen
 // with adb screencap / screenrecord. Run with --dart-define=STORE_DEMO=true.
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -33,6 +34,8 @@ void mark(String kind, String name) {
 
 Future<void> shot(String name, {int settle = 1500}) async {
   await wait(settle);
+  mark('dismiss', name);
+  await wait(400);
   mark('shot', name);
   dump(name);
   await wait(2500); // give the host time to grab the frame
@@ -119,6 +122,68 @@ Future<File> fetch(String name, Directory dir) async {
   return file;
 }
 
+
+Finder spinners() => find.byType(CircularProgressIndicator);
+
+Future<void> waitGone(Finder f, {int timeoutMs = 60000}) async {
+  final end = DateTime.now().add(Duration(milliseconds: timeoutMs));
+  while (f.evaluate().isNotEmpty && DateTime.now().isBefore(end)) {
+    await T.pump(const Duration(milliseconds: 250));
+  }
+}
+
+void log(String s) {
+  // ignore: avoid_print
+  print('STOREDBG $s');
+}
+
+void layers(String tag) => log('[$tag] layers: ${StoreDemo.layerSummary?.call().join(', ')}');
+
+Future<void> studioFrame(int frame, {int settle = 6000}) async {
+  StoreDemo.clearSelection?.call();
+  StoreDemo.seek?.call(frame);
+  await wait(settle);
+  StoreDemo.clearSelection?.call();
+}
+
+Future<void> timeline(bool show) async {
+  StoreDemo.showTimeline?.call(show);
+  await wait(1500);
+  await StoreDemo.scrollMain?.call(show ? 1.0 : 0.0);
+  await wait(1500);
+}
+
+/// Selects [count] items in the wechat_assets_picker grid and confirms.
+Future<bool> pickInGallery(int count, String tag) async {
+  if (!await waitFor(find.textContaining('Confirm'), timeoutMs: 30000)) return false;
+  await wait(5000);
+  final thumbs = find.byWidgetPredicate((w) => w is Image && w.image.runtimeType.toString().contains('AssetEntityImageProvider'));
+  final n = thumbs.evaluate().length;
+  log('[$tag] gallery thumbs: $n');
+  if (n == 0) return false;
+  for (var i = 0; i < count && i < n; i++) {
+    final r = T.getRect(thumbs.at(i));
+    await T.tapAt(r.topRight + Offset(-r.width * 0.16, r.height * 0.16));
+    await wait(700);
+  }
+  await shot('${tag}_picker', settle: 1500);
+  await tapFinder(find.textContaining('Confirm'), 'confirm');
+  return true;
+}
+
+Future<void> addLayer(String button) async {
+  await tapFinder(iconOf(Icons.add, 24), 'add-layer');
+  await waitFor(find.text('Add Layer'), timeoutMs: 10000);
+  await wait(600);
+  await tapText(button);
+}
+
+Future<void> saveEditor() async {
+  // Layer editor sheet: the check in its header (last check on screen).
+  await tapFinder(find.byIcon(Icons.check), 'editor-save');
+  await wait(2500);
+}
+
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
@@ -136,21 +201,29 @@ void main() {
     final dir = Directory('${(await getTemporaryDirectory()).path}/storedemo')..createSync(recursive: true);
     final manifest = jsonDecode(await (await fetch('manifest.json', dir)).readAsString()) as Map<String, dynamic>;
     StoreDemo.reverseVideoPath = (await fetch(manifest['viral'] as String, dir)).path;
-    final reel = (manifest['reel'] as List).cast<Map<String, dynamic>>();
-    StoreDemo.reelFiles = [for (final c in reel) await fetch(c['file'] as String, dir)];
-    StoreDemo.reelDurations = [for (final c in reel) (c['duration'] as num).toDouble()];
     StoreDemo.captions = (manifest['captions'] as List).cast<Map<String, dynamic>>();
+    var vi = 0, ii = 0;
+    StoreDemo.remapUrl = (url, kind) {
+      if (kind == 'image') return '$kHost/photo${(ii++ % 3) + 1}.jpg';
+      if (kind == 'audio') return '$kHost/music.mp3';
+      return '$kHost/clip${(vi++ % 5) + 1}.mp4';
+    };
+    final reel = (manifest['reel'] as List).cast<Map<String, dynamic>>();
+    Future<void> useReelFallback() async {
+      StoreDemo.reelFiles = [for (final c in reel) await fetch(c['file'] as String, dir)];
+      StoreDemo.reelDurations = [for (final c in reel) (c['duration'] as num).toDouble()];
+    }
 
     app.main();
     await wait(6000);
 
-    // ---- 1. Welcome popup ----
+    // ================= Welcome =================
     await step('welcome', () async {
       await waitFor(find.text('Reelify'), timeoutMs: 30000);
-      await shot('01_welcome');
+      await shot('a1_welcome');
     });
 
-    // ---- 2. Reverse Engineer ----
+    // ================= Reverse Engineer =================
     await step('reverse', () async {
       await recStart('reverse');
       if (find.text('Reverse Engineer').evaluate().isEmpty) {
@@ -158,118 +231,229 @@ void main() {
         await wait(800);
       }
       await tapText('Reverse Engineer');
-      await wait(2500);
-      await shot('02_reverse_processing', settle: 0);
-      await waitFor(find.text('Replace Media'), timeoutMs: 180000);
-      await shot('03_reverse_scenes', settle: 3000);
+      await waitFor(find.textContaining('scene cuts'), timeoutMs: 30000);
+      await shot('r1_finding_cuts', settle: 1500);
+      await waitFor(find.text('Replace Media'), timeoutMs: 240000);
+      await wait(4000);
+      await waitGone(spinners(), timeoutMs: 150000);
+      await shot('r2_scenes_found', settle: 3000);
+      // Swap in your own clips
+      await tapFinder(find.byIcon(Icons.folder_special), 'remix-pick');
+      if (await pickInGallery(4, 'r3')) {
+        await waitFor(find.text('Replace Media'), timeoutMs: 60000);
+        await wait(4000);
+        await waitGone(spinners(), timeoutMs: 120000);
+        await shot('r4_scenes_replaced', settle: 3000);
+      }
       await tapFinder(appBarCheck(), 'remix-check');
-      await waitFor(find.text('Create New Video?'), timeoutMs: 20000);
-      await shot('04_reverse_insert_create', settle: 800);
+      await waitFor(find.text('Create New Video?'), timeoutMs: 30000);
+      await shot('r5_insert_create', settle: 800);
       await tapText('Create');
-      await wait(5000);
-      await shot('05_reverse_editor');
-      await tapFinder(find.textContaining('Frame '), 'timeline-toggle', last: false);
-      await wait(2000);
-      await shot('05b_reverse_timeline');
-      await T.drag(find.byType(Scrollable).first, const Offset(0, -900), warnIfMissed: false);
-      await wait(1500);
-      await shot('05c_reverse_timeline_scrolled');
-      await play(6000);
-      await shot('05d_reverse_timeline_playing', settle: 300);
-      await T.drag(find.byType(Scrollable).first, const Offset(0, 1500), warnIfMissed: false);
-      await wait(1000);
-      await shot('06_reverse_timeline', settle: 500);
+      await wait(8000);
+      layers('reverse');
+      await studioFrame(20);
+      await shot('r6_result_editor');
+      await timeline(true);
+      await shot('r7_result_timeline');
+      await studioFrame(160, settle: 6000);
+      await shot('r8_result_timeline_later');
+      await timeline(false);
       await recStop('reverse');
     });
     await popToStudio();
 
-    // ---- 3. Reelify ----
+    // ================= Reelify =================
     await step('reelify', () async {
       await recStart('reelify');
       await tapFinder(find.byIcon(Icons.create), 'create');
       await wait(1000);
-      await shot('07_create_menu', settle: 500);
+      await shot('l0_create_menu', settle: 500);
       await tapText('Reelify');
-      await waitFor(find.byIcon(Icons.close), timeoutMs: 60000);
-      await wait(2000);
-      final end = DateTime.now().add(const Duration(seconds: 90));
+      final picked = await pickInGallery(6, 'l1');
+      if (!picked) {
+        await popToStudio();
+        await useReelFallback();
+        await tapFinder(find.byIcon(Icons.create), 'create');
+        await wait(1000);
+        await tapText('Reelify');
+      }
+      await waitFor(find.text('Reel Preview'), timeoutMs: 120000);
+      await wait(3000);
+      final end = DateTime.now().add(const Duration(seconds: 120));
       while (find.textContaining('Analyzing').evaluate().isNotEmpty && DateTime.now().isBefore(end)) { await wait(500); }
-      await wait(5000);
-      await shot('08_reelify_preview');
+      await wait(8000);
+      await shot('l2_reel_preview');
+      await wait(4000);
+      await shot('l3_reel_preview_b', settle: 0);
       await tapFinder(appBarCheck(), 'reel-check');
-      await waitFor(find.text('Create New Video?'), timeoutMs: 20000);
+      await waitFor(find.text('Create New Video?'), timeoutMs: 30000);
       await tapText('Create');
-      await wait(5000);
-      await shot('09_reelify_editor');
-      await play(6000);
+      await wait(8000);
+      layers('reelify');
+      await studioFrame(45);
+      await shot('l4_result_editor');
+      await timeline(true);
+      await shot('l5_result_timeline');
+      await timeline(false);
       await recStop('reelify');
     });
     await popToStudio();
 
-    // ---- 4. Graphics ----
+    // ================= Graphics =================
     await step('graphics', () async {
-      await recStart('graphics');
-      await tapFinder(iconOf(Icons.add, 24), 'add-layer');
-      await waitFor(find.text('Add Layer'), timeoutMs: 10000);
-      await shot('10_add_layer', settle: 800);
-      await tapText('+ GRAPHIC');
+      StoreDemo.seek?.call(0);
+      await wait(1500);
+      await addLayer('+ GRAPHIC');
       await waitFor(find.text('Graphics Library'), timeoutMs: 15000);
-      await shot('11_graphics_library', settle: 20000);
+      await tapText('Background');
+      await wait(1000);
+      await tapText('Intro & Outro');
+      await wait(45000);
+      await shot('g1_library_intro', settle: 0);
+      await tapText('Intro & Outro');
+      await wait(800);
       await tapText('Text');
-      await wait(20000);
-      await shot('12_graphics_text', settle: 0);
+      await wait(45000);
+      await shot('g2_library_text', settle: 0);
       await tapText('Popping Scale Text');
       await wait(5000);
-      await shot('13_graphic_editor');
-      await tapFinder(find.byIcon(Icons.check), 'graphic-save');
-      await wait(3000);
-      await play(3500);
-      await shot('14_graphic_canvas', settle: 500);
-      await play(3000);
-      await recStop('graphics');
-    });
-    await popToStudio();
-
-    // ---- 5. Auto captions ----
-    await step('captions', () async {
-      await recStart('captions');
-      await tapFinder(iconOf(Icons.add, 24), 'add-layer');
-      await waitFor(find.text('Add Layer'), timeoutMs: 10000);
-      await tapText('+ AUTOCAP');
+      await shot('g3_graphic_editor');
+      await tapText('Edit Graphic Source Code');
       await wait(4000);
-      await play(4000);
-      await shot('15_captions', settle: 300);
-      await play(3000);
-      await recStop('captions');
+      await shot('s1_graphic_source_code');
+      final nav = T.state<NavigatorState>(find.byType(Navigator).first);
+      nav.pop();
+      await wait(1500);
+      await saveEditor();
+      layers('graphics');
+      for (final f in [20, 40, 70]) {
+        await studioFrame(f, settle: 7000);
+        await shot('g4_result_f$f', settle: 500);
+      }
     });
     await popToStudio();
 
-    // ---- 6. AI voices ----
-    await step('voices', () async {
-      await recStart('voices');
-      await tapFinder(iconOf(Icons.add, 24), 'add-layer');
-      await waitFor(find.text('Add Layer'), timeoutMs: 10000);
-      await tapText('+ AUDIO');
+    // ================= Auto captions =================
+    await step('captions', () async {
+      StoreDemo.seek?.call(0);
+      await wait(1500);
+      await addLayer('+ AUTOCAP');
+      await wait(5000);
+      layers('captions');
+      final idx = (StoreDemo.layerSummary?.call() ?? []).indexWhere((l) => l.startsWith('autocap'));
+      if (idx >= 0) {
+        unawaited(StoreDemo.openLayer!(idx));
+        await wait(3500);
+        await shot('c1_caption_editor');
+        await tapText('Hormozi (Bold Neon Yellow)');
+        await wait(1500);
+        await shot('c2_caption_styles', settle: 500);
+        await tapText('Karaoke (Green Active Highlight)');
+        await wait(1500);
+        await saveEditor();
+      }
+      for (final f in [10, 50, 100]) {
+        await studioFrame(f, settle: 7000);
+        await shot('c3_result_f$f', settle: 500);
+      }
+    });
+    await popToStudio();
+
+    // ================= Voiceover =================
+    await step('voiceover', () async {
+      await addLayer('+ AUDIO');
       await wait(3000);
-      dump('audio-editor');
       if (find.text('Speech').evaluate().isEmpty) await tapText('Pick');
       await wait(3000);
       await tapText('Speech');
       await wait(2000);
       final fields = find.byType(TextField);
       if (fields.evaluate().isNotEmpty) {
-        await T.enterText(fields.last, 'Stop scrolling. This edit took me thirty seconds.');
+        await T.enterText(fields.last, 'Stop scrolling. I copied this edit in thirty seconds, and you can too.');
         await wait(800);
         FocusManager.instance.primaryFocus?.unfocus();
       }
-      await shot('16_voices');
-      await recStop('voices');
+      await shot('v1_script');
+      // confirm (green check in the speech panel)
+      final checks = find.byIcon(Icons.check);
+      if (checks.evaluate().isNotEmpty) await T.tap(checks.last, warnIfMissed: false);
+      await wait(8000);
+      await shot('v2_after_generate');
+      await saveEditor();
+      layers('voiceover');
+      await timeline(true);
+      await shot('v3_result_timeline');
+      await timeline(false);
     });
     await popToStudio();
 
-    // ---- 7. AI Assistant ----
+    // ================= In-app video editor =================
+    await step('media-editor', () async {
+      final idx = (StoreDemo.layerSummary?.call() ?? []).indexWhere((l) => l.startsWith('video'));
+      if (idx < 0) return;
+      unawaited(StoreDemo.openLayer!(idx));
+      await wait(3500);
+      await shot('e1_layer_editor');
+      await tapText('Edit', last: false);
+      await waitFor(find.text('Edit Video'), timeoutMs: 20000);
+      await wait(8000);
+      await shot('e2_trim');
+      await tapFinder(find.byIcon(Icons.crop), 'crop');
+      await wait(3000);
+      await shot('e3_crop');
+    });
+    await popToStudio();
+
+    // ================= Source code =================
+    await step('source', () async {
+      StoreDemo.showCode?.call();
+      await wait(3000);
+      await StoreDemo.scrollMain?.call(1.0);
+      await wait(2000);
+      await shot('s2_project_code');
+      await StoreDemo.scrollMain?.call(0.0);
+      StoreDemo.showTimeline?.call(false);
+      await wait(1000);
+      await tapFinder(find.byIcon(Icons.create), 'create');
+      await wait(1000);
+      await tapText('Export Project');
+      await wait(15000);
+      await shot('s3_export_project_share');
+    });
+    await popToStudio();
+
+    // ================= Templates =================
+    await step('templates', () async {
+      await tapFinder(find.byIcon(Icons.create), 'create');
+      await wait(1000);
+      await tapText('Templates');
+      await wait(45000);
+      await shot('t1_templates_feed', settle: 0);
+      await T.drag(find.byType(ListView).last, const Offset(0, -900), warnIfMissed: false);
+      await wait(40000);
+      await shot('t2_templates_feed_b', settle: 0);
+    });
+    await popToStudio();
+
+    // ================= Export / render =================
+    await step('export', () async {
+      await studioFrame(0, settle: 2000);
+      await tapFinder(find.byTooltip('Save'), 'save');
+      await wait(2500);
+      await shot('x1_export_options');
+      await tapText('Mobile preview');
+      await wait(800);
+      await tapText('Add to Render Queue');
+      await wait(15000);
+      await shot('x2_rendering');
+      final end = DateTime.now().add(const Duration(minutes: 8));
+      while (find.textContaining('Saved to').evaluate().isEmpty && DateTime.now().isBefore(end)) { await wait(2000); }
+      await shot('x3_render_done');
+    });
+    await popToStudio();
+
+    // ================= AI assistant (prompt only; needs the user's own key) =================
     await step('ai', () async {
-      await recStart('ai');
       await tapFinder(find.byTooltip('AI Video Assistant'), 'ai');
       await wait(2000);
       final fields = find.byType(TextField);
@@ -277,40 +461,12 @@ void main() {
         await T.enterText(fields.last, 'Add bold captions, a punchy title intro and speed up the slow parts');
         await wait(800);
       }
-      await shot('17_ai_assistant');
-      await recStop('ai');
+      await shot('i1_ai_prompt');
     });
     await popToStudio();
-
-    // ---- 8. Export ----
-    await step('export', () async {
-      await tapFinder(find.byTooltip('Save'), 'save');
-      await wait(2500);
-      await shot('18_export');
-    });
-    await popToStudio();
-
-    // ---- 9. Templates ----
-    await step('templates', () async {
-      await recStart('templates');
-      await tapFinder(find.byIcon(Icons.create), 'create');
-      await wait(1000);
-      await tapText('Templates');
-      await wait(25000);
-      await shot('19_templates', settle: 0);
-      await recStop('templates');
-    });
-    await popToStudio();
-
-    // ---- 10. Drawer (dark mode / tour) ----
-    await step('drawer', () async {
-      final scaffold = T.state<ScaffoldState>(find.byType(Scaffold).first);
-      scaffold.openDrawer();
-      await shot('20_drawer');
-    });
 
     mark('done', 'all');
     await wait(3000);
     FlutterError.onError = prev;
-  }, timeout: const Timeout(Duration(minutes: 40)));
+  }, timeout: const Timeout(Duration(minutes: 70)));
 }
