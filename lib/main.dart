@@ -2233,7 +2233,7 @@ class _GeminiApiKeyDialogState extends State<GeminiApiKeyDialog> with WidgetsBin
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const Text(
-              'ClipChop uses your free Gemini API key to edit and generate video code with zero subscription fees.',
+              'ClipChop uses your own free Gemini API key to edit and generate video code, so the AI costs you nothing extra.',
               style: TextStyle(color: AppColors.textMuted, fontSize: 13, height: 1.4),
             ),
             const SizedBox(height: Gap.md),
