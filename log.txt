@@ -1,0 +1,373 @@
+--------- beginning of main
+[IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(104)] Using the Impeller rendering backend (OpenGLES).
+The Dart VM service is listening on http://127.0.0.1:32829/G5LjhpXbkVQ=/
+STOREDBG gemini key present: true
+[ERROR:flutter/impeller/entity/contents/contents.cc(119)] Break on 'ImpellerValidationBreak' to inspect point of failure: Contents::SetInheritedOpacity should never be called when Contents::CanAcceptOpacity returns false.
+[ERROR:flutter/impeller/entity/contents/contents.cc(119)] Break on 'ImpellerValidationBreak' to inspect point of failure: Contents::SetInheritedOpacity should never be called when Contents::CanAcceptOpacity returns false.
+STOREDBG step welcome
+STORECAP dismiss a1_welcome_dark
+STORECAP shot a1_welcome_dark
+STOREDBG [a1_welcome] texts: EDITING VIDEO: | Untitled Video | 1080x1920 | VIDEO SIZE | 10s | LENGTH | 0 | LAYERS | Frame 0 (0.00 s) | 30 fps · 10s | Welcome to ClipChop | What would you like to create today? | Reelify | Reverse Engineer | Browse Templates | Skip for now
+STOREDBG [a1_welcome] tooltips: AI Video Assistant,Save,Show menu
+STOREDBG step reverse
+STORECAP rec_start j_reverse_dark
+STORECAP tap 218.7 506.5
+Loading ffmpeg-kit-flutter.
+Loaded ffmpeg-kit-flutter-android-full-gpl-x86_64-8.0.0.
+STORECAP dismiss r1_finding_cuts_dark
+STORECAP shot r1_finding_cuts_dark
+STOREDBG [r1_finding_cuts] texts: EDITING VIDEO: | Untitled Video | 1080x1920 | VIDEO SIZE | 10s | LENGTH | 0 | LAYERS | Frame 0 (0.00 s) | 30 fps · 10s | Finding scene cuts…
+STOREDBG [r1_finding_cuts] tooltips: AI Video Assistant,Save,Show menu
+STORECAP dismiss r2_scenes_found_dark
+STORECAP shot r2_scenes_found_dark
+STOREDBG [r2_scenes_found] texts: Original audio | Choose Media | Scene 1 | Scene 2 | Scene 3 | No Preview | Scene 4 | Scene 5 | Scene 6 | Replace Media
+STOREDBG [r2_scenes_found] tooltips: Auto-Match AI Media
+STORECAP tap 379.4 668.8
+STOREDBG [r3] asset widget types: _ModalScope<List<AssetEntity>>,AssetPicker<AssetEntity, AssetPathEntity, DefaultAssetPickerBuilderDelegate<DefaultAssetPickerProvider>>,ChangeNotifierProvider<DefaultAssetPickerProvider>,_InheritedProviderScope<DefaultAssetPickerProvider?>,AssetPickerAppBarWrapper,Consumer<DefaultAssetPickerProvider>,Selector<DefaultAssetPickerProvider, PathWrapper<AssetPathEntity>?>,Selector<DefaultAssetPickerProvider, List<AssetEntity>>,AssetEntityGridItemBuilder,Selector<DefaultAssetPickerProvider, String>,Selector<DefaultAssetPickerProvider, List<PathWrapper<AssetPathEntity>>>,AssetPickerAppBar
+STOREDBG [r3] cell 102.85714285714286
+STORECAP tap 81.3 124.5
+STORECAP tap 184.1 124.5
+STORECAP tap 287.0 124.5
+STORECAP tap 389.8 124.5
+STORECAP tap 81.3 227.4
+STORECAP tap 184.1 227.4
+STORECAP tap 287.0 227.4
+STORECAP tap 389.8 227.4
+STORECAP dismiss r3_picker_dark
+STORECAP shot r3_picker_dark
+STOREDBG [r3_picker] texts: 00:04 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | Load failed | 00:00 | Preview (8) | Confirm (8/50) | Recent (13) | Camera (8) | clipchop_media (5) | Recent
+STOREDBG [r3_picker] tooltips: Close
+STORECAP tap 322.5 864.8
+STORECAP dismiss r4_scenes_replaced_dark
+STORECAP shot r4_scenes_replaced_dark
+STOREDBG [r4_scenes_replaced] texts: Original audio | Choose Media | No Preview | Scene 1 | Scene 2 | Scene 3 | Scene 4 | Scene 5 | Scene 6 | Replace Media
+STOREDBG [r4_scenes_replaced] tooltips: Auto-Match AI Media
+STORECAP tap 387.4 76.8
+STORECAP dismiss r5_insert_create_dark
+STORECAP shot r5_insert_create_dark
+STOREDBG [r5_insert_create] texts: EDITING VIDEO: | Untitled Video | 1080x1920 | VIDEO SIZE | 10s | LENGTH | 0 | LAYERS | Frame 0 (0.00 s) | 30 fps · 10s | Create New Video? | Insert at (s) | Start | End | Insert | Create
+STOREDBG [r5_insert_create] tooltips: AI Video Assistant,Save,Show menu
+STORECAP tap 276.8 545.5
+STOREDBG [remake] layers: video:Scene 1:0:34, video:Scene 2:34:28, video:Scene 3:62:36, video:Scene 4:98:24, video:Scene 5:122:30, video:Scene 6:152:36, video:Scene 7:188:28, video:Scene 8:216:40, audio:Original audio:0:256
+STORECAP dismiss r6_result_f15_dark
+STORECAP shot r6_result_f15_dark
+STOREDBG [r6_result_f15] texts: EDITING VIDEO: | Remake of viral_edit | 720x1280 | VIDEO SIZE | 8.53s | LENGTH | 9 | LAYERS | Original audio | Frame 15 (0.50 s) | 30 fps · 8.53s
+STOREDBG [r6_result_f15] tooltips: AI Video Assistant,Save,Show menu
+STORECAP dismiss r6_result_f60_dark
+STORECAP shot r6_result_f60_dark
+STOREDBG [r6_result_f60] texts: EDITING VIDEO: | Remake of viral_edit | 720x1280 | VIDEO SIZE | 8.53s | LENGTH | 9 | LAYERS | Original audio | Frame 60 (2.00 s) | 30 fps · 8.53s
+STOREDBG [r6_result_f60] tooltips: AI Video Assistant,Save,Show menu
+STORECAP dismiss r6_result_f110_dark
+STORECAP shot r6_result_f110_dark
+STOREDBG [r6_result_f110] texts: EDITING VIDEO: | Remake of viral_edit | 720x1280 | VIDEO SIZE | 8.53s | LENGTH | 9 | LAYERS | Original audio | Frame 110 (3.67 s) | 30 fps · 8.53s
+STOREDBG [r6_result_f110] tooltips: AI Video Assistant,Save,Show menu
+STORECAP dismiss r6_result_f170_dark
+STORECAP shot r6_result_f170_dark
+STOREDBG [r6_result_f170] texts: EDITING VIDEO: | Remake of viral_edit | 720x1280 | VIDEO SIZE | 8.53s | LENGTH | 9 | LAYERS | Original audio | Frame 170 (5.67 s) | 30 fps · 8.53s
+STOREDBG [r6_result_f170] tooltips: AI Video Assistant,Save,Show menu
+STORECAP dismiss r7_result_timeline_dark
+STORECAP shot r7_result_timeline_dark
+STOREDBG [r7_result_timeline] texts: EDITING VIDEO: | Remake of viral_edit | 720x1280 | VIDEO SIZE | 8.53s | LENGTH | 9 | LAYERS | Original audio | Frame 170 (5.67 s) | 30 fps · 8.53s | Scene 1 | VideoLayer | Scene 2 | Scene 3 | Scene 4 | Scene 5 | Scene 6 | Scene 7 | Scene 8 | AudioLayer
+STOREDBG [r7_result_timeline] tooltips: AI Video Assistant,Save,Show menu
+STORECAP rec_stop j_reverse_dark
+STOREDBG step remake-export
+STORECAP tap 335.4 87.8
+STORECAP dismiss rx_export_options_dark
+STORECAP shot rx_export_options_dark
+STOREDBG [rx_export_options] texts: EDITING VIDEO: | Remake of viral_edit | 720x1280 | VIDEO SIZE | 8.53s | LENGTH | 9 | LAYERS | Original audio | Frame 0 (0.00 s) | 30 fps · 8.53s | SAVE & SHARE VIDEO | Template | 720x1280 · H264 | Mobile preview | 720p · H264 | Social HQ | 1080p · H264 | Archive master | 4K · H265 | Add to Render Queue | RENDER QUEUE | No renders queued yet. Pick a template and start a render.
+STOREDBG [rx_export_options] tooltips: AI Video Assistant,Save,Show menu
+STORECAP tap 68.7 431.0
+STORECAP tap 218.7 508.5
+STORECAP dismiss rx_rendering_dark
+STORECAP shot rx_rendering_dark
+STOREDBG [rx_rendering] texts: EDITING VIDEO: | Remake of viral_edit | 720x1280 | VIDEO SIZE | 8.53s | LENGTH | 9 | LAYERS | Original audio | Frame 0 (0.00 s) | 30 fps · 8.53s | SAVE & SHARE VIDEO | Template | 720x1280 · H264 | Mobile preview | 720p · H264 | Social HQ | 1080p · H264 | Archive master | 4K · H265 | Add to Render Queue | RENDER QUEUE | RENDERING
+STOREDBG [rx_rendering] tooltips: AI Video Assistant,Save,Show menu
+STORECAP dismiss rx_render_done_dark
+STORECAP shot rx_render_done_dark
+STOREDBG [rx_render_done] texts: EDITING VIDEO: | Remake of viral_edit | 720x1280 | VIDEO SIZE | 8.53s | LENGTH | 9 | LAYERS | Original audio | Frame 0 (0.00 s) | 30 fps · 8.53s | SAVE & SHARE VIDEO | Template | 720x1280 · H264 | Mobile preview | 720p · H264 | Social HQ | 1080p · H264 | Archive master | 4K · H265 | Add to Render Queue | RENDER QUEUE | DONE | Saved to Downloads: /storage/emulated/0/Download/remake-of-viral-edit_1796599431576.mp4
+STOREDBG [rx_render_done] tooltips: AI Video Assistant,Save,Show menu,Share Video
+STORECAP exec front_dark
+STORECAP exec push_party_dark
+STOREDBG step reelify
+STORECAP rec_start j_reelify_dark
+STORECAP tap 379.9 87.8
+STORECAP dismiss l0_create_menu_dark
+STORECAP shot l0_create_menu_dark
+STOREDBG [l0_create_menu] texts: EDITING VIDEO: | Remake of viral_edit | 720x1280 | VIDEO SIZE | 8.53s | LENGTH | 9 | LAYERS | Original audio | Frame 0 (0.00 s) | 30 fps · 8.53s | New Video | Open Video | Templates | Reelify | Reverse Engineer | Duplicate Project | Import Project | Export Project
+STOREDBG [l0_create_menu] tooltips: AI Video Assistant,Save,Show menu
+STORECAP tap 297.2 244.3
+STOREDBG [l1] asset widget types: _ModalScope<List<AssetEntity>>,AssetPicker<AssetEntity, AssetPathEntity, DefaultAssetPickerBuilderDelegate<DefaultAssetPickerProvider>>,ChangeNotifierProvider<DefaultAssetPickerProvider>,_InheritedProviderScope<DefaultAssetPickerProvider?>,AssetPickerAppBarWrapper,Consumer<DefaultAssetPickerProvider>,Selector<DefaultAssetPickerProvider, PathWrapper<AssetPathEntity>?>,Selector<DefaultAssetPickerProvider, List<AssetEntity>>,AssetEntityGridItemBuilder,Selector<DefaultAssetPickerProvider, String>,Selector<DefaultAssetPickerProvider, List<PathWrapper<AssetPathEntity>>>,AssetPickerAppBar
+STOREDBG [l1] cell 102.85714285714286
+STORECAP tap 81.3 124.5
+STORECAP tap 184.1 124.5
+STORECAP tap 287.0 124.5
+STORECAP tap 389.8 124.5
+STORECAP tap 81.3 227.4
+STORECAP tap 184.1 227.4
+STORECAP tap 287.0 227.4
+STORECAP tap 389.8 227.4
+STORECAP tap 81.3 330.3
+STORECAP dismiss l1_picker_dark
+STORECAP shot l1_picker_dark
+STOREDBG [l1_picker] texts: 00:04 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 00:08 | Load failed | 00:21 | 00:16 | 00:20 | Preview (9) | Confirm (9/50) | Recent (23) | Camera (17) | Download (1) | clipchop_media (5) | Recent
+STOREDBG [l1_picker] tooltips: Close
+STORECAP tap 322.5 864.8
+STORECAP dismiss l2_reel_preview_dark
+STORECAP shot l2_reel_preview_dark
+STOREDBG [l2_reel_preview] texts: Suggested Songs | Focus | Kingston | Good Looking | Intro | Losing | Fade into You | Reel Preview
+STOREDBG [l2_reel_preview] tooltips: Search iTunes
+STORECAP tap 387.4 76.8
+STORECAP tap 276.8 545.5
+STOREDBG [reelify] layers: video:Video layer 1:0:55, video:Video layer 2:55:27, video:Video layer 3:82:27, image:Image layer 4:109:27, video:Video layer 5:136:27, video:Video layer 6:163:55, image:Image layer 7:218:27, video:Video layer 8:245:27, video:Video layer 9:272:27, audio:Focus:0:299
+STORECAP dismiss l4_result_f20_dark
+STORECAP shot l4_result_f20_dark
+STOREDBG [l4_result_f20] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 9.97s | LENGTH | 10 | LAYERS | Focus | Frame 20 (0.67 s) | 30 fps · 9.97s
+STOREDBG [l4_result_f20] tooltips: AI Video Assistant,Save,Show menu
+STORECAP dismiss l4_result_f75_dark
+STORECAP shot l4_result_f75_dark
+STOREDBG [l4_result_f75] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 9.97s | LENGTH | 10 | LAYERS | Focus | Frame 75 (2.50 s) | 30 fps · 9.97s
+STOREDBG [l4_result_f75] tooltips: AI Video Assistant,Save,Show menu
+STORECAP dismiss l4_result_f140_dark
+STORECAP shot l4_result_f140_dark
+STOREDBG [l4_result_f140] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 9.97s | LENGTH | 10 | LAYERS | Focus | Frame 140 (4.67 s) | 30 fps · 9.97s
+STOREDBG [l4_result_f140] tooltips: AI Video Assistant,Save,Show menu
+STORECAP rec_stop j_reelify_dark
+STOREDBG step reel-export-plain
+STORECAP tap 335.4 87.8
+STORECAP dismiss lp_export_options_dark
+STORECAP shot lp_export_options_dark
+STOREDBG [lp_export_options] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 9.97s | LENGTH | 10 | LAYERS | Focus | Frame 0 (0.00 s) | 30 fps · 9.97s | SAVE & SHARE VIDEO | Template | 1080x1920 · H264 | Mobile preview | 720p · H264 | Social HQ | 1080p · H264 | Archive master | 4K · H265 | Add to Render Queue | RENDER QUEUE | Remake of viral_edit | DONE | Saved to Downloads: /storage/emulated/0/Download/remake-of-viral-edit_1796599431576.mp4
+STOREDBG [lp_export_options] tooltips: AI Video Assistant,Save,Show menu,Share Video
+STORECAP tap 68.7 383.5
+STORECAP tap 218.7 461.0
+STORECAP dismiss lp_rendering_dark
+STORECAP shot lp_rendering_dark
+STOREDBG [lp_rendering] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 9.97s | LENGTH | 10 | LAYERS | Focus | Frame 0 (0.00 s) | 30 fps · 9.97s | SAVE & SHARE VIDEO | Template | 1080x1920 · H264 | Mobile preview | 720p · H264 | Social HQ | 1080p · H264 | Archive master | 4K · H265 | Add to Render Queue | RENDER QUEUE | RENDERING | Remake of viral_edit | DONE | Saved to Downloads: /storage/emulated/0/Download/remake-of-viral-edit_1796599431576.mp4
+STOREDBG [lp_rendering] tooltips: AI Video Assistant,Save,Show menu,Share Video
+STORECAP dismiss lp_render_done_dark
+STORECAP shot lp_render_done_dark
+STOREDBG [lp_render_done] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 9.97s | LENGTH | 10 | LAYERS | Focus | Frame 0 (0.00 s) | 30 fps · 9.97s | SAVE & SHARE VIDEO | Template | 1080x1920 · H264 | Mobile preview | 720p · H264 | Social HQ | 1080p · H264 | Archive master | 4K · H265 | Add to Render Queue | RENDER QUEUE | DONE | Saved to Downloads: /storage/emulated/0/Download/reelify-2_1796600125411.mp4 | Remake of viral_edit | Saved to Downloads: /storage/emulated/0/Download/remake-of-viral-edit_1796599431576.mp4
+STOREDBG [lp_render_done] tooltips: AI Video Assistant,Save,Show menu,Share Video
+STORECAP exec front_dark
+STOREDBG step captions
+STORECAP rec_start j_captions_dark
+STORECAP tap 315.2 695.8
+STORECAP tap 205.7 637.0
+STORECAP dismiss c1_caption_editor_dark
+STORECAP shot c1_caption_editor_dark
+STOREDBG [c1_caption_editor] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 9.97s | LENGTH | 11 | LAYERS | Focus | FRIDAY NIGHT | Frame 0 (0.00 s) | 30 fps · 9.97s | AUTOCAP LAYER | Edit AutocapLayer | MEDIA & CONTENT | Hormozi (Bold Neon Yellow) | Caption Style (Instagram / TikTok) | Detected 7 words in layer window. | Name | TIMING | Start (s) | Duration (s) | End (s) | APPEARANCE | Background Color (Hex) | Opacity | Border Radius | Border Color | Border Width | FONT | Font Size | Normal | Font Style | Font Color
+STOREDBG [c1_caption_editor] tooltips: AI Video Assistant,Save,Show menu,Ask AI to edit layer
+STORECAP tap 121.6 221.0
+STORECAP dismiss c2_caption_styles_dark
+STORECAP shot c2_caption_styles_dark
+STOREDBG [c2_caption_styles] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 9.97s | LENGTH | 11 | LAYERS | Focus | FRIDAY NIGHT | Frame 0 (0.00 s) | 30 fps · 9.97s | AUTOCAP LAYER | Edit AutocapLayer | MEDIA & CONTENT | Hormozi (Bold Neon Yellow) | Caption Style (Instagram / TikTok) | Detected 7 words in layer window. | Name | TIMING | Start (s) | Duration (s) | End (s) | APPEARANCE | Background Color (Hex) | Opacity | Border Radius | Border Color | Border Width | FONT | Font Size | Normal | Font Style | Font Color | Karaoke (Green Active Highlight) | Minimalist (Dark Box Background) | Classic (White & Shadow)
+STOREDBG [c2_caption_styles] tooltips: AI Video Assistant,Save,Show menu,Ask AI to edit layer
+STORECAP tap 103.6 221.0
+STORECAP tap 371.4 129.0
+STORECAP dismiss c3_result_f15_dark
+STORECAP shot c3_result_f15_dark
+STOREDBG [c3_result_f15] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 9.97s | LENGTH | 11 | LAYERS | Focus | FRIDAY NIGHT | Frame 15 (0.50 s) | 30 fps · 9.97s
+STOREDBG [c3_result_f15] tooltips: AI Video Assistant,Save,Show menu
+STORECAP dismiss c3_result_f55_dark
+STORECAP shot c3_result_f55_dark
+STOREDBG [c3_result_f55] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 9.97s | LENGTH | 11 | LAYERS | Focus | WITH THE CREW | Frame 55 (1.83 s) | 30 fps · 9.97s
+STOREDBG [c3_result_f55] tooltips: AI Video Assistant,Save,Show menu
+STORECAP dismiss c3_result_f95_dark
+STORECAP shot c3_result_f95_dark
+STOREDBG [c3_result_f95] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 9.97s | LENGTH | 11 | LAYERS | Focus | NO SLEEP | Frame 95 (3.17 s) | 30 fps · 9.97s
+STOREDBG [c3_result_f95] tooltips: AI Video Assistant,Save,Show menu
+STORECAP dismiss c3_result_f135_dark
+STORECAP shot c3_result_f135_dark
+STOREDBG [c3_result_f135] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 9.97s | LENGTH | 11 | LAYERS | Focus | JUST VIBES | Frame 135 (4.50 s) | 30 fps · 9.97s
+STOREDBG [c3_result_f135] tooltips: AI Video Assistant,Save,Show menu
+STORECAP rec_stop j_captions_dark
+STOREDBG step ai-basic
+STORECAP rec_start j_ai_basic_dark
+STORECAP tap 315.2 695.8
+STORECAP tap 205.7 301.0
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STORECAP tap 181.7 234.5
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STORECAP tap 181.7 292.5
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STORECAP tap 72.6 619.6
+STORECAP dismiss b1_graphic_editor_before_dark
+STORECAP shot b1_graphic_editor_before_dark
+STOREDBG [b1_graphic_editor_before] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 9.97s | LENGTH | 12 | LAYERS | Focus | FRIDAY NIGHT | Frame 30 (1.00 s) | 30 fps · 9.97s | GRAPHIC LAYER | Add FloatingBubbleText | MEDIA & CONTENT | Edit Graphic Source Code | Name | TIMING | Start (s) | Duration (s) | End (s) | APPEARANCE | Background Color (Hex) | Opacity | Border Radius | Border Color | Border Width | TRANSITIONS & ANIMATIONS | Slide In (Left) | Intro Animation | Fade Out | Outro Animation
+STOREDBG [b1_graphic_editor_before] tooltips: AI Video Assistant,Save,Show menu,Ask AI to edit layer
+STORECAP tap 315.4 129.0
+STORECAP dismiss b2_prompt_dark
+STORECAP shot b2_prompt_dark
+STOREDBG [b2_prompt] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 9.97s | LENGTH | 12 | LAYERS | Focus | FRIDAY NIGHT | Frame 30 (1.00 s) | 30 fps · 9.97s | GRAPHIC LAYER | Add FloatingBubbleText | MEDIA & CONTENT | Edit Graphic Source Code | Name | TIMING | Start (s) | Duration (s) | End (s) | APPEARANCE | Background Color (Hex) | Opacity | Border Radius | Targeting: | Floating Text Chip | Ask AI to change styling, timing, animation...
+STOREDBG [b2_prompt] tooltips: AI Video Assistant,Save,Show menu,Ask AI to edit layer,Gemini API Settings,Voice Input
+STORECAP tap 374.4 510.9
+STOREDBG flutter error: FormatException: Unexpected character (at character 1)
+STORECAP dismiss b2_thinking_dark
+STORECAP shot b2_thinking_dark
+STOREDBG [b2_thinking] texts: ...getsBinding.drawFrame (package:flutter/src/widgets/binding.dart:1571:21) #24     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:509:5) #25     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15) #26     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9) #27     SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1198:5) #28     _rootRun (dart:async/zone_root.dart:35:13) #29     _CustomZone.run (dart:async/zone.dart:726:19) #30     _CustomZone.runGuarded (dart:async/zone.dart:625:7) #31     _invoke (dart:ui/hooks.dart:425:10) #32     PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:447:5) #33     _drawFrame (dart:ui/hooks.dart:395:31) | GRAPHIC LAYER | Add FloatingBubbleText | MEDIA & CONTENT | Edit Graphic Source Code | Name | TIMING | Start (s) | Duration (s) | End (s) | APPEARANCE | Background Color (Hex) | Opacity | B
+STOREDBG [b2_thinking] tooltips: Ask AI to edit layer
+STOREDBG [b2_after] texts: ...getsBinding.drawFrame (package:flutter/src/widgets/binding.dart:1571:21) #24     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:509:5) #25     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15) #26     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9) #27     SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1198:5) #28     _rootRun (dart:async/zone_root.dart:35:13) #29     _CustomZone.run (dart:async/zone.dart:726:19) #30     _CustomZone.runGuarded (dart:async/zone.dart:625:7) #31     _invoke (dart:ui/hooks.dart:425:10) #32     PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:447:5) #33     _drawFrame (dart:ui/hooks.dart:395:31) | GRAPHIC LAYER | Add FloatingBubbleText | MEDIA & CONTENT | Edit Graphic Source Code | Name | TIMING | Start (s) | Duration (s) | End (s) | APPEARANCE | Background Color (Hex) | Opacity | Bord
+STOREDBG [b2_after] tooltips: Ask AI to edit layer
+STORECAP dismiss b3_graphic_editor_after_dark
+STORECAP shot b3_graphic_editor_after_dark
+STOREDBG [b3_graphic_editor_after] texts: ...getsBinding.drawFrame (package:flutter/src/widgets/binding.dart:1571:21) #24     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:509:5) #25     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15) #26     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9) #27     SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1198:5) #28     _rootRun (dart:async/zone_root.dart:35:13) #29     _CustomZone.run (dart:async/zone.dart:726:19) #30     _CustomZone.runGuarded (dart:async/zone.dart:625:7) #31     _invoke (dart:ui/hooks.dart:425:10) #32     PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:447:5) #33     _drawFrame (dart:ui/hooks.dart:395:31) | GRAPHIC LAYER | Add FloatingBubbleText | MEDIA & CONTENT | Edit Graphic Source Code | Name | TIMING | Start (s) | Duration (s) | End (s) | APPEARANCE | Background Color (Hex) |
+STOREDBG [b3_graphic_editor_after] tooltips: Ask AI to edit layer
+STORECAP tap 371.4 129.0
+STOREDBG uncaught: FormatException: Unexpected character (at character 1)
+IBIZA NIGHTS 2026
+^
+ @ #0      _ChunkedJsonParser.fail (dart:convert-patch/convert_patch.dart:1467:5) | #1      _ChunkedJsonParser.parseNumber (dart:convert-patch/convert_patch.dart:1333:9)
+STOREDBG flutter error: FormatException: Unexpected character (at character 1)
+STOREDBG [ai-basic] layers: video:Video layer 1:0:55, video:Video layer 2:55:27, video:Video layer 3:82:27, image:Image layer 4:109:27, video:Video layer 5:136:27, video:Video layer 6:163:55, image:Image layer 7:218:27, video:Video layer 8:245:27, video:Video layer 9:272:27, audio:Focus:0:299, autocap:Autocap layer 11:0:299, graphic:Floating Text Chip:132:168
+STOREDBG flutter error: FormatException: Unexpected character (at character 1)
+STOREDBG flutter error: FormatException: Unexpected character (at character 1)
+STORECAP dismiss b4_result_f152_dark
+STORECAP shot b4_result_f152_dark
+STOREDBG [b4_result_f152] texts: ...getsBinding.drawFrame (package:flutter/src/widgets/binding.dart:1571:21) #24     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:509:5) #25     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15) #26     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9) #27     SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1198:5) #28     _rootRun (dart:async/zone_root.dart:35:13) #29     _CustomZone.run (dart:async/zone.dart:726:19) #30     _CustomZone.runGuarded (dart:async/zone.dart:625:7) #31     _invoke (dart:ui/hooks.dart:425:10) #32     PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:447:5) #33     _drawFrame (dart:ui/hooks.dart:395:31)
+STOREDBG [b4_result_f152] tooltips: 
+STOREDBG flutter error: FormatException: Unexpected character (at character 1)
+STOREDBG flutter error: FormatException: Unexpected character (at character 1)
+STORECAP dismiss b4_result_f177_dark
+STORECAP shot b4_result_f177_dark
+STOREDBG [b4_result_f177] texts: ...getsBinding.drawFrame (package:flutter/src/widgets/binding.dart:1571:21) #24     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:509:5) #25     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15) #26     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9) #27     SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1198:5) #28     _rootRun (dart:async/zone_root.dart:35:13) #29     _CustomZone.run (dart:async/zone.dart:726:19) #30     _CustomZone.runGuarded (dart:async/zone.dart:625:7) #31     _invoke (dart:ui/hooks.dart:425:10) #32     PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:447:5) #33     _drawFrame (dart:ui/hooks.dart:395:31)
+STOREDBG [b4_result_f177] tooltips: 
+STOREDBG flutter error: FormatException: Unexpected character (at character 1)
+STOREDBG flutter error: FormatException: Unexpected character (at character 1)
+STORECAP dismiss b4_result_f212_dark
+STORECAP shot b4_result_f212_dark
+STOREDBG [b4_result_f212] texts: ...getsBinding.drawFrame (package:flutter/src/widgets/binding.dart:1571:21) #24     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:509:5) #25     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15) #26     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9) #27     SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1198:5) #28     _rootRun (dart:async/zone_root.dart:35:13) #29     _CustomZone.run (dart:async/zone.dart:726:19) #30     _CustomZone.runGuarded (dart:async/zone.dart:625:7) #31     _invoke (dart:ui/hooks.dart:425:10) #32     PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:447:5) #33     _drawFrame (dart:ui/hooks.dart:395:31)
+STOREDBG [b4_result_f212] tooltips: 
+STORECAP rec_stop j_ai_basic_dark
+STOREDBG step reel-export
+STOREDBG flutter error: FormatException: Unexpected character (at character 1)
+STOREDBG missing: save
+STOREDBG [missing-save] texts: ...getsBinding.drawFrame (package:flutter/src/widgets/binding.dart:1571:21) #24     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:509:5) #25     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15) #26     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9) #27     SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1198:5) #28     _rootRun (dart:async/zone_root.dart:35:13) #29     _CustomZone.run (dart:async/zone.dart:726:19) #30     _CustomZone.runGuarded (dart:async/zone.dart:625:7) #31     _invoke (dart:ui/hooks.dart:425:10) #32     PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:447:5) #33     _drawFrame (dart:ui/hooks.dart:395:31)
+STOREDBG [missing-save] tooltips: 
+STOREDBG flutter error: FormatException: Unexpected character (at character 1)
+STORECAP dismiss lx_export_options_dark
+STORECAP shot lx_export_options_dark
+STOREDBG [lx_export_options] texts: ...getsBinding.drawFrame (package:flutter/src/widgets/binding.dart:1571:21) #24     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:509:5) #25     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15) #26     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9) #27     SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1198:5) #28     _rootRun (dart:async/zone_root.dart:35:13) #29     _CustomZone.run (dart:async/zone.dart:726:19) #30     _CustomZone.runGuarded (dart:async/zone.dart:625:7) #31     _invoke (dart:ui/hooks.dart:425:10) #32     PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:447:5) #33     _drawFrame (dart:ui/hooks.dart:395:31)
+STOREDBG [lx_export_options] tooltips: 
+STOREDBG missing: text:Social HQ
+STOREDBG [missing-text:Social HQ] texts: ...getsBinding.drawFrame (package:flutter/src/widgets/binding.dart:1571:21) #24     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:509:5) #25     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15) #26     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9) #27     SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1198:5) #28     _rootRun (dart:async/zone_root.dart:35:13) #29     _CustomZone.run (dart:async/zone.dart:726:19) #30     _CustomZone.runGuarded (dart:async/zone.dart:625:7) #31     _invoke (dart:ui/hooks.dart:425:10) #32     PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:447:5) #33     _drawFrame (dart:ui/hooks.dart:395:31)
+STOREDBG [missing-text:Social HQ] tooltips: 
+STOREDBG missing: text:Add to Render Queue
+STOREDBG [missing-text:Add to Render Queue] texts: ...getsBinding.drawFrame (package:flutter/src/widgets/binding.dart:1571:21) #24     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:509:5) #25     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15) #26     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9) #27     SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1198:5) #28     _rootRun (dart:async/zone_root.dart:35:13) #29     _CustomZone.run (dart:async/zone.dart:726:19) #30     _CustomZone.runGuarded (dart:async/zone.dart:625:7) #31     _invoke (dart:ui/hooks.dart:425:10) #32     PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:447:5) #33     _drawFrame (dart:ui/hooks.dart:395:31)
+STOREDBG [missing-text:Add to Render Queue] tooltips: 
+STORECAP dismiss lx_rendering_dark
+STORECAP shot lx_rendering_dark
+STOREDBG [lx_rendering] texts: ...getsBinding.drawFrame (package:flutter/src/widgets/binding.dart:1571:21) #24     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:509:5) #25     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15) #26     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9) #27     SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1198:5) #28     _rootRun (dart:async/zone_root.dart:35:13) #29     _CustomZone.run (dart:async/zone.dart:726:19) #30     _CustomZone.runGuarded (dart:async/zone.dart:625:7) #31     _invoke (dart:ui/hooks.dart:425:10) #32     PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:447:5) #33     _drawFrame (dart:ui/hooks.dart:395:31)
+STOREDBG [lx_rendering] tooltips: 
+STORECAP dismiss lx_render_done_dark
+STORECAP shot lx_render_done_dark
+STOREDBG [lx_render_done] texts: ...getsBinding.drawFrame (package:flutter/src/widgets/binding.dart:1571:21) #24     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:509:5) #25     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15) #26     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9) #27     SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1198:5) #28     _rootRun (dart:async/zone_root.dart:35:13) #29     _CustomZone.run (dart:async/zone.dart:726:19) #30     _CustomZone.runGuarded (dart:async/zone.dart:625:7) #31     _invoke (dart:ui/hooks.dart:425:10) #32     PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:447:5) #33     _drawFrame (dart:ui/hooks.dart:395:31)
+STOREDBG [lx_render_done] tooltips: 
+STORECAP exec front_dark
+STOREDBG step ai-chart
+STOREDBG missing: create
+STOREDBG [missing-create] texts: ...getsBinding.drawFrame (package:flutter/src/widgets/binding.dart:1571:21) #24     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:509:5) #25     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15) #26     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9) #27     SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1198:5) #28     _rootRun (dart:async/zone_root.dart:35:13) #29     _CustomZone.run (dart:async/zone.dart:726:19) #30     _CustomZone.runGuarded (dart:async/zone.dart:625:7) #31     _invoke (dart:ui/hooks.dart:425:10) #32     PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:447:5) #33     _drawFrame (dart:ui/hooks.dart:395:31)
+STOREDBG [missing-create] tooltips: 
+STOREDBG missing: text:New Video
+STOREDBG [missing-text:New Video] texts: ...getsBinding.drawFrame (package:flutter/src/widgets/binding.dart:1571:21) #24     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:509:5) #25     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15) #26     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9) #27     SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1198:5) #28     _rootRun (dart:async/zone_root.dart:35:13) #29     _CustomZone.run (dart:async/zone.dart:726:19) #30     _CustomZone.runGuarded (dart:async/zone.dart:625:7) #31     _invoke (dart:ui/hooks.dart:425:10) #32     PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:447:5) #33     _drawFrame (dart:ui/hooks.dart:395:31)
+STOREDBG [missing-text:New Video] tooltips: 
+STORECAP rec_start j_ai_chart_dark
+STOREDBG missing: add-layer
+STOREDBG [missing-add-layer] texts: ...getsBinding.drawFrame (package:flutter/src/widgets/binding.dart:1571:21) #24     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:509:5) #25     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15) #26     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9) #27     SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1198:5) #28     _rootRun (dart:async/zone_root.dart:35:13) #29     _CustomZone.run (dart:async/zone.dart:726:19) #30     _CustomZone.runGuarded (dart:async/zone.dart:625:7) #31     _invoke (dart:ui/hooks.dart:425:10) #32     PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:447:5) #33     _drawFrame (dart:ui/hooks.dart:395:31)
+STOREDBG [missing-add-layer] tooltips: 
+STOREDBG timeout waiting for Found 0 widgets with text "Add Layer": []
+STOREDBG missing: text:+ GRAPHIC
+STOREDBG [missing-text:+ GRAPHIC] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 9.97s | LENGTH | 12 | LAYERS | Focus | FRIDAY NIGHT | Frame 0 (0.00 s) | 30 fps · 9.97s
+STOREDBG [missing-text:+ GRAPHIC] tooltips: AI Video Assistant,Save,Show menu
+STOREDBG timeout waiting for Found 0 widgets with text "Graphics Library": []
+STOREDBG step library
+STORECAP tap 315.2 695.8
+STORECAP tap 205.7 301.0
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STORECAP tap 181.7 234.5
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STORECAP tap 181.7 292.5
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STORECAP dismiss g1_library_text_dark
+STORECAP shot g1_library_text_dark
+STOREDBG [g1_library_text] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 9.97s | LENGTH | 12 | LAYERS | Focus | FRIDAY NIGHT | Frame 0 (0.00 s) | 30 fps · 9.97s | Graphics Library | Background | Text | Animated Text | Bounce Text | Bubble Pop Text | Floating Text Chip | Glitch Text | Popping Scale Text | Pulsing Text | Slide Text | Typewriter Subtitle | Intro & Outro | Image & Media
+STOREDBG [g1_library_text] tooltips: AI Video Assistant,Save,Show menu
+STORECAP tap 181.7 292.5
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STORECAP tap 181.7 350.5
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STORECAP dismiss g2_library_intro_dark
+STORECAP shot g2_library_intro_dark
+STOREDBG [g2_library_intro] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 9.97s | LENGTH | 12 | LAYERS | Focus | FRIDAY NIGHT | Frame 0 (0.00 s) | 30 fps · 9.97s | Graphics Library | Background | Text | Intro & Outro | Chapter Title | Cinematic Title Intro | Countdown Intro | Credits Roll | End Card | Lower Third | Quote Card | Subscribe Reminder | Title Split | Image & Media
+STOREDBG [g2_library_intro] tooltips: AI Video Assistant,Save,Show menu
+STOREDBG step templates
+STORECAP tap 379.9 87.8
+STORECAP tap 308.8 196.3
+STORECAP dismiss t1_templates_feed_dark
+STORECAP shot t1_templates_feed_dark
+STOREDBG [t1_templates_feed] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 9.97s | LENGTH | 12 | LAYERS | Focus | FRIDAY NIGHT | Frame 0 (0.00 s) | 30 fps · 9.97s | Browse Templates | Viral Podcast Short | 10s · 30 FPS | 9:16 | The standard TikTok/Reels format. High-contrast captions over a slightly darkened background with a slow cinematic zoom. | Use Template
+STOREDBG [t1_templates_feed] tooltips: AI Video Assistant,Save,Show menu
+STORECAP done all_dark
