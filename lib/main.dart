@@ -11816,7 +11816,7 @@ class _RemixMediaScreenState extends State<RemixMediaScreen> with PauseWhenCover
 
       List<File> videos = [];
       List<File> images = [];
-      for (var asset in result) {
+      for (var asset in result!) {
         final f = await asset.file;
         if (f == null) continue;
         if (asset.type == AssetType.video) videos.add(f);
