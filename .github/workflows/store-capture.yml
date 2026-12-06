@@ -58,4 +58,4 @@ jobs:
           git config user.name "github-actions" && git config user.email "actions@github.com"
           echo "run ${{ github.run_number }} (${{ github.sha }})" > RUN.txt
           git add -A && git commit -qm "Store capture run ${{ github.run_number }} [skip ci]"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" store-assets
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" store-assets-${{ matrix.dark && 'dark' || 'light' }}
