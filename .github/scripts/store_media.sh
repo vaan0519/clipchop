@@ -19,7 +19,7 @@ done
 : > list.txt; n=0
 for spec in "tos 30 1.2" "tos 75 0.8" "tos 140 1.0" "tos 210 0.7" "tos 245 1.3" "tos 280 0.6" "tos 330 1.1" \
             "tos 400 0.9" "tos 430 1.2" "tos 520 0.8" "tos 480 1.0" "tos 560 0.7" "tos 600 1.4" "tos 640 1.0"; do
-  set -- $spec; n=$((n+1)); cut "$1" "$2" "$3" "v$n.mp4"; echo "file 'v$n.mp4'" >> list.txt
+  set -- $spec; n=$((n+1)); cut "$1" "$2" "$3" "seg$n.mp4"; echo "file 'seg$n.mp4'" >> list.txt
 done
 ffmpeg -nostdin -loglevel error -y -f concat -safe 0 -i list.txt -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -c:a aac viral_edit.mp4
 cat > manifest.json <<'J'
@@ -27,5 +27,5 @@ cat > manifest.json <<'J'
  "reel":[{"file":"clip1.mp4","duration":4.0},{"file":"clip2.mp4","duration":4.0},{"file":"clip3.mp4","duration":4.0},{"file":"clip4.mp4","duration":4.0},{"file":"clip5.mp4","duration":4.0}],
  "captions":[{"startMs":0,"endMs":1100,"text":"THIS EDIT TOOK"},{"startMs":1100,"endMs":2200,"text":"30 SECONDS"},{"startMs":2200,"endMs":3400,"text":"EVERY CUT FOUND"},{"startMs":3400,"endMs":4600,"text":"AUTOMATICALLY"},{"startMs":4600,"endMs":5800,"text":"SWAP YOUR CLIPS"},{"startMs":5800,"endMs":7200,"text":"AND POST IT"},{"startMs":7200,"endMs":9000,"text":"MADE WITH CLIPCHOP"}]}
 J
-rm -f *.src v*.mp4 list.txt
+rm -f *.src seg*.mp4 list.txt
 ls -la

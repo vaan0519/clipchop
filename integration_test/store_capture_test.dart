@@ -87,6 +87,8 @@ Future<void> popToStudio() async {
   await wait(800);
 }
 
+Finder appBarCheck() => find.descendant(of: find.byType(AppBar), matching: find.byIcon(Icons.check));
+
 Finder iconOf(IconData icon, double size) =>
     find.byWidgetPredicate((w) => w is Icon && w.icon == icon && w.size == size);
 
@@ -160,7 +162,7 @@ void main() {
       await shot('02_reverse_processing', settle: 0);
       await waitFor(find.text('Replace Media'), timeoutMs: 180000);
       await shot('03_reverse_scenes', settle: 3000);
-      await tapFinder(find.byIcon(Icons.check), 'remix-check', last: false);
+      await tapFinder(appBarCheck(), 'remix-check');
       await waitFor(find.text('Create New Video?'), timeoutMs: 20000);
       await shot('04_reverse_insert_create', settle: 800);
       await tapText('Create');
@@ -182,7 +184,10 @@ void main() {
       await waitFor(find.byIcon(Icons.close), timeoutMs: 60000);
       await wait(6000);
       await shot('08_reelify_preview');
-      await tapFinder(find.byIcon(Icons.check), 'reel-check', last: false);
+      await tapFinder(find.byIcon(Icons.keyboard_arrow_up), 'songs-toggle-up');
+      await wait(1500);
+      await shot('08b_reelify_preview');
+      await tapFinder(appBarCheck(), 'reel-check');
       await waitFor(find.text('Create New Video?'), timeoutMs: 20000);
       await tapText('Create');
       await wait(5000);
@@ -200,9 +205,9 @@ void main() {
       await shot('10_add_layer', settle: 800);
       await tapText('+ GRAPHIC');
       await waitFor(find.text('Graphics Library'), timeoutMs: 15000);
-      await shot('11_graphics_library', settle: 8000);
+      await shot('11_graphics_library', settle: 20000);
       await tapText('Text');
-      await wait(8000);
+      await wait(20000);
       await shot('12_graphics_text', settle: 0);
       await tapText('Popping Scale Text');
       await wait(5000);
@@ -281,7 +286,7 @@ void main() {
       await tapFinder(find.byIcon(Icons.create), 'create');
       await wait(1000);
       await tapText('Templates');
-      await wait(10000);
+      await wait(25000);
       await shot('19_templates', settle: 0);
       await recStop('templates');
     });
