@@ -49,6 +49,7 @@ import 'package:image_picker/image_picker.dart';
 
 import 'package:record/record.dart';
 
+import 'cloud_ai.dart';
 import 'onboarding_walkthrough.dart';
 
 WebViewController? globalTestWebViewController;
@@ -172,7 +173,7 @@ Future<void> setGeminiContextMode(bool val) async {
   await prefs.setBool('clipchop_gemini_context', val);
 }
 
-// Dynamically fetches and ranks all standard text generation Flash models
+// Dynamically fetches every text generation model the key can use (Flash first)
 Future<List<Map<String, dynamic>>?> validateAndFetchBestModels(String apiKey) async {
   try {
     final uri = Uri.parse('https://generativelanguage.googleapis.com/v1beta/models?key=$apiKey');
@@ -187,16 +188,16 @@ Future<List<Map<String, dynamic>>?> validateAndFetchBestModels(String apiKey) as
         final name = (m['name'] as String).toLowerCase();
 
         return methods.contains('generateContent') &&
-            name.contains('flash') &&
-            !name.contains('omni') &&
-            !name.contains('lite') &&
-            !name.contains('live') &&
-            !name.contains('tts') &&
-            !name.contains('image');
+            !['omni', 'live', 'tts', 'image', 'audio', 'embedding', 'aqa', 'veo', 'computer-use', 'robotics'].any(name.contains);
       }).toList();
 
       if (validModels.isNotEmpty) {
-        validModels.sort((a, b) => (b['name'] as String).compareTo(a['name'] as String));
+        // Flash first (fast, big free limits), then the rest; newest first within each.
+        int rank(String n) => n.contains('flash') && !n.contains('lite') ? 0 : (n.contains('flash') ? 1 : 2);
+        validModels.sort((a, b) {
+          final r = rank((a['name'] as String).toLowerCase()) - rank((b['name'] as String).toLowerCase());
+          return r != 0 ? r : (b['name'] as String).compareTo(a['name'] as String);
+        });
         return validModels.map((m) {
            final name = m['name'] as String;
            final supportsThinking = name.contains('2.0') || name.contains('2.5') || name.contains('3.');
@@ -2063,7 +2064,9 @@ class CodeHighlightController extends TextEditingController {
 // ==========================================
 // WITH THIS ENHANCED CLASS:
 class GeminiApiKeyDialog extends StatefulWidget {
-  const GeminiApiKeyDialog({super.key});
+  /// AI voices and auto-captions need Gemini itself (audio), so those open it on Gemini only.
+  final bool geminiOnly;
+  const GeminiApiKeyDialog({super.key, this.geminiOnly = false});
 
   @override
   State<GeminiApiKeyDialog> createState() => _GeminiApiKeyDialogState();
@@ -2081,6 +2084,9 @@ class _GeminiApiKeyDialogState extends State<GeminiApiKeyDialog> with WidgetsBin
   List<Map<String, dynamic>> _availableModels = [];
   String? _selectedModelName;
   List<String> _savedKeys = []; // 🔑 NEW: List of saved keys
+  String _provider = 'gemini'; // Gemini, Groq, OpenRouter, OpenAI or Claude
+
+  CloudProvider get _prov => cloudProvider(_provider);
 
   @override
   void initState() {
@@ -2090,11 +2096,12 @@ class _GeminiApiKeyDialogState extends State<GeminiApiKeyDialog> with WidgetsBin
   }
 
   Future<void> _initializeData() async {
-    final keys = await getStoredGeminiKeys();
+    _provider = widget.geminiOnly ? 'gemini' : await getActiveAiProvider();
+    final keys = await getStoredProviderKeys(_provider);
     if (mounted) setState(() => _savedKeys = keys);
 
-    final models = await getStoredGeminiModels();
-    final selectedModel = await getStoredGeminiSelectedModel();
+    final models = await getStoredProviderModels(_provider);
+    final selectedModel = await getStoredProviderSelectedModel(_provider);
 
     final tm = await getGeminiThinkingMode();
     final cm = await getGeminiContextMode();
@@ -2152,8 +2159,21 @@ class _GeminiApiKeyDialogState extends State<GeminiApiKeyDialog> with WidgetsBin
   }
 
 
+  Future<void> _switchProvider(String id) async {
+    setState(() { _provider = id; _keyController.clear(); _autoDetected = false; _error = null; });
+    final keys = await getStoredProviderKeys(id);
+    final models = await getStoredProviderModels(id);
+    final selected = await getStoredProviderSelectedModel(id);
+    if (!mounted || _provider != id) return;
+    setState(() {
+      _savedKeys = keys;
+      _availableModels = models;
+      _selectedModelName = models.any((m) => m['name'] == selected) ? selected : (models.isNotEmpty ? models.first['name'] as String : null);
+    });
+  }
+
   Future<void> _openGoogleAiStudio() async {
-    final uri = Uri.parse('https://aistudio.google.com/app/apikey');
+    final uri = Uri.parse(_prov.keyUrl);
     try {
       // 🔑 FIX: Use inAppBrowserView to keep the user inside ClipChop's ecosystem.
       // This opens an overlay (SafariViewController on iOS / Chrome Custom Tabs on Android).
@@ -2162,7 +2182,7 @@ class _GeminiApiKeyDialogState extends State<GeminiApiKeyDialog> with WidgetsBin
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not open browser. Please visit aistudio.google.com/app/apikey manually.')),
+          SnackBar(content: Text('Could not open browser. Please visit ${_prov.keyUrl} manually.')),
         );
       }
     }
@@ -2177,7 +2197,7 @@ class _GeminiApiKeyDialogState extends State<GeminiApiKeyDialog> with WidgetsBin
     }
 
     setState(() { _isValidating = true; _error = null; });
-    final models = await validateAndFetchBestModels(key);
+    final models = _provider == 'gemini' ? await validateAndFetchBestModels(key) : await fetchProviderModels(_provider, key);
     if (!mounted) return;
 
     if (models != null && models.isNotEmpty) {
@@ -2190,8 +2210,8 @@ class _GeminiApiKeyDialogState extends State<GeminiApiKeyDialog> with WidgetsBin
           _selectedModelName = models.first['name'] as String;
         }
       });
-      await storeGeminiKeys(_savedKeys, models);
-      await setStoredGeminiSelectedModel(_selectedModelName!);
+      await storeProviderKeys(_provider, _savedKeys, models);
+      await setStoredProviderSelectedModel(_provider, _selectedModelName!);
     } else {
       setState(() => _error = 'Invalid API key or no supported models found.');
     }
@@ -2203,8 +2223,10 @@ class _GeminiApiKeyDialogState extends State<GeminiApiKeyDialog> with WidgetsBin
       await _addKey();
       if (_error != null) return; // Halt close if invalid key typed
     } else if (_savedKeys.isNotEmpty) {
-      await storeGeminiKeys(_savedKeys, _availableModels);
+      await storeProviderKeys(_provider, _savedKeys, _availableModels);
     }
+    if (!widget.geminiOnly) await setActiveAiProvider(_provider);
+    if (!mounted) return;
     Navigator.pop(context, true);
   }
 
@@ -2217,7 +2239,7 @@ class _GeminiApiKeyDialogState extends State<GeminiApiKeyDialog> with WidgetsBin
         children: [
           Icon(Icons.auto_awesome, color: AppColors.primary, size: 22),
           SizedBox(width: 8),
-          Text('Setup Gemini API', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+          Text('Setup AI API', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
         ],
       ),
       content: SingleChildScrollView(
@@ -2225,11 +2247,46 @@ class _GeminiApiKeyDialogState extends State<GeminiApiKeyDialog> with WidgetsBin
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
-              'ClipChop uses your free Gemini API key to edit and generate video code with zero subscription fees.',
-              style: TextStyle(color: AppColors.textMuted, fontSize: 13, height: 1.4),
+            Text(
+              widget.geminiOnly
+                  ? 'AI voices and auto-captions use your free Gemini API key.'
+                  : 'ClipChop uses your own API key to edit and generate video code. Gemini, Groq and OpenRouter give free keys.',
+              style: const TextStyle(color: AppColors.textMuted, fontSize: 13, height: 1.4),
             ),
             const SizedBox(height: Gap.md),
+
+            if (!widget.geminiOnly) ...[
+              const Eyebrow('Provider'),
+              const SizedBox(height: Gap.sm),
+              Wrap(
+                spacing: 6, runSpacing: 6,
+                children: [
+                  for (final c in cloudProviders)
+                    ChoiceChip(
+                      selected: _provider == c.id,
+                      onSelected: (_) => _switchProvider(c.id),
+                      backgroundColor: AppColors.surfaceSoft,
+                      selectedColor: AppColors.primary.withValues(alpha: 0.3),
+                      side: BorderSide(color: _provider == c.id ? AppColors.primary : AppColors.border),
+                      showCheckmark: false,
+                      label: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Text(c.name, style: const TextStyle(color: Colors.white, fontSize: 12)),
+                        if (c.free) ...[
+                          const SizedBox(width: 5),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                            decoration: BoxDecoration(color: AppColors.success, borderRadius: BorderRadius.circular(6)),
+                            child: const Text('FREE', style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w800)),
+                          ),
+                        ],
+                      ]),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(_prov.blurb, style: const TextStyle(color: AppColors.textMuted, fontSize: 12, height: 1.35)),
+              const SizedBox(height: Gap.md),
+            ],
 
             const Eyebrow('Connect'),
             const SizedBox(height: Gap.sm),
@@ -2245,15 +2302,16 @@ class _GeminiApiKeyDialogState extends State<GeminiApiKeyDialog> with WidgetsBin
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Step 1: Get your free key', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13)),
+                  Text('Step 1: Get your ${_prov.free ? 'free ' : ''}key', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13)),
                   const SizedBox(height: 4),
-                  const Text('Create a key in 1 click using your Google account.', style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
+                  Text(_provider == 'gemini' ? 'Create a key in 1 click using your Google account.' : 'Sign in at ${_prov.site}, create a key and copy it.',
+                      style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
                   const SizedBox(height: Gap.sm),
                   SizedBox(
                     width: double.infinity,
                     child: OutlinedButton.icon(
                       icon: const Icon(Icons.open_in_new, size: 16, color: AppColors.primary),
-                      label: const Text('Open Google AI Studio', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 13)),
+                      label: Text(_provider == 'gemini' ? 'Open Google AI Studio' : 'Open ${_prov.name}', style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 13)),
                       style: OutlinedButton.styleFrom(
                         side: const BorderSide(color: AppColors.primary),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.sm)),
@@ -2284,7 +2342,7 @@ class _GeminiApiKeyDialogState extends State<GeminiApiKeyDialog> with WidgetsBin
                       if (_error != null) setState(() => _error = null);
                     },
                     decoration: InputDecoration(
-                      hintText: 'Paste AIzaSy... key here',
+                      hintText: 'Paste ${_prov.keyHint} key here',
                       hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 12),
                       errorText: _error,
                       filled: true,
@@ -2383,7 +2441,7 @@ class _GeminiApiKeyDialogState extends State<GeminiApiKeyDialog> with WidgetsBin
                           behavior: HitTestBehavior.opaque,
                           onTap: () {
                             setState(() => _savedKeys.remove(k));
-                            storeGeminiKeys(_savedKeys, _availableModels);
+                            storeProviderKeys(_provider, _savedKeys, _availableModels);
                           },
                           child: const Icon(Icons.close, size: 14, color: AppColors.textMuted),
                         ),
@@ -2411,7 +2469,7 @@ class _GeminiApiKeyDialogState extends State<GeminiApiKeyDialog> with WidgetsBin
                   canContext = currentModelObj['supportsContext'] == true;
                 }
 
-                if (!canThink && _thinkingMode) {
+                if (_provider == 'gemini' && !canThink && _thinkingMode) {
                   _thinkingMode = false;
                   setGeminiThinkingMode(false);
                 }
@@ -2426,7 +2484,9 @@ class _GeminiApiKeyDialogState extends State<GeminiApiKeyDialog> with WidgetsBin
                     const Text('Model', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13)),
                     const SizedBox(height: Gap.xs),
                     DropdownButtonFormField<String>(
-                      value: _selectedModelName,
+                      key: ValueKey('model_$_provider'),
+                      value: _availableModels.any((m) => m['name'] == _selectedModelName) ? _selectedModelName : null,
+                      isExpanded: true,
                       decoration: InputDecoration(
                         filled: true,
                         fillColor: AppColors.surfaceSoft,
@@ -2438,13 +2498,13 @@ class _GeminiApiKeyDialogState extends State<GeminiApiKeyDialog> with WidgetsBin
                       items: _availableModels.map((m) {
                         return DropdownMenuItem<String>(
                           value: m['name'] as String,
-                          child: Text(m['displayName'] as String),
+                          child: Text(m['displayName'] as String, overflow: TextOverflow.ellipsis),
                         );
                       }).toList(),
                       onChanged: (val) {
                         if (val != null) {
                           setState(() => _selectedModelName = val);
-                          setStoredGeminiSelectedModel(val);
+                          setStoredProviderSelectedModel(_provider, val);
                         }
                       },
                     ),
@@ -2628,12 +2688,14 @@ class _FloatingAiPromptSheetState extends State<FloatingAiPromptSheet> {
     final userQuery = _promptController.text.trim();
     if (userQuery.isEmpty) return;
 
-    var activeKeys = await getStoredGeminiKeys();
+    var aiProvider = await getActiveAiProvider();
+    var activeKeys = await getStoredProviderKeys(aiProvider);
     if (activeKeys.isEmpty) {
       if (!mounted) return;
       final connected = await showDialog<bool>(context: context, builder: (_) => const GeminiApiKeyDialog());
       if (connected != true) return;
-      activeKeys = await getStoredGeminiKeys();
+      aiProvider = await getActiveAiProvider();
+      activeKeys = await getStoredProviderKeys(aiProvider);
       if (activeKeys.isEmpty) return;
     }
 
@@ -2677,8 +2739,8 @@ class _FloatingAiPromptSheetState extends State<FloatingAiPromptSheet> {
         }
       ];
 
-      final candidateModels = await getStoredGeminiModels();
-      final selectedModelName = await getStoredGeminiSelectedModel();
+      final candidateModels = await getStoredProviderModels(aiProvider);
+      final selectedModelName = await getStoredProviderSelectedModel(aiProvider);
       http.Response? response;
       String? lastResponseBody;
 
@@ -2691,6 +2753,32 @@ class _FloatingAiPromptSheetState extends State<FloatingAiPromptSheet> {
       }
 
       bool requestSuccess = false;
+
+      // Groq, OpenRouter, OpenAI or Claude: ask it, then hand the answer on as if Gemini had sent it.
+      if (aiProvider != 'gemini') {
+        requestSuccess = true; // skips the Gemini loop below
+        try {
+          final reply = await CloudAi.complete(
+            provider: aiProvider,
+            keys: activeKeys,
+            models: modelsToTry.take(3).toList(),
+            system: kAiPreamble,
+            temperature: 0.2,
+            json: _selectedMode == AiTargetMode.layerJson,
+            turns: [
+              if (_useContext) for (final t in history) (t.role == 'user', t.text),
+              (true, fullPrompt),
+            ],
+          );
+          response = http.Response(
+            jsonEncode({'candidates': [{'content': {'parts': [{'text': reply}]}}]}),
+            200,
+            headers: {'content-type': 'application/json; charset=utf-8'},
+          );
+        } catch (e) {
+          lastResponseBody = '$e'.replaceFirst('Exception: ', '');
+        }
+      }
       for (final key in activeKeys) {
         if (requestSuccess || !_isGenerating) break;
 
@@ -2871,7 +2959,7 @@ class _FloatingAiPromptSheetState extends State<FloatingAiPromptSheet> {
                       ),
                     IconButton(
                       icon: const Icon(Icons.settings, color: AppColors.textMuted, size: 24),
-                      tooltip: 'Gemini API Settings',
+                      tooltip: 'AI API Settings',
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
                       onPressed: () => showDialog(context: context, builder: (_) => const GeminiApiKeyDialog()),
@@ -4602,7 +4690,7 @@ class _MediaPickerDialogState extends State<MediaPickerDialog> with SingleTicker
                                     if (val) {
                                       final keys = await getStoredGeminiKeys();
                                       if (keys.isEmpty) {
-                                        final connected = await showDialog<bool>(context: context, builder: (_) => const GeminiApiKeyDialog());
+                                        final connected = await showDialog<bool>(context: context, builder: (_) => const GeminiApiKeyDialog(geminiOnly: true));
                                         if (connected != true) return; 
                                       }
                                     }
@@ -9969,7 +10057,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
     var activeKeys = await getStoredGeminiKeys();
     if (activeKeys.isEmpty) {
       if (!mounted) return;
-      final connected = await showDialog<bool>(context: context, builder: (_) => const GeminiApiKeyDialog());
+      final connected = await showDialog<bool>(context: context, builder: (_) => const GeminiApiKeyDialog(geminiOnly: true));
       if (connected != true) {
         deleteLayer(autocapLayer.id);
         return;
