@@ -7327,7 +7327,24 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
                     _quickCreateReel();
                   },
                   icon: const Icon(Icons.video_library, color: Colors.white),
-                  label: const Text('Create AI Reel', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                  label: const Text('Auto Reel', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                ),
+              ),
+              const SizedBox(height: Gap.md),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      side: BorderSide(color: AppColors.primary.withValues(alpha: 0.5)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.md))
+                  ),
+                  onPressed: () {
+                    Navigator.pop(ctx);
+                    _reverseEngineerVideo();
+                  },
+                  icon: Icon(Icons.auto_fix_high, color: AppColors.primary),
+                  label: Text('Reverse Engineer', style: TextStyle(color: AppColors.primary, fontSize: 16, fontWeight: FontWeight.bold)),
                 ),
               ),
               const SizedBox(height: Gap.md),
