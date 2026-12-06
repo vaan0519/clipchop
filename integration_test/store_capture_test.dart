@@ -282,7 +282,7 @@ Future<void> exportRender(String tag, {String quality = 'Social HQ'}) async {
   await tapFinder(find.byTooltip('Save'), 'save');
   await wait(2500);
   await shot('${tag}_export_options', settle: 300);
-  await tapText(quality);
+  await tapText(quality, last: false);
   await wait(800);
   final before = find.textContaining('Saved to').evaluate().length;
   await tapText('Add to Render Queue');
