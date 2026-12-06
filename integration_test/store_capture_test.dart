@@ -291,6 +291,8 @@ Future<void> exportRender(String tag, {String quality = 'Social HQ'}) async {
   final end = DateTime.now().add(const Duration(minutes: 14));
   while (find.textContaining('Saved to').evaluate().length <= before && DateTime.now().isBefore(end)) { await wait(3000); }
   await shot('${tag}_render_done', settle: 500);
+  mark('exec', 'front');
+  await wait(6000);
   await popToStudio();
 }
 
@@ -404,6 +406,7 @@ void main() {
       }
       await recStop('j_reelify');
     });
+    await step('reel-export-plain', () => exportRender('lp'));
 
     // ================= Captions on the reel =================
     await step('captions', () async {

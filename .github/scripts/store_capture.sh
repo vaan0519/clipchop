@@ -48,6 +48,8 @@ adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1
            adb pull "/sdcard/$n.mp4" "$OUT/videos/$n.mp4" >/dev/null 2>&1 </dev/null; adb shell rm -f "/sdcard/$n.mp4" </dev/null ;;
       *"STORECAP exec push_party"*) push_media party1.mp4 party2.mp4 party3.mp4 partyphoto1.jpg party4.mp4 party5.mp4 partyphoto2.jpg party6.mp4 party7.mp4
            echo "$(date +%s.%N) exec_done push_party" >> "$EV" ;;
+      *"STORECAP exec front"*) adb shell input keyevent KEYCODE_BACK </dev/null; sleep 1
+           adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 </dev/null ;;
       *"STORECAP done "*) touch /tmp/capture_done ;;
     esac
   done
