@@ -1,0 +1,174 @@
+--------- beginning of main
+[IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(104)] Using the Impeller rendering backend (OpenGLES).
+The Dart VM service is listening on http://127.0.0.1:35159/_c89sEnLRiA=/
+00:00 +0: store capture
+[ERROR:flutter/impeller/entity/contents/contents.cc(119)] Break on 'ImpellerValidationBreak' to inspect point of failure: Contents::SetInheritedOpacity should never be called when Contents::CanAcceptOpacity returns false.
+[ERROR:flutter/impeller/entity/contents/contents.cc(119)] Break on 'ImpellerValidationBreak' to inspect point of failure: Contents::SetInheritedOpacity should never be called when Contents::CanAcceptOpacity returns false.
+[ERROR:flutter/impeller/entity/contents/contents.cc(119)] Break on 'ImpellerValidationBreak' to inspect point of failure: Contents::SetInheritedOpacity should never be called when Contents::CanAcceptOpacity returns false.
+[ERROR:flutter/impeller/entity/contents/contents.cc(119)] Break on 'ImpellerValidationBreak' to inspect point of failure: Contents::SetInheritedOpacity should never be called when Contents::CanAcceptOpacity returns false.
+STOREDBG step welcome
+STORECAP shot 01_welcome
+STOREDBG [01_welcome] texts: EDITING VIDEO: | Untitled Video | 1080x1920 | VIDEO SIZE | 10s | LENGTH | 0 | LAYERS | Frame 0 (0.00 s) | 30 fps · 10s | Welcome to ClipChop | What would you like to create today? | Reelify | Reverse Engineer | Browse Templates | Skip for now
+STOREDBG [01_welcome] tooltips: AI Video Assistant,Save,Show menu
+STOREDBG step reverse
+STORECAP rec_start reverse
+Loading ffmpeg-kit-flutter.
+Loaded ffmpeg-kit-flutter-android-full-gpl-x86_64-8.0.0.
+STORECAP shot 02_reverse_processing
+STOREDBG [02_reverse_processing] texts: EDITING VIDEO: | Untitled Video | 1080x1920 | VIDEO SIZE | 10s | LENGTH | 0 | LAYERS | Frame 0 (0.00 s) | 30 fps · 10s | Finding scene cuts…
+STOREDBG [02_reverse_processing] tooltips: AI Video Assistant,Save,Show menu
+STORECAP shot 03_reverse_scenes
+STOREDBG [03_reverse_scenes] texts: Choose Media | Scene 1 | Scene 2 | Scene 3 | Scene 4 | Scene 5 | Scene 6 | Replace Media | Found 34 scenes. Swap in your own media, then tap ✓.
+STOREDBG [03_reverse_scenes] tooltips: Auto-Match AI Media
+STOREDBG flutter error: setState() called after dispose(): _PreviewLayerState#b8e38(lifecycle state: defunct, not mounted)
+01:41 +0: store capture [E]
+  'package:flutter_test/src/binding.dart': Failed assertion: line 1911 pos 9: '_pendingExceptionDetails != null': A test overrode FlutterError.onError but either failed to return it to its original state, or had unexpected additional errors that it could not handle. Typically, this is caused by using expect() before restoring FlutterError.onError.
+  dart:core-patch/errors_patch.dart 67:4         _AssertionError._doThrowNew
+  dart:core-patch/errors_patch.dart 49:5         _AssertionError._throwNew
+  package:flutter_test/src/binding.dart 1911:9   TestWidgetsFlutterBinding._runTest.handleUncaughtError
+  package:flutter_test/src/binding.dart 1920:13  TestWidgetsFlutterBinding._runTest.<fn>
+  dart:async/zone.dart 482:14                    _Zone._processUncaughtError
+  dart:async/zone.dart 703:5                     _CustomZone.handleUncaughtError
+  dart:async/future_impl.dart 848:24             Future._propagateToListeners
+  dart:async/future_impl.dart 738:5              Future._completeErrorObject
+  dart:async/future_impl.dart 742:5              Future._completeError
+  
+STORECAP shot 04_reverse_insert_create
+STOREDBG [04_reverse_insert_create] texts: EDITING VIDEO: | Untitled Video | 1080x1920 | VIDEO SIZE | 10s | LENGTH | 0 | LAYERS | Frame 0 (0.00 s) | 30 fps · 10s | Create New Video? | Insert at (s) | Start | End | Insert | Create
+STOREDBG [04_reverse_insert_create] tooltips: AI Video Assistant,Save,Show menu
+STOREDBG flutter error: setState() called after dispose(): _PreviewLayerState#b22e4(lifecycle state: defunct, not mounted)
+  'package:flutter_test/src/binding.dart': Failed assertion: line 1911 pos 9: '_pendingExceptionDetails != null': A test overrode FlutterError.onError but either failed to return it to its original state, or had unexpected additional errors that it could not handle. Typically, this is caused by using expect() before restoring FlutterError.onError.
+  dart:core-patch/errors_patch.dart 67:4         _AssertionError._doThrowNew
+  dart:core-patch/errors_patch.dart 49:5         _AssertionError._throwNew
+  package:flutter_test/src/binding.dart 1911:9   TestWidgetsFlutterBinding._runTest.handleUncaughtError
+  package:flutter_test/src/binding.dart 1920:13  TestWidgetsFlutterBinding._runTest.<fn>
+  dart:async/zone.dart 482:14                    _Zone._processUncaughtError
+  dart:async/zone.dart 703:5                     _CustomZone.handleUncaughtError
+  dart:async/future_impl.dart 848:24             Future._propagateToListeners
+  dart:async/future_impl.dart 738:5              Future._completeErrorObject
+  dart:async/future_impl.dart 742:5              Future._completeError
+  
+STORECAP shot 05_reverse_editor
+STOREDBG [05_reverse_editor] texts: EDITING VIDEO: | Remake of viral_edit | 720x1280 | VIDEO SIZE | 13.81s | LENGTH | 35 | LAYERS | Original audio | Frame 0 (0.00 s) | 30 fps · 13.81s
+STOREDBG [05_reverse_editor] tooltips: AI Video Assistant,Save,Show menu
+STORECAP shot 06_reverse_timeline
+STOREDBG [06_reverse_timeline] texts: EDITING VIDEO: | Remake of viral_edit | 720x1280 | VIDEO SIZE | 13.81s | LENGTH | 35 | LAYERS | Original audio | Frame 62 (2.07 s) | 30 fps · 13.81s
+STOREDBG [06_reverse_timeline] tooltips: AI Video Assistant,Save,Show menu
+STORECAP rec_stop reverse
+STOREDBG step reelify
+STORECAP rec_start reelify
+STORECAP shot 07_create_menu
+STOREDBG [07_create_menu] texts: EDITING VIDEO: | Remake of viral_edit | 720x1280 | VIDEO SIZE | 13.81s | LENGTH | 35 | LAYERS | Original audio | Frame 62 (2.07 s) | 30 fps · 13.81s | New Video | Open Video | Templates | Reelify | Reverse Engineer | Duplicate Project | Import Project | Export Project
+STOREDBG [07_create_menu] tooltips: AI Video Assistant,Save,Show menu
+STORECAP shot 08_reelify_preview
+STOREDBG [08_reelify_preview] texts: Analyzing visual vibe... | Suggested Songs | Reel Preview
+STOREDBG [08_reelify_preview] tooltips: Search iTunes
+STORECAP shot 08b_reelify_preview
+STOREDBG [08b_reelify_preview] texts: Suggested Songs | Westward Winds | Here Comes the Sun (2019 Mix) | Riptide | Photograph | Somewhere Only We Know | Sweet Creature | Upbeat Acoustic Pop | Bubbly | Imagine | Budapest | Better Together | Reel Preview
+STOREDBG [08b_reelify_preview] tooltips: Search iTunes
+STORECAP shot 09_reelify_editor
+STOREDBG [09_reelify_editor] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 10.03s | LENGTH | 6 | LAYERS | Frame 0 (0.00 s) | 30 fps · 10.03s
+STOREDBG [09_reelify_editor] tooltips: AI Video Assistant,Save,Show menu
+STORECAP rec_stop reelify
+STOREDBG step graphics
+STORECAP rec_start graphics
+STORECAP shot 10_add_layer
+STOREDBG [10_add_layer] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 10.03s | LENGTH | 6 | LAYERS | Westward Winds | Frame 75 (2.50 s) | 30 fps · 10.03s | LAYER STACK | Add Layer | + REEL | + GRAPHIC | + VIDEO | + IMAGE | + STICKER | + FILTER | + AUDIO | + AUTOCAP | + TEXT | + SHAPE
+STOREDBG [10_add_layer] tooltips: AI Video Assistant,Save,Show menu
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STORECAP shot 11_graphics_library
+STOREDBG [11_graphics_library] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 10.03s | LENGTH | 6 | LAYERS | Westward Winds | Frame 75 (2.50 s) | 30 fps · 10.03s | Graphics Library | Background | Bokeh Circles | Geometric Patterns | Gradient Shift | Grid Pulse | Liquid Wave | Noise Grain | Starfield | Text | Intro & Outro | Image & Media
+STOREDBG [11_graphics_library] tooltips: AI Video Assistant,Save,Show menu
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STORECAP shot 12_graphics_text
+STOREDBG [12_graphics_text] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 10.03s | LENGTH | 6 | LAYERS | Westward Winds | Frame 75 (2.50 s) | 30 fps · 10.03s | Graphics Library | Background | Text | Animated Text | Bounce Text | Bubble Pop Text | Floating Text Chip | Glitch Text | Popping Scale Text | Pulsing Text | Slide Text | Typewriter Subtitle | Intro & Outro | Image & Media
+STOREDBG [12_graphics_text] tooltips: AI Video Assistant,Save,Show menu
+STORECAP shot 13_graphic_editor
+STOREDBG [13_graphic_editor] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 10.03s | LENGTH | 7 | LAYERS | Westward Winds | Frame 75 (2.50 s) | 30 fps · 10.03s | GRAPHIC LAYER | Add PoppingText | MEDIA & CONTENT | Edit Graphic Source Code | Name | TIMING | Start (s) | Duration (s) | End (s) | APPEARANCE | Background Color (Hex) | Opacity | Border Radius | Border Color | Border Width | TRANSITIONS & ANIMATIONS | Fade In | Intro Animation | Slide Out (Left) | Outro Animation
+STOREDBG [13_graphic_editor] tooltips: AI Video Assistant,Save,Show menu,Ask AI to edit layer
+STORECAP shot 14_graphic_canvas
+STOREDBG [14_graphic_canvas] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 10.03s | LENGTH | 7 | LAYERS | Westward Winds | Frame 75 (2.50 s) | 30 fps · 10.03s
+STOREDBG [14_graphic_canvas] tooltips: AI Video Assistant,Save,Show menu
+STORECAP rec_stop graphics
+STOREDBG step captions
+STORECAP rec_start captions
+STORECAP shot 15_captions
+STOREDBG [15_captions] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 10.03s | LENGTH | 8 | LAYERS | Westward Winds | SWAP YOUR CLIPS | Frame 146 (4.87 s) | 30 fps · 10.03s
+STOREDBG [15_captions] tooltips: AI Video Assistant,Save,Show menu
+STORECAP rec_stop captions
+STOREDBG step voices
+STORECAP rec_start voices
+STOREDBG [audio-editor] texts: File | Youtube | Songs | Speech | Open Recorder | Open Explorer | Pick Media
+STOREDBG [audio-editor] tooltips: 
+STOREDBG flutter error: Incorrect use of ParentDataWidget.
+STORECAP shot 16_voices
+STOREDBG [16_voices] texts: File | Youtube | Songs | Speech | Enter text to convert to speech | 49/500 | AI Voice Characters | 00:00 | Speed: 1.00x | Pick Media
+STOREDBG [16_voices] tooltips: 
+STORECAP rec_stop voices
+STOREDBG flutter error: Bad state: No element
+  'package:flutter_test/src/binding.dart': Failed assertion: line 1911 pos 9: '_pendingExceptionDetails != null': A test overrode FlutterError.onError but either failed to return it to its original state, or had unexpected additional errors that it could not handle. Typically, this is caused by using expect() before restoring FlutterError.onError.
+  dart:core-patch/errors_patch.dart 67:4         _AssertionError._doThrowNew
+  dart:core-patch/errors_patch.dart 49:5         _AssertionError._throwNew
+  package:flutter_test/src/binding.dart 1911:9   TestWidgetsFlutterBinding._runTest.handleUncaughtError
+  package:flutter_test/src/binding.dart 1920:13  TestWidgetsFlutterBinding._runTest.<fn>
+  dart:async/zone.dart 482:14                    _Zone._processUncaughtError
+  dart:async/zone.dart 703:5                     _CustomZone.handleUncaughtError
+  dart:async/future_impl.dart 848:24             Future._propagateToListeners
+  dart:async/future_impl.dart 738:5              Future._completeErrorObject
+  dart:async/future_impl.dart 742:5              Future._completeError
+  
+STOREDBG flutter error: Incorrect use of ParentDataWidget.
+STOREDBG step ai
+STORECAP rec_start ai
+STORECAP shot 17_ai_assistant
+STOREDBG [17_ai_assistant] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 10.03s | LENGTH | 8 | LAYERS | Westward Winds | AND POST IT | Frame 178 (5.93 s) | 30 fps · 10.03s | Targeting: | Video layer 1 | Ask AI to change styling, timing, animation...
+STOREDBG [17_ai_assistant] tooltips: AI Video Assistant,Save,Show menu,Gemini API Settings,Voice Input
+STORECAP rec_stop ai
+STOREDBG step export
+STORECAP shot 18_export
+STOREDBG [18_export] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 10.03s | LENGTH | 8 | LAYERS | Westward Winds | AND POST IT | Frame 178 (5.93 s) | 30 fps · 10.03s | SAVE & SHARE VIDEO | Template | 1080x1920 · H264 | Mobile preview | 720p · H264 | Social HQ | 1080p · H264 | Archive master | 4K · H265 | Add to Render Queue | RENDER QUEUE | No renders queued yet. Pick a template and start a render.
+STOREDBG [18_export] tooltips: AI Video Assistant,Save,Show menu
+STOREDBG step templates
+STORECAP rec_start templates
+STORECAP shot 19_templates
+STOREDBG [19_templates] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 10.03s | LENGTH | 8 | LAYERS | Westward Winds | AND POST IT | Frame 178 (5.93 s) | 30 fps · 10.03s | Browse Templates | Viral Podcast Short | 10s · 30 FPS | 9:16 | The standard TikTok/Reels format. High-contrast captions over a slightly darkened background with a slow cinematic zoom. | Use Template
+STOREDBG [19_templates] tooltips: AI Video Assistant,Save,Show menu
+STORECAP rec_stop templates
+STOREDBG step drawer
+STORECAP shot 20_drawer
+STOREDBG [20_drawer] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 10.03s | LENGTH | 8 | LAYERS | Westward Winds | AND POST IT | Frame 178 (5.93 s) | 30 fps · 10.03s | ClipChop | Dark Mode | Off · Light mode | Developer Mode | Show code editor, JSON layers, and raw React templates. | App Tour | Replay the walkthrough of the studio.
+STOREDBG [20_drawer] tooltips: AI Video Assistant,Save,Show menu
+STORECAP done all
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown:
+The value of ErrorWidget.builder was changed by the test.
+
+When the exception was thrown, this was the stack:
+#0      TestWidgetsFlutterBinding._verifyErrorWidgetBuilderUnset.<anonymous closure> (package:flutter_test/src/binding.dart:2075:31)
+#1      TestWidgetsFlutterBinding._verifyErrorWidgetBuilderUnset (package:flutter_test/src/binding.dart:2081:6)
+#2      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1971:7)
+<asynchronous suspension>
+#3      TestWidgetsFlutterBinding._createTestCompletionHandler.<anonymous closure> (package:flutter_test/src/binding.dart:1706:12)
+<asynchronous suspension>
+════════════════════════════════════════════════════════════════════════════════════════════════════
+  Test failed. See exception logs above.
+  The test description was: store capture
+  
+06:32 +0 -1: (tearDownAll)
+06:33 +1 -1: Some tests failed.
