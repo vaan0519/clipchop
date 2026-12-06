@@ -7279,20 +7279,16 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
     if (!mounted || OnboardingWalkthrough.isShowing) return;
     if (mainScrollController.hasClients) mainScrollController.jumpTo(0);
     OnboardingWalkthrough.show(context, accent: AppColors.primary, surface: AppColors.surface, steps: [
-      const WalkthroughStep(icon: Icons.waving_hand, title: 'Welcome to ClipChop', body: "Here's a quick tour of the studio so you know where everything is. It takes about a minute."),
-      WalkthroughStep(targetKey: _tourMenuKey, icon: Icons.menu, circular: true, title: 'Menu', body: 'Open the side menu to turn on Developer Mode (code editor, JSON layers and raw templates) or to replay this tour.'),
-      WalkthroughStep(targetKey: _tourTitleKey, icon: Icons.edit_note, title: 'Your Video', body: "This is the video you're editing. Tap its name to open Video Setup and change its size, length and more."),
-      WalkthroughStep(targetKey: _tourStatsKey, icon: Icons.insights, title: 'At a Glance', body: 'Video size, length and number of layers. Tap here to open Video Setup too.'),
+      const WalkthroughStep(icon: Icons.waving_hand, title: 'Welcome to ClipChop', body: "Here's a one-minute tour of what ClipChop can do for you."),
+      WalkthroughStep(targetKey: _tourCreateKey, icon: Icons.auto_fix_high, circular: true, title: 'Reverse Engineer & Reelify', body: 'Copy any viral edit: Reverse Engineer finds every cut so you can drop in your own clips. Or Reelify: pick your clips and get a reel in seconds. Templates live here too.'),
+      WalkthroughStep(targetKey: _tourPreviewKeys.remix, icon: Icons.add_photo_alternate, circular: true, title: 'Remix With Your Media', body: 'Swap every photo and video in a template or remake for your own, in one go.'),
+      WalkthroughStep(targetKey: _tourPreviewKeys.addLayer, icon: Icons.add, circular: true, title: 'Graphics, Captions & Voices', body: '80+ animated titles, logo reveals and transitions, auto-captions in viral styles, AI voiceovers, music, text, stickers and filters.'),
       if (kEnableAiFeatures)
-        WalkthroughStep(targetKey: _tourAiKey, icon: Icons.auto_awesome, circular: true, title: 'AI Video Assistant', body: 'Describe what you want and the AI edits your whole video, or just the layer you have selected.'),
-      WalkthroughStep(targetKey: _tourSaveKey, icon: Icons.reply, circular: true, title: 'Save Your Video', body: 'Pick a quality and render your video to your phone. Renders are queued and keep going in the background.'),
-      WalkthroughStep(targetKey: _tourCreateKey, icon: Icons.create, circular: true, title: 'Create & Open', body: 'Start a new video, open a saved one, browse templates, or duplicate, import and export projects.'),
-      WalkthroughStep(targetKey: _tourPreviewKeys.stage, icon: Icons.touch_app, spotlightPadding: 2, title: 'Live Preview', body: 'Your video plays here. Long-press a layer to edit it on the canvas: drag to move, pinch to resize and twist to rotate.'),
-      WalkthroughStep(targetKey: _tourPreviewKeys.remix, icon: Icons.add_photo_alternate, circular: true, title: 'Remix Media', body: 'Swap the photos and videos in this video for your own in one go.'),
-      WalkthroughStep(targetKey: _tourPreviewKeys.playback, icon: Icons.play_arrow, title: 'Playback', body: 'Drag the slider to jump through your video. Play or pause, undo and redo, and refresh the preview from here.'),
-      WalkthroughStep(targetKey: _tourPreviewKeys.addLayer, icon: Icons.add, circular: true, title: 'Add Layers', body: 'Add text, video, images, audio, shapes, stickers, graphics, filters and auto-captions to your video.'),
-      WalkthroughStep(targetKey: _tourPreviewKeys.timelineToggle, icon: Icons.view_timeline, title: 'Timeline', body: 'Tap here to show the timeline. Tap a layer to edit it, drag its edges to trim, and long-press for duplicate, split, reorder and delete.'),
-      const WalkthroughStep(icon: Icons.rocket_launch, title: "You're All Set!", body: 'Start creating. You can replay this tour any time from the side menu.'),
+        WalkthroughStep(targetKey: _tourAiKey, icon: Icons.auto_awesome, circular: true, title: 'AI Assistant', body: 'Just describe the edit and the AI does it, for the whole video or the selected layer.'),
+      WalkthroughStep(targetKey: _tourPreviewKeys.stage, icon: Icons.touch_app, spotlightPadding: 2, title: 'Edit Right on the Video', body: 'Long-press a layer to edit it on the canvas: drag to move, pinch to resize and twist to rotate.'),
+      WalkthroughStep(targetKey: _tourPreviewKeys.timelineToggle, icon: Icons.view_timeline, title: 'Timeline', body: 'Trim, split, duplicate and reorder layers. Tap a layer to edit it, long-press for more.'),
+      WalkthroughStep(targetKey: _tourSaveKey, icon: Icons.reply, circular: true, title: 'Export Up to 4K', body: 'Pick a quality and save your video to your phone. Exports keep going in the background.'),
+      const WalkthroughStep(icon: Icons.rocket_launch, title: "You're All Set!", body: 'Start creating. Dark Mode and this tour are in the side menu.'),
     ]);
   }
 
@@ -7327,7 +7323,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
                     _quickCreateReel();
                   },
                   icon: const Icon(Icons.video_library, color: Colors.white),
-                  label: const Text('Auto Reel', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                  label: const Text('Reelify', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
                 ),
               ),
               const SizedBox(height: Gap.md),
@@ -7378,7 +7374,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
 
   Future<void> _quickCreateReel() async {
     _undoStack.clear(); _redoStack.clear();
-    final composition = createBlankComposition(_getUniqueTitle('AI Reel'), 1080, 1920, 30, 6, '9:16');
+    final composition = createBlankComposition(_getUniqueTitle('Reelify'), 1080, 1920, 30, 6, '9:16');
     setState(() {
       compositions = [composition, ...compositions];
       selectedCompositionId = composition.id;
@@ -7545,7 +7541,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
 
         if (action == 'create') {
           _undoStack.clear(); _redoStack.clear();
-          next = createBlankComposition(_getUniqueTitle('AI Reel'), selectedComposition.width, selectedComposition.height, selectedComposition.fps, 6, selectedComposition.aspectRatio);
+          next = createBlankComposition(_getUniqueTitle('Reelify'), selectedComposition.width, selectedComposition.height, selectedComposition.fps, 6, selectedComposition.aspectRatio);
         } else {
           next = selectedComposition.clone();
         }
@@ -9608,6 +9604,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
                         if (value == 'new') createVideo();
                         if (value == 'templates') showVideoTemplatesDialog();
                         if (value == 'reverse') _reverseEngineerVideo();
+                        if (value == 'reelify') _quickCreateReel();
                         if (value == 'open') showLibraryDialog();
                         if (value == 'duplicate') duplicateVideo();
                         if (value == 'import') _importProject();
@@ -9617,6 +9614,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
                         PopupMenuItem(value: 'new', child: Row(children: [Icon(Icons.add), SizedBox(width: 8), Text('New Video')])),
                         PopupMenuItem(value: 'open', child: Row(children: [Icon(Icons.folder_open), SizedBox(width: 8), Text('Open Video')])),
                         PopupMenuItem(value: 'templates', child: Row(children: [Icon(Icons.movie_creation_outlined), SizedBox(width: 8), Text('Templates')])),
+                        PopupMenuItem(value: 'reelify', child: Row(children: [Icon(Icons.video_library), SizedBox(width: 8), Text('Reelify')])),
                         PopupMenuItem(value: 'reverse', child: Row(children: [Icon(Icons.auto_fix_high), SizedBox(width: 8), Text('Reverse Engineer')])),
                         PopupMenuDivider(),
                         PopupMenuItem(value: 'duplicate', child: Row(children: [Icon(Icons.copy), SizedBox(width: 8), Text('Duplicate Project')])),
@@ -10192,7 +10190,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
 
       if (action == 'create') {
         _undoStack.clear(); _redoStack.clear();
-        next = createBlankComposition(_getUniqueTitle('AI Reel'), selectedComposition.width, selectedComposition.height, selectedComposition.fps, 6, selectedComposition.aspectRatio);
+        next = createBlankComposition(_getUniqueTitle('Reelify'), selectedComposition.width, selectedComposition.height, selectedComposition.fps, 6, selectedComposition.aspectRatio);
       } else {
         next = selectedComposition.clone();
       }

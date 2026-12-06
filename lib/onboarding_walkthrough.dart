@@ -49,7 +49,7 @@ Widget walkthroughTarget(GlobalKey? key, Widget child) => key == null ? child : 
 class OnboardingWalkthrough {
   OnboardingWalkthrough._();
 
-  static const String _prefsKey = 'clipchop_onboarding_walkthrough_done_v1';
+  static const String _prefsKey = 'clipchop_onboarding_walkthrough_done_v2';
   static bool _isShowing = false;
 
   static bool get isShowing => _isShowing;
