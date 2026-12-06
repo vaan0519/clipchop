@@ -8780,7 +8780,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
       setState(() { _isDeveloperMode = true; showLayers = false; _isTimelineVisible = true; });
       syncCodeFromComposition();
     };
-    StoreDemo.layerSummary = () => selectedComposition.layers.map((l) => '${l.kind.name}:${l.name}').toList();
+    StoreDemo.layerSummary = () => selectedComposition.layers.map((l) => '${l.kind.name}:${l.name}:${l.startFrame}:${l.durationInFrames}').toList();
   }
 
   void setFrame(int frame) {
@@ -10294,6 +10294,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
       Map<String, dynamic> cfg = {};
       try { cfg = jsonDecode(autocapLayer.content); } catch (_) {}
       autocapLayer.content = jsonEncode({'style': cfg['style'] ?? 'hormozi', 'captions': StoreDemo.captions});
+      autocapLayer.style.fontSize = 30;
       saveLayer(autocapLayer);
       return;
     }

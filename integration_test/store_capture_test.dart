@@ -168,7 +168,7 @@ Future<void> studioFrame(int frame, {int settle = 6000}) async {
 Future<void> timeline(bool show) async {
   StoreDemo.showTimeline?.call(show);
   await wait(1500);
-  await StoreDemo.scrollMain?.call(show ? 1.0 : 0.0);
+  await StoreDemo.scrollMain?.call(show ? 1.0 : 0.0).timeout(const Duration(seconds: 5), onTimeout: () {});
   await wait(1500);
 }
 
@@ -179,20 +179,25 @@ Future<bool> pickInGallery(int count, String tag) async {
   final types = <String>{};
   for (final e in find.byWidgetPredicate((w) => w.runtimeType.toString().contains('Asset')).evaluate()) { types.add(e.widget.runtimeType.toString()); }
   log('[$tag] asset widget types: ${types.join(',')}');
-  // Grid: 4 columns of square cells under the "Recent" header; select circle sits top-right of each cell.
+  // Grid: 4 square columns starting ~105 logical px from the top; the select circle sits in each cell's top-right.
   final size = T.c.binding.renderViews.first.size;
   final cell = size.width / 4;
-  double gridTop = 105;
-  final hdr = find.text('Recent');
-  if (hdr.evaluate().isNotEmpty) gridTop = T.getRect(hdr.first).bottom + 19;
-  log('[$tag] grid top $gridTop cell $cell');
+  const double gridTop = 105;
+  log('[$tag] cell $cell');
   for (var i = 0; i < count; i++) {
     final col = i % 4, row = i ~/ 4;
-    await T.tapAt(Offset((col + 1) * cell - cell * 0.17, gridTop + row * cell + cell * 0.17));
+    await T.tapAt(Offset((col + 1) * cell - cell * 0.21, gridTop + row * cell + cell * 0.19));
     await wait(700);
   }
   await shot('${tag}_picker', settle: 1500);
   await tapFinder(find.textContaining('Confirm'), 'confirm');
+  await wait(2000);
+  if (find.text('Preview').evaluate().isNotEmpty && find.textContaining('Confirm').evaluate().isNotEmpty) {
+    log('[$tag] picker still open (nothing selected) -> closing');
+    T.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await wait(1500);
+    return false;
+  }
   return true;
 }
 
@@ -279,7 +284,7 @@ void main() {
       await tapText('Create');
       await wait(8000);
       layers('reverse');
-      await studioFrame(20);
+      await studioFrame(100);
       await shot('r6_result_editor');
       await timeline(true);
       await shot('r7_result_timeline');
@@ -318,7 +323,7 @@ void main() {
       await tapText('Create');
       await wait(8000);
       layers('reelify');
-      await studioFrame(45);
+      await studioFrame(150);
       await shot('l4_result_editor');
       await timeline(true);
       await shot('l5_result_timeline');
@@ -343,7 +348,11 @@ void main() {
       await tapText('Text');
       await wait(45000);
       await shot('g2_library_text', settle: 0);
-      await tapText('Popping Scale Text');
+      await tapText('Text');
+      await wait(800);
+      await tapText('Intro & Outro');
+      await wait(3000);
+      await tapText('Cinematic Title Intro');
       await wait(5000);
       await shot('g3_graphic_editor');
       await tapText('Edit Graphic Source Code');
@@ -354,7 +363,9 @@ void main() {
       await wait(1500);
       await saveEditor();
       layers('graphics');
-      for (final f in [20, 40, 70]) {
+      final g = (StoreDemo.layerSummary?.call() ?? []).lastWhere((l) => l.startsWith('graphic'), orElse: () => 'graphic:x:0:300');
+      final gs = int.tryParse(g.split(':')[2]) ?? 0;
+      for (final f in [gs + 12, gs + 30, gs + 55, gs + 90]) {
         await studioFrame(f, settle: 7000);
         await shot('g4_result_f$f', settle: 500);
       }
@@ -402,7 +413,10 @@ void main() {
         FocusManager.instance.primaryFocus?.unfocus();
       }
       await shot('v1_script');
-      // confirm (green check in the speech panel)
+      // generate/preview the voice, then confirm (green check in the speech panel)
+      await tapFinder(find.byIcon(Icons.play_arrow), 'tts-play');
+      await wait(8000);
+      await shot('v1b_voice_generated', settle: 0);
       final checks = find.byIcon(Icons.check);
       if (checks.evaluate().isNotEmpty) await T.tap(checks.last, warnIfMissed: false);
       await wait(8000);
@@ -436,10 +450,10 @@ void main() {
     await step('source', () async {
       StoreDemo.showCode?.call();
       await wait(3000);
-      await StoreDemo.scrollMain?.call(1.0);
+      await StoreDemo.scrollMain?.call(1.0).timeout(const Duration(seconds: 5), onTimeout: () {});
       await wait(2000);
       await shot('s2_project_code');
-      await StoreDemo.scrollMain?.call(0.0);
+      await StoreDemo.scrollMain?.call(0.0).timeout(const Duration(seconds: 5), onTimeout: () {});
       StoreDemo.showTimeline?.call(false);
       await wait(1000);
       await tapFinder(find.byIcon(Icons.create), 'create');
