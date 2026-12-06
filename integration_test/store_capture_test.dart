@@ -369,6 +369,19 @@ void main() {
         await studioFrame(f, settle: 7000);
         await shot('g4_result_f$f', settle: 500);
       }
+      // A lower third over the footage
+      StoreDemo.seek?.call(150);
+      await wait(1500);
+      await addLayer('+ GRAPHIC');
+      await waitFor(find.text('Graphics Library'), timeoutMs: 15000);
+      if (find.text('Lower Third').evaluate().isEmpty) { await tapText('Intro & Outro'); await wait(3000); }
+      await tapText('Lower Third');
+      await wait(5000);
+      await saveEditor();
+      for (final f in [175, 205, 240]) {
+        await studioFrame(f, settle: 7000);
+        await shot('g5_lower_third_f$f', settle: 500);
+      }
     });
     await popToStudio();
 
@@ -471,9 +484,20 @@ void main() {
       await tapText('Templates');
       await wait(45000);
       await shot('t1_templates_feed', settle: 0);
-      await T.drag(find.byType(ListView).last, const Offset(0, -900), warnIfMissed: false);
-      await wait(40000);
-      await shot('t2_templates_feed_b', settle: 0);
+      await tapText('Use Template', last: false);
+      await waitFor(find.text('Replace Media'), timeoutMs: 120000);
+      await wait(6000);
+      await waitGone(spinners(), timeoutMs: 120000);
+      await shot('t2_template_remix', settle: 3000);
+      await tapFinder(appBarCheck(), 'template-check');
+      await waitFor(find.text('Create New Video?'), timeoutMs: 30000);
+      await tapText('Create');
+      await wait(10000);
+      layers('template');
+      for (final f in [30, 90, 160]) {
+        await studioFrame(f, settle: 8000);
+        await shot('t3_template_result_f$f', settle: 500);
+      }
     });
     await popToStudio();
 

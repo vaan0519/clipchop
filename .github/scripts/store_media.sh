@@ -12,7 +12,7 @@ cut() { # src start dur out
     -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -c:a aac -b:a 128k "$4"
 }
 # Reelify clips (4 s each)
-i=0; for spec in "tos 92" "tos 128" "tos 264" "tos 455" "tos 335"; do
+i=0; for spec in "tos 34" "tos 197" "tos 263" "tos 316.5" "tos 227"; do
   set -- $spec; i=$((i+1)); cut "$1" "$2" 4 "clip$i.mp4"
 done
 # "Viral" fast-cut video: 10 single-shot cuts taken from the demo clips (one clean cut between each)
@@ -24,7 +24,7 @@ for spec in "clip2 0.2 1.1" "clip4 0.5 0.8" "clip1 0.6 1.0" "clip3 0.3 0.9" "cli
 done
 ffmpeg -nostdin -loglevel error -y -f concat -safe 0 -i list.txt -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -c:a aac viral_edit.mp4
 # Photos and a music bed for gallery/templates
-k=0; for t in 150 300 470; do k=$((k+1)); ffmpeg -nostdin -loglevel error -y -ss $t -i tos.src -frames:v 1 -vf "crop=ih*9/16:ih,scale=1080:1920" -q:v 3 "photo$k.jpg"; done
+k=0; for t in 179 521 359; do k=$((k+1)); ffmpeg -nostdin -loglevel error -y -ss $t -i tos.src -frames:v 1 -vf "crop=ih*9/16:ih,scale=1080:1920" -q:v 3 "photo$k.jpg"; done
 ffmpeg -nostdin -loglevel error -y -ss 600 -t 30 -i tos.src -vn -c:a libmp3lame -b:a 160k music.mp3
 cat > manifest.json <<'J'
 {"viral":"viral_edit.mp4",
