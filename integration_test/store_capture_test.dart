@@ -168,7 +168,16 @@ void main() {
       await tapText('Create');
       await wait(5000);
       await shot('05_reverse_editor');
+      await tapFinder(find.textContaining('Frame '), 'timeline-toggle', last: false);
+      await wait(2000);
+      await shot('05b_reverse_timeline');
+      await T.drag(find.byType(Scrollable).first, const Offset(0, -900), warnIfMissed: false);
+      await wait(1500);
+      await shot('05c_reverse_timeline_scrolled');
       await play(6000);
+      await shot('05d_reverse_timeline_playing', settle: 300);
+      await T.drag(find.byType(Scrollable).first, const Offset(0, 1500), warnIfMissed: false);
+      await wait(1000);
       await shot('06_reverse_timeline', settle: 500);
       await recStop('reverse');
     });
@@ -182,11 +191,11 @@ void main() {
       await shot('07_create_menu', settle: 500);
       await tapText('Reelify');
       await waitFor(find.byIcon(Icons.close), timeoutMs: 60000);
-      await wait(6000);
+      await wait(2000);
+      final end = DateTime.now().add(const Duration(seconds: 90));
+      while (find.textContaining('Analyzing').evaluate().isNotEmpty && DateTime.now().isBefore(end)) { await wait(500); }
+      await wait(5000);
       await shot('08_reelify_preview');
-      await tapFinder(find.byIcon(Icons.keyboard_arrow_up), 'songs-toggle-up');
-      await wait(1500);
-      await shot('08b_reelify_preview');
       await tapFinder(appBarCheck(), 'reel-check');
       await waitFor(find.text('Create New Video?'), timeoutMs: 20000);
       await tapText('Create');
@@ -213,9 +222,10 @@ void main() {
       await wait(5000);
       await shot('13_graphic_editor');
       await tapFinder(find.byIcon(Icons.check), 'graphic-save');
-      await wait(4000);
-      await shot('14_graphic_canvas');
-      await play(5000);
+      await wait(3000);
+      await play(3500);
+      await shot('14_graphic_canvas', settle: 500);
+      await play(3000);
       await recStop('graphics');
     });
     await popToStudio();

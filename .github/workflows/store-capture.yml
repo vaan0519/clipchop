@@ -3,15 +3,16 @@ on:
   push:
     branches: [store/capture]
   workflow_dispatch:
-    inputs:
-      dark: {description: "Capture in dark mode", type: boolean, default: false}
 permissions:
   contents: write
-concurrency: {group: store-capture, cancel-in-progress: true}
 jobs:
   capture:
     runs-on: ubuntu-latest
     timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        dark: [false, true]
     steps:
       - name: Free disk space
         run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/node_modules || true
@@ -33,7 +34,7 @@ jobs:
         run: |
           flutter pub get
           flutter build apk --debug --target-platform android-x64 -t integration_test/store_capture_test.dart \
-            --dart-define=STORE_DEMO=true --dart-define=CAPTURE_DARK=${{ inputs.dark == true && 'true' || 'false' }}
+            --dart-define=STORE_DEMO=true --dart-define=CAPTURE_DARK=${{ matrix.dark }}
       - name: Run on emulator and capture
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -53,7 +54,7 @@ jobs:
           D="$RUNNER_TEMP/capture"; [ -d "$D" ] || exit 0
           mkdir -p "$RUNNER_TEMP/demo_out" && cp "$RUNNER_TEMP/demo/viral_edit.mp4" "$RUNNER_TEMP/demo/clip1.mp4" "$D/" 2>/dev/null || true
           cd "$D"
-          git init -q && git checkout -q -b store-assets
+          git init -q && git checkout -q -b store-assets-${{ matrix.dark && 'dark' || 'light' }}
           git config user.name "github-actions" && git config user.email "actions@github.com"
           echo "run ${{ github.run_number }} (${{ github.sha }})" > RUN.txt
           git add -A && git commit -qm "Store capture run ${{ github.run_number }} [skip ci]"
