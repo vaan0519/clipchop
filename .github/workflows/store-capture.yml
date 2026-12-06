@@ -8,7 +8,7 @@ permissions:
 jobs:
   capture:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:
@@ -34,7 +34,7 @@ jobs:
         run: |
           flutter pub get
           flutter build apk --debug --target-platform android-x64 -t integration_test/store_capture_test.dart \
-            --dart-define=STORE_DEMO=true --dart-define=CAPTURE_DARK=${{ matrix.dark }}
+            --dart-define=STORE_DEMO=true --dart-define=GEMINI_KEY=${{ secrets.GEMINI_API_KEY }} --dart-define=CAPTURE_DARK=${{ matrix.dark }}
       - name: Run on emulator and capture
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -53,7 +53,7 @@ jobs:
         run: |
           set -e
           D="$RUNNER_TEMP/capture"; [ -d "$D" ] || exit 0
-          mkdir -p "$RUNNER_TEMP/demo_out" && cp "$RUNNER_TEMP"/demo/*.mp4 "$RUNNER_TEMP"/demo/*.jpg "$D/" 2>/dev/null || true
+          mkdir -p "$RUNNER_TEMP/demo_out" && mkdir -p "$D/demo" && cp "$RUNNER_TEMP"/demo/*.mp4 "$RUNNER_TEMP"/demo/*.jpg "$RUNNER_TEMP"/demo/*.mp3 "$RUNNER_TEMP"/demo/*.txt "$D/demo/" 2>/dev/null || true 2>/dev/null || true
           cd "$D"
           git init -q && git checkout -q -b store-assets-${{ matrix.dark && 'dark' || 'light' }}
           git config user.name "github-actions" && git config user.email "actions@github.com"
