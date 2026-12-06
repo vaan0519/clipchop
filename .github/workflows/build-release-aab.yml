@@ -18,7 +18,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 45
     steps:
       - name: Check signing secrets
         env:
@@ -63,6 +63,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+          cache: gradle # reuse Gradle downloads between runs
 
       - uses: subosito/flutter-action@v2
         with:

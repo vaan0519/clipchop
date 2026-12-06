@@ -1,9 +1,14 @@
 name: Build test APK
 
+# Manual only (Actions tab > Build test APK > Run workflow) to save Actions minutes.
+# Never runs on push.
 on:
-  push:
-    branches: ["**"]
   workflow_dispatch:
+    inputs:
+      subscriptions:
+        description: "Enable subscriptions (ClipChop Pro). Off = free version."
+        type: boolean
+        default: false
 
 concurrency:
   group: test-apk-${{ github.ref }}
@@ -12,14 +17,13 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
     steps:
       # The FFmpeg native libs make the build too big for the runner's default free disk space.
       - name: Free disk space
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/node_modules /opt/ghc /usr/local/.ghcup \
             /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift /usr/local/share/powershell
-          sudo docker image prune --all --force || true
           df -h /
 
       - uses: actions/checkout@v4
@@ -28,6 +32,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+          cache: gradle # reuse Gradle downloads between runs
 
       - uses: subosito/flutter-action@v2
         with:
@@ -39,28 +44,15 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      # Debug builds: signed with the default debug key, so no keystore/secrets are needed.
-      # Two variants: subscriptions off (app completely free) and subscriptions on (ClipChop Pro).
-      - name: Build test APK (free, subscriptions off)
-        run: |
-          flutter build apk --debug
-          mkdir -p out && cp build/app/outputs/flutter-apk/app-debug.apk out/clipchop-free.apk
+      # Debug build (default debug key, no secrets). arm64 only: every current phone, and much
+      # faster/smaller than building all three CPU types.
+      - name: Build test APK
+        run: flutter build apk --debug --target-platform android-arm64 --dart-define=SUBSCRIPTIONS_ENABLED=${{ inputs.subscriptions == true && 'true' || 'false' }}
 
-      - name: Build test APK (subscriptions on)
-        run: |
-          flutter build apk --debug --dart-define=SUBSCRIPTIONS_ENABLED=true
-          cp build/app/outputs/flutter-apk/app-debug.apk out/clipchop-subscriptions.apk
-
-      - name: Upload APK (free)
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: clipchop-test-apk-free-${{ github.run_number }}
-          path: out/clipchop-free.apk
-          retention-days: 14
-
-      - name: Upload APK (subscriptions on)
-        uses: actions/upload-artifact@v4
-        with:
-          name: clipchop-test-apk-subscriptions-${{ github.run_number }}
-          path: out/clipchop-subscriptions.apk
-          retention-days: 14
+          name: clipchop-test-apk-${{ inputs.subscriptions == true && 'subscriptions' || 'free' }}-${{ github.run_number }}
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 7
+          compression-level: 0 # APKs are already compressed; skip re-zipping
