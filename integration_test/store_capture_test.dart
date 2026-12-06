@@ -374,6 +374,9 @@ void main() {
       await wait(1500);
       await addLayer('+ GRAPHIC');
       await waitFor(find.text('Graphics Library'), timeoutMs: 15000);
+      await wait(2000);
+      if (find.text('Bokeh Circles').evaluate().isNotEmpty) { await tapText('Background'); await wait(1500); }
+      if (find.text('Animated Text').evaluate().isNotEmpty) { await tapText('Text'); await wait(1500); }
       if (find.text('Lower Third').evaluate().isEmpty) { await tapText('Intro & Outro'); await wait(3000); }
       await tapText('Lower Third');
       await wait(5000);
@@ -404,8 +407,8 @@ void main() {
         await wait(1500);
         await saveEditor();
       }
-      for (final f in [10, 50, 100]) {
-        await studioFrame(f, settle: 7000);
+      for (final f in [10, 50, 100, 140, 200]) {
+        await studioFrame(f, settle: 12000);
         await shot('c3_result_f$f', settle: 500);
       }
     });
@@ -484,8 +487,10 @@ void main() {
       await tapText('Templates');
       await wait(45000);
       await shot('t1_templates_feed', settle: 0);
-      await tapText('Use Template', last: false);
-      await waitFor(find.text('Replace Media'), timeoutMs: 120000);
+      for (var k = 0; k < 4 && find.text('Replace Media').evaluate().isEmpty; k++) {
+        await tapText('Use Template', last: false);
+        await waitFor(find.text('Replace Media'), timeoutMs: 30000);
+      }
       await wait(6000);
       await waitGone(spinners(), timeoutMs: 120000);
       await shot('t2_template_remix', settle: 3000);
