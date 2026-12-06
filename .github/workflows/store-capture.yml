@@ -1,5 +1,7 @@
 name: Store capture
 on:
+  push:
+    branches: [store/capture]
   workflow_dispatch:
     inputs:
       dark: {description: "Capture in dark mode", type: boolean, default: false}
