@@ -1,0 +1,58 @@
+name: Store capture
+on:
+  workflow_dispatch:
+    inputs:
+      dark: {description: "Capture in dark mode", type: boolean, default: false}
+permissions:
+  contents: write
+concurrency: {group: store-capture, cancel-in-progress: true}
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/node_modules || true
+      - uses: actions/checkout@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17', cache: gradle}
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable, flutter-version: 3.44.x, cache: true}
+      - name: Demo media (Blender open movies, CC-BY)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          bash .github/scripts/store_media.sh "$RUNNER_TEMP/demo"
+          cd "$RUNNER_TEMP/demo" && nohup python3 -m http.server 8765 >/dev/null 2>&1 &
+      - name: Build capture APK
+        run: |
+          flutter pub get
+          flutter build apk --debug --target-platform android-x64 -t integration_test/store_capture_test.dart \
+            --dart-define=STORE_DEMO=true --dart-define=CAPTURE_DARK=${{ inputs.dark == true && 'true' || 'false' }}
+      - name: Run on emulator and capture
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          disk-size: 6G
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: false
+          script: bash .github/scripts/store_capture.sh build/app/outputs/flutter-apk/app-debug.apk "$RUNNER_TEMP/capture"
+      - name: Publish to store-assets branch
+        if: always()
+        run: |
+          set -e
+          D="$RUNNER_TEMP/capture"; [ -d "$D" ] || exit 0
+          mkdir -p "$RUNNER_TEMP/demo_out" && cp "$RUNNER_TEMP/demo/viral_edit.mp4" "$RUNNER_TEMP/demo/clip1.mp4" "$D/" 2>/dev/null || true
+          cd "$D"
+          git init -q && git checkout -q -b store-assets
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          echo "run ${{ github.run_number }} (${{ github.sha }})" > RUN.txt
+          git add -A && git commit -qm "Store capture run ${{ github.run_number }} [skip ci]"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" store-assets

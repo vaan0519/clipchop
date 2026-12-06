@@ -52,6 +52,7 @@ import 'package:record/record.dart';
 
 import 'onboarding_walkthrough.dart';
 import 'reverse_engineer.dart';
+import 'store_demo.dart';
 
 WebViewController? globalTestWebViewController;
 
@@ -8611,8 +8612,9 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
   // Reverse Engineer: pick a video, detect its scene cuts and open it as a new editable video
   // (one video layer per scene + the original audio), ready to remix with the user's own media.
   Future<void> _reverseEngineerVideo() async {
-    final picked = await FilePicker.platform.pickFiles(type: FileType.video);
-    final path = picked?.files.single.path;
+    final path = (kStoreDemo && StoreDemo.reverseVideoPath != null)
+        ? StoreDemo.reverseVideoPath
+        : (await FilePicker.platform.pickFiles(type: FileType.video))?.files.single.path;
     if (path == null || !mounted) return;
 
     setState(() { _isProcessingProject = true; _processingMessage = 'Reading video…'; });
@@ -10135,19 +10137,20 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
 
     final ThemeData customTheme = AssetPicker.themeData(AppColors.primary, light: !AppColors.isDark).copyWith(scaffoldBackgroundColor: AppColors.background, appBarTheme: AppBarTheme(backgroundColor: AppColors.surface, iconTheme: IconThemeData(color: AppColors.text), elevation: 0), bottomAppBarTheme: BottomAppBarThemeData(color: AppColors.surface), canvasColor: AppColors.surface);
     
-    final List<AssetEntity>? result = await AssetPicker.pickAssets(
+    final bool demoPick = kStoreDemo && StoreDemo.reelFiles != null;
+    final List<AssetEntity>? result = demoPick ? <AssetEntity>[] : await AssetPicker.pickAssets(
       context, 
       useRootNavigator: true, // 🔑 FIX 3: Force picker to the root navigator so it always mounts cleanly
       pickerConfig: AssetPickerConfig(requestType: RequestType.common, maxAssets: 50, pickerTheme: customTheme, textDelegate: const EnglishAssetPickerTextDelegate())
     );
     
-    if (result == null || result.isEmpty) return;
+    if (!demoPick && (result == null || result.isEmpty)) return;
 
     setState(() => _isProcessingProject = true);
-    List<File> files = [];
-    List<double> durations = [];
+    List<File> files = demoPick ? List<File>.of(StoreDemo.reelFiles!) : [];
+    List<double> durations = demoPick ? List<double>.of(StoreDemo.reelDurations!) : [];
 
-    for (var asset in result) {
+    for (var asset in result!) {
       final file = await asset.file;
       if (file != null) {
         files.add(file);
@@ -10260,6 +10263,13 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
 
 
   Future<void> _generateAutoCaptions(CompositionLayer autocapLayer) async {
+    if (kStoreDemo && StoreDemo.captions != null) {
+      Map<String, dynamic> cfg = {};
+      try { cfg = jsonDecode(autocapLayer.content); } catch (_) {}
+      autocapLayer.content = jsonEncode({'style': cfg['style'] ?? 'hormozi', 'captions': StoreDemo.captions});
+      saveLayer(autocapLayer);
+      return;
+    }
     var activeKeys = await getStoredGeminiKeys();
     if (activeKeys.isEmpty) {
       if (!mounted) return;
