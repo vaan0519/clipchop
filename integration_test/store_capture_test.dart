@@ -7,7 +7,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -18,7 +17,27 @@ const String kHost = String.fromEnvironment('DEMO_HOST', defaultValue: 'http://1
 const bool kDark = bool.fromEnvironment('CAPTURE_DARK');
 final String kSuffix = kDark ? '_dark' : '';
 
-late WidgetTester T;
+/// Drives the running app with real pointer events (no test framework, so app
+/// errors are only logged and never abort the capture).
+class Drv {
+  final LiveWidgetController c = LiveWidgetController(WidgetsBinding.instance);
+  Future<void> pump([Duration d = Duration.zero]) => Future<void>.delayed(d);
+  Future<void> tap(Finder f, {bool warnIfMissed = false}) => c.tap(f, warnIfMissed: false);
+  Future<void> tapAt(Offset o) => c.tapAt(o);
+  S state<S extends State>(Finder f) => c.state<S>(f);
+  Rect getRect(Finder f) => c.getRect(f);
+  Future<void> drag(Finder f, Offset o, {bool warnIfMissed = false}) => c.drag(f, o, warnIfMissed: false);
+  Future<void> enterText(Finder field, String text) async {
+    final et = find.descendant(of: field, matching: find.byType(EditableText));
+    final w = c.widget<EditableText>(et.first);
+    w.controller.text = text;
+    w.controller.selection = TextSelection.collapsed(offset: text.length);
+    final tf = c.widget(field);
+    if (tf is TextField) tf.onChanged?.call(text);
+  }
+}
+
+late Drv T;
 
 Future<void> wait(int ms) async {
   final end = DateTime.now().add(Duration(milliseconds: ms));
@@ -156,8 +175,13 @@ Future<void> timeline(bool show) async {
 /// Selects [count] items in the wechat_assets_picker grid and confirms.
 Future<bool> pickInGallery(int count, String tag) async {
   if (!await waitFor(find.textContaining('Confirm'), timeoutMs: 30000)) return false;
-  await wait(5000);
-  final thumbs = find.byWidgetPredicate((w) => w is Image && w.image.runtimeType.toString().contains('AssetEntityImageProvider'));
+  await wait(6000);
+  final types = <String>{};
+  for (final e in find.byWidgetPredicate((w) => w.runtimeType.toString().contains('Asset')).evaluate()) { types.add(e.widget.runtimeType.toString()); }
+  log('[$tag] asset widget types: ${types.join(',')}');
+  var thumbs = find.byWidgetPredicate((w) => w is Image && w.image.runtimeType.toString().contains('AssetEntity'));
+  if (thumbs.evaluate().isEmpty) thumbs = find.byWidgetPredicate((w) => w.runtimeType.toString() == 'AssetEntityImage');
+  if (thumbs.evaluate().isEmpty) await shot('${tag}_picker_empty', settle: 0);
   final n = thumbs.evaluate().length;
   log('[$tag] gallery thumbs: $n');
   if (n == 0) return false;
@@ -185,12 +209,10 @@ Future<void> saveEditor() async {
 }
 
 void main() {
-  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-  binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
-
-  testWidgets('store capture', (tester) async {
-    T = tester;
-
+  runZonedGuarded(() async {
+    WidgetsFlutterBinding.ensureInitialized();
+    FlutterError.onError = (d) => log('flutter error: ${d.exceptionAsString().split('\n').first}');
+    T = Drv();
     // ---- demo media + prefs ----
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('clipchop_onboarding_walkthrough_done_v2', true);
@@ -472,5 +494,5 @@ void main() {
 
     mark('done', 'all');
     await wait(3000);
-  }, timeout: const Timeout(Duration(minutes: 70)));
+  }, (e, st) => log('uncaught: $e @ ${st.toString().split('\n').take(2).join(' | ')}'));
 }
