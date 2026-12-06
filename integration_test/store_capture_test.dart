@@ -174,20 +174,21 @@ Future<void> timeline(bool show) async {
 
 /// Selects [count] items in the wechat_assets_picker grid and confirms.
 Future<bool> pickInGallery(int count, String tag) async {
-  if (!await waitFor(find.textContaining('Confirm'), timeoutMs: 30000)) return false;
+  if (!await waitFor(find.textContaining('Confirm'), timeoutMs: 30000)) { await shot('${tag}_no_picker', settle: 0); return false; }
   await wait(6000);
   final types = <String>{};
   for (final e in find.byWidgetPredicate((w) => w.runtimeType.toString().contains('Asset')).evaluate()) { types.add(e.widget.runtimeType.toString()); }
   log('[$tag] asset widget types: ${types.join(',')}');
-  var thumbs = find.byWidgetPredicate((w) => w is Image && w.image.runtimeType.toString().contains('AssetEntity'));
-  if (thumbs.evaluate().isEmpty) thumbs = find.byWidgetPredicate((w) => w.runtimeType.toString() == 'AssetEntityImage');
-  if (thumbs.evaluate().isEmpty) await shot('${tag}_picker_empty', settle: 0);
-  final n = thumbs.evaluate().length;
-  log('[$tag] gallery thumbs: $n');
-  if (n == 0) return false;
-  for (var i = 0; i < count && i < n; i++) {
-    final r = T.getRect(thumbs.at(i));
-    await T.tapAt(r.topRight + Offset(-r.width * 0.16, r.height * 0.16));
+  // Grid: 4 columns of square cells under the "Recent" header; select circle sits top-right of each cell.
+  final size = T.c.binding.renderViews.first.size;
+  final cell = size.width / 4;
+  double gridTop = 105;
+  final hdr = find.text('Recent');
+  if (hdr.evaluate().isNotEmpty) gridTop = T.getRect(hdr.first).bottom + 19;
+  log('[$tag] grid top $gridTop cell $cell');
+  for (var i = 0; i < count; i++) {
+    final col = i % 4, row = i ~/ 4;
+    await T.tapAt(Offset((col + 1) * cell - cell * 0.17, gridTop + row * cell + cell * 0.17));
     await wait(700);
   }
   await shot('${tag}_picker', settle: 1500);
@@ -296,7 +297,7 @@ void main() {
       await wait(1000);
       await shot('l0_create_menu', settle: 500);
       await tapText('Reelify');
-      final picked = await pickInGallery(6, 'l1');
+      final picked = await pickInGallery(7, 'l1');
       if (!picked) {
         if (find.text('Reel Preview').evaluate().isEmpty) await popToStudio();
         await useReelFallback();

@@ -15,11 +15,12 @@ cut() { # src start dur out
 i=0; for spec in "tos 92" "tos 128" "tos 264" "tos 455" "tos 335"; do
   set -- $spec; i=$((i+1)); cut "$1" "$2" 4 "clip$i.mp4"
 done
-# "Viral" fast-cut video: 14 cuts of 0.6-1.4 s
+# "Viral" fast-cut video: 10 single-shot cuts taken from the demo clips (one clean cut between each)
 : > list.txt; n=0
-for spec in "tos 30 1.2" "tos 75 0.8" "tos 140 1.0" "tos 210 0.7" "tos 245 1.3" "tos 280 0.6" "tos 330 1.1" \
-            "tos 400 0.9" "tos 430 1.2" "tos 520 0.8" "tos 480 1.0" "tos 560 0.7" "tos 600 1.4" "tos 640 1.0"; do
-  set -- $spec; n=$((n+1)); cut "$1" "$2" "$3" "seg$n.mp4"; echo "file 'seg$n.mp4'" >> list.txt
+for spec in "clip2 0.2 1.1" "clip4 0.5 0.8" "clip1 0.6 1.0" "clip3 0.3 0.9" "clip5 0.4 1.2" "clip2 1.6 0.7" "clip4 1.8 1.0" "clip3 2.0 0.8" "clip1 2.0 1.1" "clip5 2.2 1.0"; do
+  set -- $spec; n=$((n+1))
+  ffmpeg -nostdin -loglevel error -y -ss "$2" -t "$3" -i "$1.mp4" -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -c:a aac -b:a 128k "seg$n.mp4"
+  echo "file 'seg$n.mp4'" >> list.txt
 done
 ffmpeg -nostdin -loglevel error -y -f concat -safe 0 -i list.txt -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -c:a aac viral_edit.mp4
 # Photos and a music bed for gallery/templates
