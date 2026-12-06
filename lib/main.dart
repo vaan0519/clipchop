@@ -11797,13 +11797,14 @@ class _RemixMediaScreenState extends State<RemixMediaScreen> with PauseWhenCover
 
     final ThemeData customTheme = AssetPicker.themeData(AppColors.primary, light: !AppColors.isDark).copyWith(scaffoldBackgroundColor: AppColors.background, appBarTheme: AppBarTheme(backgroundColor: AppColors.surface, iconTheme: IconThemeData(color: AppColors.text), elevation: 0), bottomAppBarTheme: BottomAppBarThemeData(color: AppColors.surface), canvasColor: AppColors.surface);
     
-    final List<AssetEntity>? result = await AssetPicker.pickAssets(
+    final List<File>? demoFiles = (kStoreDemo && StoreDemo.remixFiles != null) ? StoreDemo.remixFiles : null;
+    final List<AssetEntity>? result = demoFiles != null ? <AssetEntity>[] : await AssetPicker.pickAssets(
       context, 
       useRootNavigator: true, // 🔑 FIX 2: Force picker to the root navigator
       pickerConfig: AssetPickerConfig(requestType: RequestType.common, maxAssets: 50, pickerTheme: customTheme)
     );
     
-    if (result == null || result.isEmpty) return;
+    if (demoFiles == null && (result == null || result.isEmpty)) return;
 
     setState(() {
       _isLoading = true;
@@ -11820,6 +11821,9 @@ class _RemixMediaScreenState extends State<RemixMediaScreen> with PauseWhenCover
         if (f == null) continue;
         if (asset.type == AssetType.video) videos.add(f);
         else images.add(f);
+      }
+      if (demoFiles != null) {
+        for (final f in demoFiles) { (f.path.endsWith('.jpg') ? images : videos).add(f); }
       }
       
       // 🔑 Removed aggressive file cache clearing.
@@ -11846,6 +11850,7 @@ class _RemixMediaScreenState extends State<RemixMediaScreen> with PauseWhenCover
           final controller = VideoPlayerController.file(File(layer.content));
           try {
             await controller.initialize();
+            layer.style.startTrimMs = 0;
             layer.style.endTrimMs = controller.value.duration.inMilliseconds;
           } catch (_) {} finally {
             controller.dispose();

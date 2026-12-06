@@ -31,12 +31,12 @@ adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1
     line=${line//$'\r'/}
     echo "$line" >> "$OUT/log.txt"
     case "$line" in
-      *"STORECAP shot "*)  n=${line##*STORECAP shot };  adb exec-out screencap -p > "$OUT/shots/$n.png" ;;
-      *"STORECAP dismiss "*) adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 ;;
+      *"STORECAP shot "*)  n=${line##*STORECAP shot };  adb exec-out screencap -p > "$OUT/shots/$n.png" </dev/null ;;
+      *"STORECAP dismiss "*) adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 </dev/null ;;
       *"STORECAP rec_start "*) n=${line##*STORECAP rec_start }; echo "$n" > /tmp/recname
-           (adb shell screenrecord --bit-rate 12000000 --time-limit 175 "/sdcard/$n.mp4" >/dev/null 2>&1 &) ;;
-      *"STORECAP rec_stop "*) n=${line##*STORECAP rec_stop }; adb shell pkill -INT screenrecord; sleep 2
-           adb pull "/sdcard/$n.mp4" "$OUT/videos/$n.mp4" >/dev/null 2>&1; adb shell rm -f "/sdcard/$n.mp4" ;;
+           (adb shell screenrecord --bit-rate 12000000 --time-limit 175 "/sdcard/$n.mp4" >/dev/null 2>&1 </dev/null &) ;;
+      *"STORECAP rec_stop "*) n=${line##*STORECAP rec_stop }; adb shell pkill -INT screenrecord </dev/null; sleep 2
+           adb pull "/sdcard/$n.mp4" "$OUT/videos/$n.mp4" >/dev/null 2>&1 </dev/null; adb shell rm -f "/sdcard/$n.mp4" </dev/null ;;
       *"All tests passed"*|*"Some tests failed"*|*"STORECAP done"*) touch /tmp/capture_done ;;
     esac
   done

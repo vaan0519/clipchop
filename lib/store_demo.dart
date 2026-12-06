@@ -13,6 +13,9 @@ class StoreDemo {
   static List<File>? reelFiles;
   static List<double>? reelDurations;
 
+  /// Clips used by Replace Media (Remix) instead of the gallery picker.
+  static List<File>? remixFiles;
+
   /// Caption chunks used by Auto Captions instead of calling Gemini.
   /// Each item: {'startMs': int, 'endMs': int, 'text': String}
   static List<Map<String, dynamic>>? captions;

@@ -190,8 +190,6 @@ void main() {
 
   testWidgets('store capture', (tester) async {
     T = tester;
-    final prev = FlutterError.onError;
-    FlutterError.onError = (d) { debugPrint('STOREDBG flutter error: ${d.exceptionAsString().split('\n').first}'); };
 
     // ---- demo media + prefs ----
     final prefs = await SharedPreferences.getInstance();
@@ -239,7 +237,14 @@ void main() {
       await shot('r2_scenes_found', settle: 3000);
       // Swap in your own clips
       await tapFinder(find.byIcon(Icons.folder_special), 'remix-pick');
-      if (await pickInGallery(4, 'r3')) {
+      var ok = await pickInGallery(4, 'r3');
+      if (!ok) {
+        if (find.text('Replace Media').evaluate().isEmpty) { T.state<NavigatorState>(find.byType(Navigator).first).pop(); await wait(1500); }
+        StoreDemo.remixFiles = [for (final c in reel.take(4)) await fetch(c['file'] as String, dir)];
+        await tapFinder(find.byIcon(Icons.folder_special), 'remix-pick-demo');
+        ok = true;
+      }
+      if (ok) {
         await waitFor(find.text('Replace Media'), timeoutMs: 60000);
         await wait(4000);
         await waitGone(spinners(), timeoutMs: 120000);
@@ -271,7 +276,7 @@ void main() {
       await tapText('Reelify');
       final picked = await pickInGallery(6, 'l1');
       if (!picked) {
-        await popToStudio();
+        if (find.text('Reel Preview').evaluate().isEmpty) await popToStudio();
         await useReelFallback();
         await tapFinder(find.byIcon(Icons.create), 'create');
         await wait(1000);
@@ -467,6 +472,5 @@ void main() {
 
     mark('done', 'all');
     await wait(3000);
-    FlutterError.onError = prev;
   }, timeout: const Timeout(Duration(minutes: 70)));
 }
