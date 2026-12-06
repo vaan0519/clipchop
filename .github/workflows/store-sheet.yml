@@ -1,0 +1,20 @@
+name: Store demo footage sheet
+on:
+  push:
+    branches: [store/sheet]
+permissions:
+  contents: write
+jobs:
+  sheet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg imagemagick >/dev/null
+          mkdir out && cd out
+          curl -fsSL -o tos.mov https://download.blender.org/demo/movies/ToS/tears_of_steel_720p.mov
+          for t in $(seq 10 6 730); do ffmpeg -nostdin -loglevel error -ss $t -i tos.mov -frames:v 1 -vf "crop=ih*9/16:ih,scale=120:-1,drawtext=text='$t':x=4:y=4:fontsize=18:fontcolor=yellow:box=1:boxcolor=black" f_$(printf %04d $t).png; done
+          montage f_*.png -tile 15x -geometry +2+2 sheet.jpg
+          rm -f tos.mov f_*.png
+          git init -q && git checkout -q -b store-sheet && git config user.name gha && git config user.email a@b.c
+          git add -A && git commit -qm sheet && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" store-sheet
