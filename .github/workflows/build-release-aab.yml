@@ -3,6 +3,11 @@ name: Build Play Store release (AAB)
 # Run manually from the Actions tab ("Run workflow"), or push a tag like v1.0.0.
 on:
   workflow_dispatch:
+    inputs:
+      subscriptions:
+        description: "Enable subscriptions (ClipChop Pro). Off = app completely free."
+        type: boolean
+        default: false
   push:
     tags: ["v*"]
 
@@ -88,7 +93,7 @@ jobs:
 
       # Version name comes from pubspec.yaml; the version code is the run number so every upload is higher than the last.
       - name: Build release app bundle
-        run: flutter build appbundle --release --build-number=${{ github.run_number }}
+        run: flutter build appbundle --release --build-number=${{ github.run_number }} --dart-define=SUBSCRIPTIONS_ENABLED=${{ inputs.subscriptions == true && 'true' || 'false' }}
 
       - name: Verify bundle (signature, target SDK, 16 KB page size)
         run: |

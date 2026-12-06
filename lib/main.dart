@@ -49,7 +49,9 @@ import 'package:image_picker/image_picker.dart';
 
 import 'package:record/record.dart';
 
+import 'cloud_ai.dart';
 import 'onboarding_walkthrough.dart';
+import 'clipchop_pro.dart';
 
 WebViewController? globalTestWebViewController;
 
@@ -172,7 +174,7 @@ Future<void> setGeminiContextMode(bool val) async {
   await prefs.setBool('clipchop_gemini_context', val);
 }
 
-// Dynamically fetches and ranks all standard text generation Flash models
+// Dynamically fetches every text generation model the key can use (Flash first)
 Future<List<Map<String, dynamic>>?> validateAndFetchBestModels(String apiKey) async {
   try {
     final uri = Uri.parse('https://generativelanguage.googleapis.com/v1beta/models?key=$apiKey');
@@ -187,16 +189,16 @@ Future<List<Map<String, dynamic>>?> validateAndFetchBestModels(String apiKey) as
         final name = (m['name'] as String).toLowerCase();
 
         return methods.contains('generateContent') &&
-            name.contains('flash') &&
-            !name.contains('omni') &&
-            !name.contains('lite') &&
-            !name.contains('live') &&
-            !name.contains('tts') &&
-            !name.contains('image');
+            !['omni', 'live', 'tts', 'image', 'audio', 'embedding', 'aqa', 'veo', 'computer-use', 'robotics'].any(name.contains);
       }).toList();
 
       if (validModels.isNotEmpty) {
-        validModels.sort((a, b) => (b['name'] as String).compareTo(a['name'] as String));
+        // Flash first (fast, big free limits), then the rest; newest first within each.
+        int rank(String n) => n.contains('flash') && !n.contains('lite') ? 0 : (n.contains('flash') ? 1 : 2);
+        validModels.sort((a, b) {
+          final r = rank((a['name'] as String).toLowerCase()) - rank((b['name'] as String).toLowerCase());
+          return r != 0 ? r : (b['name'] as String).compareTo(a['name'] as String);
+        });
         return validModels.map((m) {
            final name = m['name'] as String;
            final supportsThinking = name.contains('2.0') || name.contains('2.5') || name.contains('3.');
@@ -263,6 +265,8 @@ Future<Directory> getAppMediaDirectory() async {
 }
  */
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  ProService.instance.init(); // ClipChop Pro entitlement (cached locally, refreshed from Google Play)
   ErrorWidget.builder = (FlutterErrorDetails details) {
     final fullError = '${details.exceptionAsString()}\n${details.stack}';
     final tailError = fullError.length > 800 ? '...${fullError.substring(fullError.length - 800)}' : fullError;
@@ -806,6 +810,7 @@ class RenderJob {
     required this.id, required this.templateTitle, required this.templateLabel, required this.progress,
     required this.status, required this.compositionSnapshot, required this.codeSnapshot,
     required this.templateSnapshot, this.savedUri, this.error, this.directoryLabel,
+    this.watermark = false,
   });
 
   final String id, templateTitle, templateLabel;
@@ -815,6 +820,7 @@ class RenderJob {
   final String codeSnapshot;
   final RenderTemplate templateSnapshot;
   String? savedUri, error, directoryLabel;
+  final bool watermark; // ClipChop Pro: free exports carry a small watermark
 
   // 🔑 NEW: Factory and toJson for persistence
   factory RenderJob.fromJson(Map<String, dynamic> json) => RenderJob(
@@ -835,6 +841,7 @@ class RenderJob {
     savedUri: json['savedUri'] as String?,
     error: json['error'] as String?,
     directoryLabel: json['directoryLabel'] as String?,
+    watermark: json['watermark'] as bool? ?? false,
   );
 
   Map<String, dynamic> toJson() => {
@@ -849,6 +856,7 @@ class RenderJob {
     if (savedUri != null) 'savedUri': savedUri,
     if (error != null) 'error': error,
     if (directoryLabel != null) 'directoryLabel': directoryLabel,
+    'watermark': watermark,
   };
 }
 
@@ -2063,7 +2071,9 @@ class CodeHighlightController extends TextEditingController {
 // ==========================================
 // WITH THIS ENHANCED CLASS:
 class GeminiApiKeyDialog extends StatefulWidget {
-  const GeminiApiKeyDialog({super.key});
+  /// AI voices and auto-captions need Gemini itself (audio), so those open it on Gemini only.
+  final bool geminiOnly;
+  const GeminiApiKeyDialog({super.key, this.geminiOnly = false});
 
   @override
   State<GeminiApiKeyDialog> createState() => _GeminiApiKeyDialogState();
@@ -2081,6 +2091,9 @@ class _GeminiApiKeyDialogState extends State<GeminiApiKeyDialog> with WidgetsBin
   List<Map<String, dynamic>> _availableModels = [];
   String? _selectedModelName;
   List<String> _savedKeys = []; // 🔑 NEW: List of saved keys
+  String _provider = 'gemini'; // Gemini, Groq, OpenRouter, OpenAI or Claude
+
+  CloudProvider get _prov => cloudProvider(_provider);
 
   @override
   void initState() {
@@ -2090,11 +2103,12 @@ class _GeminiApiKeyDialogState extends State<GeminiApiKeyDialog> with WidgetsBin
   }
 
   Future<void> _initializeData() async {
-    final keys = await getStoredGeminiKeys();
+    _provider = widget.geminiOnly ? 'gemini' : await getActiveAiProvider();
+    final keys = await getStoredProviderKeys(_provider);
     if (mounted) setState(() => _savedKeys = keys);
 
-    final models = await getStoredGeminiModels();
-    final selectedModel = await getStoredGeminiSelectedModel();
+    final models = await getStoredProviderModels(_provider);
+    final selectedModel = await getStoredProviderSelectedModel(_provider);
 
     final tm = await getGeminiThinkingMode();
     final cm = await getGeminiContextMode();
@@ -2152,8 +2166,21 @@ class _GeminiApiKeyDialogState extends State<GeminiApiKeyDialog> with WidgetsBin
   }
 
 
+  Future<void> _switchProvider(String id) async {
+    setState(() { _provider = id; _keyController.clear(); _autoDetected = false; _error = null; });
+    final keys = await getStoredProviderKeys(id);
+    final models = await getStoredProviderModels(id);
+    final selected = await getStoredProviderSelectedModel(id);
+    if (!mounted || _provider != id) return;
+    setState(() {
+      _savedKeys = keys;
+      _availableModels = models;
+      _selectedModelName = models.any((m) => m['name'] == selected) ? selected : (models.isNotEmpty ? models.first['name'] as String : null);
+    });
+  }
+
   Future<void> _openGoogleAiStudio() async {
-    final uri = Uri.parse('https://aistudio.google.com/app/apikey');
+    final uri = Uri.parse(_prov.keyUrl);
     try {
       // 🔑 FIX: Use inAppBrowserView to keep the user inside ClipChop's ecosystem.
       // This opens an overlay (SafariViewController on iOS / Chrome Custom Tabs on Android).
@@ -2162,7 +2189,7 @@ class _GeminiApiKeyDialogState extends State<GeminiApiKeyDialog> with WidgetsBin
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not open browser. Please visit aistudio.google.com/app/apikey manually.')),
+          SnackBar(content: Text('Could not open browser. Please visit ${_prov.keyUrl} manually.')),
         );
       }
     }
@@ -2177,7 +2204,7 @@ class _GeminiApiKeyDialogState extends State<GeminiApiKeyDialog> with WidgetsBin
     }
 
     setState(() { _isValidating = true; _error = null; });
-    final models = await validateAndFetchBestModels(key);
+    final models = _provider == 'gemini' ? await validateAndFetchBestModels(key) : await fetchProviderModels(_provider, key);
     if (!mounted) return;
 
     if (models != null && models.isNotEmpty) {
@@ -2190,8 +2217,8 @@ class _GeminiApiKeyDialogState extends State<GeminiApiKeyDialog> with WidgetsBin
           _selectedModelName = models.first['name'] as String;
         }
       });
-      await storeGeminiKeys(_savedKeys, models);
-      await setStoredGeminiSelectedModel(_selectedModelName!);
+      await storeProviderKeys(_provider, _savedKeys, models);
+      await setStoredProviderSelectedModel(_provider, _selectedModelName!);
     } else {
       setState(() => _error = 'Invalid API key or no supported models found.');
     }
@@ -2203,8 +2230,10 @@ class _GeminiApiKeyDialogState extends State<GeminiApiKeyDialog> with WidgetsBin
       await _addKey();
       if (_error != null) return; // Halt close if invalid key typed
     } else if (_savedKeys.isNotEmpty) {
-      await storeGeminiKeys(_savedKeys, _availableModels);
+      await storeProviderKeys(_provider, _savedKeys, _availableModels);
     }
+    if (!widget.geminiOnly) await setActiveAiProvider(_provider);
+    if (!mounted) return;
     Navigator.pop(context, true);
   }
 
@@ -2217,7 +2246,7 @@ class _GeminiApiKeyDialogState extends State<GeminiApiKeyDialog> with WidgetsBin
         children: [
           Icon(Icons.auto_awesome, color: AppColors.primary, size: 22),
           SizedBox(width: 8),
-          Text('Setup Gemini API', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+          Text('Setup AI API', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
         ],
       ),
       content: SingleChildScrollView(
@@ -2225,11 +2254,46 @@ class _GeminiApiKeyDialogState extends State<GeminiApiKeyDialog> with WidgetsBin
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
-              'ClipChop uses your free Gemini API key to edit and generate video code with zero subscription fees.',
-              style: TextStyle(color: AppColors.textMuted, fontSize: 13, height: 1.4),
+            Text(
+              widget.geminiOnly
+                  ? 'AI voices and auto-captions use your free Gemini API key.'
+                  : 'ClipChop uses your own API key to edit and generate video code. Gemini, Groq and OpenRouter give free keys.',
+              style: const TextStyle(color: AppColors.textMuted, fontSize: 13, height: 1.4),
             ),
             const SizedBox(height: Gap.md),
+
+            if (!widget.geminiOnly) ...[
+              const Eyebrow('Provider'),
+              const SizedBox(height: Gap.sm),
+              Wrap(
+                spacing: 6, runSpacing: 6,
+                children: [
+                  for (final c in cloudProviders)
+                    ChoiceChip(
+                      selected: _provider == c.id,
+                      onSelected: (_) => _switchProvider(c.id),
+                      backgroundColor: AppColors.surfaceSoft,
+                      selectedColor: AppColors.primary.withValues(alpha: 0.3),
+                      side: BorderSide(color: _provider == c.id ? AppColors.primary : AppColors.border),
+                      showCheckmark: false,
+                      label: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Text(c.name, style: const TextStyle(color: Colors.white, fontSize: 12)),
+                        if (c.free) ...[
+                          const SizedBox(width: 5),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                            decoration: BoxDecoration(color: AppColors.success, borderRadius: BorderRadius.circular(6)),
+                            child: const Text('FREE', style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w800)),
+                          ),
+                        ],
+                      ]),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(_prov.blurb, style: const TextStyle(color: AppColors.textMuted, fontSize: 12, height: 1.35)),
+              const SizedBox(height: Gap.md),
+            ],
 
             const Eyebrow('Connect'),
             const SizedBox(height: Gap.sm),
@@ -2245,15 +2309,16 @@ class _GeminiApiKeyDialogState extends State<GeminiApiKeyDialog> with WidgetsBin
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Step 1: Get your free key', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13)),
+                  Text('Step 1: Get your ${_prov.free ? 'free ' : ''}key', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13)),
                   const SizedBox(height: 4),
-                  const Text('Create a key in 1 click using your Google account.', style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
+                  Text(_provider == 'gemini' ? 'Create a key in 1 click using your Google account.' : 'Sign in at ${_prov.site}, create a key and copy it.',
+                      style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
                   const SizedBox(height: Gap.sm),
                   SizedBox(
                     width: double.infinity,
                     child: OutlinedButton.icon(
                       icon: const Icon(Icons.open_in_new, size: 16, color: AppColors.primary),
-                      label: const Text('Open Google AI Studio', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 13)),
+                      label: Text(_provider == 'gemini' ? 'Open Google AI Studio' : 'Open ${_prov.name}', style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 13)),
                       style: OutlinedButton.styleFrom(
                         side: const BorderSide(color: AppColors.primary),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.sm)),
@@ -2284,7 +2349,7 @@ class _GeminiApiKeyDialogState extends State<GeminiApiKeyDialog> with WidgetsBin
                       if (_error != null) setState(() => _error = null);
                     },
                     decoration: InputDecoration(
-                      hintText: 'Paste AIzaSy... key here',
+                      hintText: 'Paste ${_prov.keyHint} key here',
                       hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 12),
                       errorText: _error,
                       filled: true,
@@ -2383,7 +2448,7 @@ class _GeminiApiKeyDialogState extends State<GeminiApiKeyDialog> with WidgetsBin
                           behavior: HitTestBehavior.opaque,
                           onTap: () {
                             setState(() => _savedKeys.remove(k));
-                            storeGeminiKeys(_savedKeys, _availableModels);
+                            storeProviderKeys(_provider, _savedKeys, _availableModels);
                           },
                           child: const Icon(Icons.close, size: 14, color: AppColors.textMuted),
                         ),
@@ -2411,7 +2476,7 @@ class _GeminiApiKeyDialogState extends State<GeminiApiKeyDialog> with WidgetsBin
                   canContext = currentModelObj['supportsContext'] == true;
                 }
 
-                if (!canThink && _thinkingMode) {
+                if (_provider == 'gemini' && !canThink && _thinkingMode) {
                   _thinkingMode = false;
                   setGeminiThinkingMode(false);
                 }
@@ -2426,7 +2491,9 @@ class _GeminiApiKeyDialogState extends State<GeminiApiKeyDialog> with WidgetsBin
                     const Text('Model', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13)),
                     const SizedBox(height: Gap.xs),
                     DropdownButtonFormField<String>(
-                      value: _selectedModelName,
+                      key: ValueKey('model_$_provider'),
+                      value: _availableModels.any((m) => m['name'] == _selectedModelName) ? _selectedModelName : null,
+                      isExpanded: true,
                       decoration: InputDecoration(
                         filled: true,
                         fillColor: AppColors.surfaceSoft,
@@ -2438,13 +2505,13 @@ class _GeminiApiKeyDialogState extends State<GeminiApiKeyDialog> with WidgetsBin
                       items: _availableModels.map((m) {
                         return DropdownMenuItem<String>(
                           value: m['name'] as String,
-                          child: Text(m['displayName'] as String),
+                          child: Text(m['displayName'] as String, overflow: TextOverflow.ellipsis),
                         );
                       }).toList(),
                       onChanged: (val) {
                         if (val != null) {
                           setState(() => _selectedModelName = val);
-                          setStoredGeminiSelectedModel(val);
+                          setStoredProviderSelectedModel(_provider, val);
                         }
                       },
                     ),
@@ -2628,12 +2695,14 @@ class _FloatingAiPromptSheetState extends State<FloatingAiPromptSheet> {
     final userQuery = _promptController.text.trim();
     if (userQuery.isEmpty) return;
 
-    var activeKeys = await getStoredGeminiKeys();
+    var aiProvider = await getActiveAiProvider();
+    var activeKeys = await getStoredProviderKeys(aiProvider);
     if (activeKeys.isEmpty) {
       if (!mounted) return;
       final connected = await showDialog<bool>(context: context, builder: (_) => const GeminiApiKeyDialog());
       if (connected != true) return;
-      activeKeys = await getStoredGeminiKeys();
+      aiProvider = await getActiveAiProvider();
+      activeKeys = await getStoredProviderKeys(aiProvider);
       if (activeKeys.isEmpty) return;
     }
 
@@ -2677,8 +2746,8 @@ class _FloatingAiPromptSheetState extends State<FloatingAiPromptSheet> {
         }
       ];
 
-      final candidateModels = await getStoredGeminiModels();
-      final selectedModelName = await getStoredGeminiSelectedModel();
+      final candidateModels = await getStoredProviderModels(aiProvider);
+      final selectedModelName = await getStoredProviderSelectedModel(aiProvider);
       http.Response? response;
       String? lastResponseBody;
 
@@ -2691,6 +2760,32 @@ class _FloatingAiPromptSheetState extends State<FloatingAiPromptSheet> {
       }
 
       bool requestSuccess = false;
+
+      // Groq, OpenRouter, OpenAI or Claude: ask it, then hand the answer on as if Gemini had sent it.
+      if (aiProvider != 'gemini') {
+        requestSuccess = true; // skips the Gemini loop below
+        try {
+          final reply = await CloudAi.complete(
+            provider: aiProvider,
+            keys: activeKeys,
+            models: modelsToTry.take(3).toList(),
+            system: kAiPreamble,
+            temperature: 0.2,
+            json: _selectedMode == AiTargetMode.layerJson,
+            turns: [
+              if (_useContext) for (final t in history) (t.role == 'user', t.text),
+              (true, fullPrompt),
+            ],
+          );
+          response = http.Response(
+            jsonEncode({'candidates': [{'content': {'parts': [{'text': reply}]}}]}),
+            200,
+            headers: {'content-type': 'application/json; charset=utf-8'},
+          );
+        } catch (e) {
+          lastResponseBody = '$e'.replaceFirst('Exception: ', '');
+        }
+      }
       for (final key in activeKeys) {
         if (requestSuccess || !_isGenerating) break;
 
@@ -2871,7 +2966,7 @@ class _FloatingAiPromptSheetState extends State<FloatingAiPromptSheet> {
                       ),
                     IconButton(
                       icon: const Icon(Icons.settings, color: AppColors.textMuted, size: 24),
-                      tooltip: 'Gemini API Settings',
+                      tooltip: 'AI API Settings',
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
                       onPressed: () => showDialog(context: context, builder: (_) => const GeminiApiKeyDialog()),
@@ -4602,7 +4697,7 @@ class _MediaPickerDialogState extends State<MediaPickerDialog> with SingleTicker
                                     if (val) {
                                       final keys = await getStoredGeminiKeys();
                                       if (keys.isEmpty) {
-                                        final connected = await showDialog<bool>(context: context, builder: (_) => const GeminiApiKeyDialog());
+                                        final connected = await showDialog<bool>(context: context, builder: (_) => const GeminiApiKeyDialog(geminiOnly: true));
                                         if (connected != true) return; 
                                       }
                                     }
@@ -4656,11 +4751,18 @@ class _MediaPickerDialogState extends State<MediaPickerDialog> with SingleTicker
                                       backgroundColor: AppColors.surfaceSoft,
                                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.sm), side: BorderSide(color: VoicePreset.roster.skip(4).any((p) => p.id == _selectedVoicePreset) ? AppColors.primary : AppColors.border)),
                                     ),
-                                    onSelected: (val) => setState(() => _selectedVoicePreset = val),
+                                    onSelected: (val) async {
+                                      // ClipChop Pro: premium voices unlock in place and are selected right after purchase.
+                                      if (kProVoicePresets.contains(val) && !await ProGate.ensure(context, ProFeature.voice)) return;
+                                      if (mounted) setState(() => _selectedVoicePreset = val);
+                                    },
                                     itemBuilder: (context) => VoicePreset.roster.skip(4).map((preset) {
                                       return PopupMenuItem<String>(
                                         value: preset.id,
-                                        child: Text(preset.label, style: const TextStyle(color: Colors.white, fontSize: 13)),
+                                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                          Text(preset.label, style: const TextStyle(color: Colors.white, fontSize: 13)),
+                                          if (kProVoicePresets.contains(preset.id)) ...[const SizedBox(width: 6), const ProBadge(small: true)],
+                                        ]),
                                       );
                                     }).toList(),
                                   ),
@@ -4772,6 +4874,7 @@ class LayerEditorSheet extends StatefulWidget {
 }
 
 class _LayerEditorSheetState extends State<LayerEditorSheet> {
+  int _proResetTick = 0; // ClipChop Pro: resets the caption style picker if an upgrade is dismissed
   bool _isDownloading = false;
   bool _isExtractingAudio = false; // Kept for TikTok Audio Extraction
 
@@ -5378,17 +5481,30 @@ class _LayerEditorSheetState extends State<LayerEditorSheet> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           DropdownButtonFormField<String>(
+                            key: ValueKey('caption-style-$currentStyle-$_proResetTick'),
                             value: currentStyle,
                             decoration: const InputDecoration(labelText: 'Caption Style (Instagram / TikTok)'),
                             dropdownColor: AppColors.surface,
                             style: const TextStyle(color: Colors.white),
-                            items: const [
-                              DropdownMenuItem(value: 'hormozi', child: Text('Hormozi (Bold Neon Yellow)')),
-                              DropdownMenuItem(value: 'karaoke', child: Text('Karaoke (Green Active Highlight)')),
-                              DropdownMenuItem(value: 'minimal', child: Text('Minimalist (Dark Box Background)')),
-                              DropdownMenuItem(value: 'classic', child: Text('Classic (White & Shadow)')),
+                            items: [
+                              for (final opt in const [
+                                ('hormozi', 'Hormozi (Bold Neon Yellow)'),
+                                ('karaoke', 'Karaoke (Green Active Highlight)'),
+                                ('minimal', 'Minimalist (Dark Box Background)'),
+                                ('classic', 'Classic (White & Shadow)'),
+                              ])
+                                DropdownMenuItem(value: opt.$1, child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                  Text(opt.$2),
+                                  if (kProCaptionStyles.contains(opt.$1)) ...[const SizedBox(width: 6), const ProBadge(small: true)],
+                                ])),
                             ],
-                            onChanged: (val) {
+                            onChanged: (val) async {
+                              // ClipChop Pro: premium styles unlock in place and apply right after purchase.
+                              if (val != null && kProCaptionStyles.contains(val) && !await ProGate.ensure(context, ProFeature.captionStyle)) {
+                                if (mounted) setState(() => _proResetTick++);
+                                return;
+                              }
+                              if (!mounted) return;
                               if (val != null) {
                                 cfg['style'] = val;
                                 setState(() => widget.layer.content = jsonEncode(cfg));
@@ -6294,7 +6410,10 @@ class RenderPanel extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(template.label, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12), maxLines: 1, overflow: TextOverflow.ellipsis),
+                            Row(children: [
+                              Flexible(child: Text(template.label, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                              if (renderTemplateNeedsPro(template)) ...[const SizedBox(width: 4), const ProBadge(small: true)],
+                            ]),
                             const SizedBox(height: 2),
                             Text('${template.resolution} · ${template.codec.toUpperCase()}', style: const TextStyle(color: AppColors.textMuted, fontSize: 10)),
                           ],
@@ -6303,6 +6422,23 @@ class RenderPanel extends StatelessWidget {
                     )).toList(),
                   );
                 }
+            ),
+            // ClipChop Pro: free exports carry a watermark; one tap to remove it.
+            ValueListenableBuilder<bool>(
+              valueListenable: ProService.instance.isProNotifier,
+              builder: (context, isPro, _) => isPro ? const SizedBox.shrink() : Padding(
+                padding: const EdgeInsets.only(top: Gap.md),
+                child: Row(children: [
+                  const Icon(Icons.water_drop_outlined, size: 16, color: AppColors.textMuted),
+                  const SizedBox(width: 6),
+                  const Expanded(child: Text('Free exports include a small "Made with ClipChop" watermark.', style: TextStyle(color: AppColors.textMuted, fontSize: 11))),
+                  TextButton(
+                    onPressed: () => showProPaywall(context, feature: ProFeature.noWatermark),
+                    style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8), visualDensity: VisualDensity.compact),
+                    child: const Text('Remove', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 12)),
+                  ),
+                ]),
+              ),
             ),
             const SizedBox(height: Gap.lg),
             SizedBox(
@@ -6823,6 +6959,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
   final GlobalKey _tourCreateKey = GlobalKey(debugLabel: 'tour_create');
   final CompositionPreviewWalkthroughKeys _tourPreviewKeys = CompositionPreviewWalkthroughKeys();
   Timer? _tourStartTimer;
+  Timer? _proPromptTimer;
 
   // 🔑 NEW: Stop an active or rendering job
   void _stopJob(RenderJob job) {
@@ -7039,6 +7176,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
       if (mounted) {
         await _showQuickStartMenu();
         _maybeStartWalkthrough();
+        _maybeShowProTasteEnded();
       }
     });
 
@@ -7057,6 +7195,21 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
       if (!isOnTop || drawerOpen || _isHydrating || _isProcessingProject) return;
       timer.cancel();
       _startWalkthrough();
+    });
+  }
+
+  // ClipChop Pro (subscription builds): once the free Pro days are over, offer Pro once,
+  // as soon as the studio is idle and on top.
+  Future<void> _maybeShowProTasteEnded() async {
+    if (!await ProService.instance.consumeTasteEndedPrompt()) return;
+    _proPromptTimer?.cancel();
+    _proPromptTimer = Timer.periodic(const Duration(milliseconds: 700), (timer) {
+      if (!mounted) { timer.cancel(); return; }
+      final isOnTop = ModalRoute.of(context)?.isCurrent ?? false;
+      final drawerOpen = _scaffoldKey.currentState?.isDrawerOpen ?? false;
+      if (!isOnTop || drawerOpen || OnboardingWalkthrough.isShowing || _isHydrating || _isProcessingProject) return;
+      timer.cancel();
+      showProPaywall(context, feature: ProFeature.tasteEnded);
     });
   }
 
@@ -7197,6 +7350,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
   @override
   void dispose() {
     _tourStartTimer?.cancel();
+    _proPromptTimer?.cancel();
     _backgroundFrameNotifier.dispose(); // 🔑 Add this
     _intentSubscription?.cancel(); // 🔑 ADD THIS
     WidgetsBinding.instance.removeObserver(this);
@@ -8583,7 +8737,10 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
     return null;
   }
 
-  void queueRender() {
+  Future<void> queueRender() async {
+    // ClipChop Pro: unlock 4K right here; the render continues automatically after purchase.
+    if (renderTemplateNeedsPro(selectedTemplate) && !await ProGate.ensure(context, ProFeature.export4k)) return;
+    if (!mounted) return;
     final snapshot = selectedComposition.clone();
     if (selectedTemplateId == 'mobile-fast') {
       if (snapshot.width >= snapshot.height) { snapshot.width = 1280; snapshot.height = (1280 / (snapshot.width / snapshot.height)).round(); }
@@ -8596,7 +8753,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
       else { snapshot.width = 2160; snapshot.height = 3840; }
     }
 
-    final newJob = RenderJob(id: '${snapshot.id}-${selectedTemplate.id}-${DateTime.now().millisecondsSinceEpoch}', templateTitle: snapshot.title, templateLabel: selectedTemplate.label, progress: 0, status: RenderStatus.queued, compositionSnapshot: snapshot, codeSnapshot: generateCompositionCode(snapshot), templateSnapshot: selectedTemplate);
+    final newJob = RenderJob(id: '${snapshot.id}-${selectedTemplate.id}-${DateTime.now().millisecondsSinceEpoch}', templateTitle: snapshot.title, templateLabel: selectedTemplate.label, progress: 0, status: RenderStatus.queued, compositionSnapshot: snapshot, codeSnapshot: generateCompositionCode(snapshot), templateSnapshot: selectedTemplate, watermark: !ProService.instance.isPro);
     setState(() { jobs.insert(0, newJob); if (jobs.length > 5) jobs.removeLast(); });
     notifyRenderChanged();
     _persistRenderJobs(); // 🔑 NEW: Save when queued
@@ -8956,6 +9113,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
                 await prefs.setBool('clipchop_developer_mode', val);
               },
             ),
+            const ProDrawerTile(),
             ListTile(
               leading: const Icon(Icons.school_outlined, color: AppColors.primary),
               title: const Text('App Tour', style: TextStyle(color: Colors.white)),
@@ -9034,6 +9192,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
                                 builder: (context, bgFrame, _) {
                                   return CompositionPreview(
                                     renderKey: _renderBoundaryKey, isExporting: true, currentFrame: bgFrame,
+                                    showWatermark: _activeRenderJob!.watermark,
                                     template: _activeRenderJob!.compositionSnapshot, currentCode: _activeRenderJob!.codeSnapshot,
                                     selectedLayerId: null, isPlaying: false, parentIsEditing: false, isTimelineVisible: false,
                                     mediaRefreshKey: 0,
@@ -9095,6 +9254,8 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
                   showLayerEditor(layer);
                 },
                 onRemixPress: () async {
+                  if (!await ProGate.ensure(context, ProFeature.remix)) return;
+                  if (!mounted) return;
                   final result = await Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -9430,6 +9591,9 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
       builder: (context) => VideoTemplatesScreen(
         templates: templates,
         onTemplateSelected: (template) async {
+          // ClipChop Pro: premium templates unlock in place and then open straight away.
+          if (kProVideoTemplateIds.contains(template.id) && !await ProGate.ensure(context, ProFeature.template)) return;
+          if (!context.mounted) return;
           // 1. Close the templates dialog
           Navigator.of(context).pop();
 
@@ -9646,6 +9810,9 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
                                 borderRadius: BorderRadius.circular(Radii.sm),
                                 onTap: () async {
                                   final baseType = json.decode(t.jsonConfig)['type'];
+                                  // ClipChop Pro: premium graphics unlock in place and are added right after purchase.
+                                  if (kProGraphicTypes.contains(baseType) && !await ProGate.ensure(context, ProFeature.graphic)) return;
+                                  if (!context.mounted) return;
                                   final componentName = baseType.split('-').map((s) => s[0].toUpperCase() + s.substring(1)).join();
                                   final initialCode = await rootBundle.loadString('lib/templates/$baseType.tsx');
                                   String cleanedCode = initialCode.replaceAll(RegExp(r'/\*\*[\s\S]*?\*/'), '').replaceAll(RegExp(r'import[\s\S]*?;'), '').replaceAll('"use client";', '').replaceAll("'use client';", '').replaceAll('export default function', 'function').replaceAll('export default', '');
@@ -9681,10 +9848,13 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
                                               borderRadius: BorderRadius.circular(Radii.sm),
                                               border: Border.all(color: AppColors.border),
                                             ),
-                                            child: ClipRRect(
-                                              borderRadius: BorderRadius.circular(Radii.sm),
-                                              child: LiveGraphicIconPreview(baseType: json.decode(t.jsonConfig)['type']),
-                                            ),
+                                            child: Stack(children: [
+                                              Positioned.fill(child: ClipRRect(
+                                                borderRadius: BorderRadius.circular(Radii.sm),
+                                                child: LiveGraphicIconPreview(baseType: json.decode(t.jsonConfig)['type']),
+                                              )),
+                                              if (kProGraphicTypes.contains(json.decode(t.jsonConfig)['type'])) const Positioned(top: 4, right: 4, child: ProBadge(small: true)),
+                                            ]),
                                           ),
                                         ),
                                       ),
@@ -9969,7 +10139,7 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
     var activeKeys = await getStoredGeminiKeys();
     if (activeKeys.isEmpty) {
       if (!mounted) return;
-      final connected = await showDialog<bool>(context: context, builder: (_) => const GeminiApiKeyDialog());
+      final connected = await showDialog<bool>(context: context, builder: (_) => const GeminiApiKeyDialog(geminiOnly: true));
       if (connected != true) {
         deleteLayer(autocapLayer.id);
         return;
@@ -12555,6 +12725,7 @@ class CompositionPreview extends StatefulWidget {
     this.onOpenEditor,
     this.onRemixPress, // 🔑 ADDED THIS
     this.walkthroughKeys,
+    this.showWatermark = false,
     this.isExporting = false, this.renderKey, this.isMiniPreview = false, super.key,
   });
 
@@ -12568,6 +12739,7 @@ class CompositionPreview extends StatefulWidget {
   final ValueChanged<String>? onOpenEditor;
   final VoidCallback? onRemixPress; // 🔑 ADDED THIS
   final CompositionPreviewWalkthroughKeys? walkthroughKeys; // Onboarding walkthrough spotlight targets
+  final bool showWatermark; // ClipChop Pro: draw the free-tier watermark into exported frames
 
   @override
   State<CompositionPreview> createState() => _CompositionPreviewState();
@@ -12640,6 +12812,9 @@ class _CompositionPreviewState extends State<CompositionPreview> {
                                     currentFrame: widget.currentFrame, fps: widget.template.fps, isPlaying: widget.isPlaying, parentIsEditing: widget.parentIsEditing,
                                     onEditingChange: widget.onEditingChange, onEditStart: widget.onEditStart,
                                   ),
+
+                                if (widget.showWatermark)
+                                  ExportWatermark(stageWidth: stageConstraints.maxWidth, stageHeight: stageConstraints.maxHeight),
 
                                 // WITH THIS:
                                 if (!widget.isExporting && widget.parentIsEditing && widget.selectedLayerId != null)
@@ -13432,6 +13607,7 @@ class _SampleFeedCardState extends State<SampleFeedCard> {
                     ],
                   ),
                 ),
+                if (!widget.isLibraryMode && kProVideoTemplateIds.contains(comp.id)) ...[const SizedBox(width: Gap.sm), const ProBadge()],
                 const SizedBox(width: Gap.sm),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -13707,6 +13883,16 @@ CompositionLayer createLayer(LayerKind kind, int lane, int durationInFrames, {in
 CompositionTemplate createBlankComposition(String title, int width, int height, int fps, double durationSeconds, String aspectRatio) {
   final safeFps = fps.clamp(1, 120).toInt(); final safeDuration = durationSeconds <= 0 ? 1.0 : durationSeconds; final durationInFrames = (safeFps * safeDuration).round();
   return CompositionTemplate(id: 'custom-${DateTime.now().millisecondsSinceEpoch}', title: title.trim().isEmpty ? 'Untitled video' : title.trim(), description: '', aspectRatio: aspectRatio, width: width.clamp(1, 10000).toInt(), height: height.clamp(1, 10000).toInt(), fps: safeFps, durationSeconds: safeDuration, durationInFrames: durationInFrames, palette: const ['#7C3AED', '#06B6D4', '#F97316'], layers: []);
+}
+
+/// ClipChop Pro: 4K ("Archive master") and any custom size above 1080p need Pro.
+bool renderTemplateNeedsPro(RenderTemplate t) {
+  if (t.id == 'archive') return true;
+  if (t.id == 'custom') {
+    final dims = t.resolution.split('x').map((v) => int.tryParse(v) ?? 0).toList();
+    return dims.any((d) => d > 1920);
+  }
+  return false;
 }
 
 final renderTemplates = [
