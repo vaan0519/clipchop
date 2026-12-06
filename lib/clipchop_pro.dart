@@ -35,9 +35,9 @@ const String kBasePlanMonthlyPrepaid = 'monthly-prepaid';
 
 const String kAppPackageName = 'com.appdev.clipchop';
 
-// Fill these in before publishing (Play requires terms + privacy for subscriptions). Empty = link hidden.
-const String kTermsUrl = '';
-const String kPrivacyUrl = '';
+// Play requires terms + privacy for subscriptions. Empty = link hidden.
+const String kTermsUrl = 'https://github.com/vaan0519/clipchop/blob/main/TERMS.md';
+const String kPrivacyUrl = 'https://github.com/vaan0519/clipchop/blob/main/PRIVACY.md';
 
 // Colours come from the app palette, so the paywall follows light/dark mode.
 Color get _kAccent => AppColors.primary;
@@ -253,7 +253,8 @@ class ProService with WidgetsBindingObserver {
         }
       }
       plans = [
-        for (final id in [kBasePlanYearly, kBasePlanQuarterly, kBasePlanMonthly, kBasePlanMonthlyPrepaid])
+        // The prepaid 1-month pass is hidden for now to keep the paywall to three plans.
+        for (final id in [kBasePlanYearly, kBasePlanQuarterly, kBasePlanMonthly])
           if (byPlan[id] != null) byPlan[id]!,
       ];
     } catch (_) {}
