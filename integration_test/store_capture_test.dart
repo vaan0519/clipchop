@@ -228,6 +228,7 @@ Future<void> saveEditor() async {
 
 
 const String kGeminiKey = String.fromEnvironment('GEMINI_KEY');
+const String kOnly = String.fromEnvironment('CAPTURE_ONLY');
 
 Future<void> reveal(String text, {int tries = 8}) async {
   for (var i = 0; i < tries && find.text(text).hitTestable().evaluate().isEmpty; i++) {
@@ -257,17 +258,24 @@ Future<bool> addGraphic(String category, String title) async {
 }
 
 /// Opens the AI sheet from the open layer editor, types [prompt], sends and waits for the result.
-Future<bool> askAi(String prompt, String tag) async {
+Future<bool> askAi(String prompt, String tag, {String? targetName}) async {
   if (kGeminiKey.isEmpty) { log('no Gemini key: skipping $tag'); return false; }
   await tapFinder(find.byIcon(Icons.auto_awesome), 'ai-sparkle');
   await wait(2500);
+  if (targetName != null) {
+    // switch "Targeting" to the graphic's own template code
+    await tapText(targetName);
+    await wait(1200);
+    await tapFinder(find.textContaining('Template code'), 'target-template');
+    await wait(1200);
+  }
   final fields = find.byType(TextField);
   if (fields.evaluate().isEmpty) return false;
   await T.enterText(fields.last, prompt);
   await wait(1200);
   await shot('${tag}_prompt', settle: 300);
   await tapFinder(find.byIcon(Icons.send), 'ai-send');
-  await wait(2500);
+  await wait(700);
   await shot('${tag}_thinking', settle: 0);
   final end = DateTime.now().add(const Duration(seconds: 150));
   while (find.text('Stop').evaluate().isNotEmpty && DateTime.now().isBefore(end)) { await wait(1000); }
@@ -331,7 +339,7 @@ void main() {
     });
 
     // ================= Reverse Engineer + Remake =================
-    await step('reverse', () async {
+    if (kOnly.isEmpty) await step('reverse', () async {
       await recStart('j_reverse');
       if (find.text('Reverse Engineer').evaluate().isEmpty) {
         await tapFinder(find.byIcon(Icons.create), 'create');
@@ -369,7 +377,7 @@ void main() {
       await timeline(false);
       await recStop('j_reverse');
     });
-    await step('remake-export', () => exportRender('rx'));
+    if (kOnly.isEmpty) await step('remake-export', () => exportRender('rx'));
 
     // ================= Reelify =================
     mark('exec', 'push_party');
@@ -406,10 +414,10 @@ void main() {
       }
       await recStop('j_reelify');
     });
-    await step('reel-export-plain', () => exportRender('lp'));
+    if (kOnly.isEmpty) await step('reel-export-plain', () => exportRender('lp'));
 
     // ================= Captions on the reel =================
-    await step('captions', () async {
+    if (kOnly.isEmpty) await step('captions', () async {
       await recStart('j_captions');
       StoreDemo.seek?.call(0);
       await wait(1500);
@@ -441,7 +449,7 @@ void main() {
       await wait(1500);
       if (!await addGraphic('Text', 'Floating Text Chip')) return;
       await shot('b1_graphic_editor_before');
-      await askAi("Change the text to 'IBIZA NIGHTS 2026'. Make it big, bold and gold with a soft glow, centered on screen.", 'b2');
+      await askAi("Change the text to 'IBIZA NIGHTS'. Make it huge (130px), extra bold, gold (#FFD54A) with a soft golden glow, no background bubble, centered on screen.", 'b2', targetName: 'Floating Text Chip');
       await shot('b3_graphic_editor_after');
       await saveEditor();
       layers('ai-basic');
@@ -453,7 +461,7 @@ void main() {
       }
       await recStop('j_ai_basic');
     });
-    await step('reel-export', () => exportRender('lx'));
+    if (kOnly.isEmpty) await step('reel-export', () => exportRender('lx'));
 
     // ================= AI: your data in a chart =================
     await step('ai-chart', () async {
@@ -467,7 +475,7 @@ void main() {
       StoreDemo.seek?.call(0);
       if (!await addGraphic('Charts & Data', 'Bar Chart')) return;
       await shot('d1_chart_editor_before');
-      await askAi('Use my data: Instagram followers per month — Jan 1.2k, Feb 1.9k, Mar 2.6k, Apr 4.1k, May 6.8k, Jun 9.5k. Title: "My growth in 2026". Purple bars, bold white labels.', 'd2');
+      await askAi('Use my data: Instagram followers per month — Jan 1.2k, Feb 1.9k, Mar 2.6k, Apr 4.1k, May 6.8k, Jun 9.5k. Title: "My growth in 2026". Purple bars, bold white labels.', 'd2', targetName: 'Bar Chart');
       await shot('d3_chart_editor_after');
       await saveEditor();
       for (final f in [20, 45, 80, 140]) {
