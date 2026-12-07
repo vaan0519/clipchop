@@ -6642,13 +6642,13 @@ class RenderPanel extends StatelessWidget {
               builder: (context, isPro, _) => isPro ? const SizedBox.shrink() : Padding(
                 padding: const EdgeInsets.only(top: Gap.md),
                 child: Row(children: [
-                  const Icon(Icons.water_drop_outlined, size: 16, color: AppColors.textMuted),
+                  Icon(Icons.water_drop_outlined, size: 16, color: AppColors.textMuted),
                   const SizedBox(width: 6),
-                  const Expanded(child: Text('Free exports include a small "Made with ClipChop" watermark.', style: TextStyle(color: AppColors.textMuted, fontSize: 11))),
+                  Expanded(child: Text('Free exports include a small "Made with ClipChop" watermark.', style: TextStyle(color: AppColors.textMuted, fontSize: 11))),
                   TextButton(
                     onPressed: () => showProPaywall(context, feature: ProFeature.noWatermark),
                     style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8), visualDensity: VisualDensity.compact),
-                    child: const Text('Remove', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 12)),
+                    child: Text('Remove', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 12)),
                   ),
                 ]),
               ),
