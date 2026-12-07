@@ -1,0 +1,272 @@
+--------- beginning of main
+[IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(104)] Using the Impeller rendering backend (OpenGLES).
+The Dart VM service is listening on http://127.0.0.1:44689/pXms1r-2tKY=/
+STOREDBG gemini key present: true
+[ERROR:flutter/impeller/entity/contents/contents.cc(119)] Break on 'ImpellerValidationBreak' to inspect point of failure: Contents::SetInheritedOpacity should never be called when Contents::CanAcceptOpacity returns false.
+[ERROR:flutter/impeller/entity/contents/contents.cc(119)] Break on 'ImpellerValidationBreak' to inspect point of failure: Contents::SetInheritedOpacity should never be called when Contents::CanAcceptOpacity returns false.
+[ERROR:flutter/impeller/entity/contents/contents.cc(119)] Break on 'ImpellerValidationBreak' to inspect point of failure: Contents::SetInheritedOpacity should never be called when Contents::CanAcceptOpacity returns false.
+STOREDBG step welcome
+STORECAP dismiss a1_welcome
+STORECAP shot a1_welcome
+STOREDBG [a1_welcome] texts: EDITING VIDEO: | Untitled Video | 1080x1920 | VIDEO SIZE | 10s | LENGTH | 0 | LAYERS | Frame 0 (0.00 s) | 30 fps · 10s | Welcome to ClipChop | What would you like to create today? | Reelify | Reverse Engineer | Browse Templates | Skip for now
+STOREDBG [a1_welcome] tooltips: AI Video Assistant,Save,Show menu
+STORECAP exec push_party
+STOREDBG step reelify
+STORECAP rec_start j_reelify
+STORECAP tap 379.9 87.8
+STORECAP dismiss l0_create_menu
+STORECAP shot l0_create_menu
+STOREDBG [l0_create_menu] texts: EDITING VIDEO: | Untitled Video | 1080x1920 | VIDEO SIZE | 10s | LENGTH | 0 | LAYERS | Frame 0 (0.00 s) | 30 fps · 10s | Welcome to ClipChop | What would you like to create today? | Reelify | Reverse Engineer | Browse Templates | Skip for now
+STOREDBG [l0_create_menu] tooltips: AI Video Assistant,Save,Show menu
+STORECAP tap 218.7 439.5
+STOREDBG [l1] asset widget types: _ModalScope<List<AssetEntity>>,AssetPicker<AssetEntity, AssetPathEntity, DefaultAssetPickerBuilderDelegate<DefaultAssetPickerProvider>>,ChangeNotifierProvider<DefaultAssetPickerProvider>,_InheritedProviderScope<DefaultAssetPickerProvider?>,AssetPickerAppBarWrapper,Consumer<DefaultAssetPickerProvider>,Selector<DefaultAssetPickerProvider, PathWrapper<AssetPathEntity>?>,Selector<DefaultAssetPickerProvider, List<AssetEntity>>,AssetEntityGridItemBuilder,Selector<DefaultAssetPickerProvider, String>,Selector<DefaultAssetPickerProvider, List<PathWrapper<AssetPathEntity>>>,AssetPickerAppBar
+STOREDBG [l1] cell 102.85714285714286
+STORECAP tap 81.3 124.5
+STORECAP tap 184.1 124.5
+STORECAP tap 287.0 124.5
+STORECAP tap 389.8 124.5
+STORECAP tap 81.3 227.4
+STORECAP tap 184.1 227.4
+STORECAP tap 287.0 227.4
+STORECAP tap 389.8 227.4
+STORECAP tap 81.3 330.3
+STORECAP dismiss l1_picker
+STORECAP shot l1_picker
+STOREDBG [l1_picker] texts: 00:04 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | Load failed | 00:21 | 00:16 | 00:20 | Preview (9) | Confirm (9/50) | Recent (21) | Camera (17) | clipchop_media (4) | Recent
+STOREDBG [l1_picker] tooltips: Close
+STORECAP tap 322.5 864.8
+STORECAP dismiss l2_reel_preview
+STORECAP shot l2_reel_preview
+STOREDBG [l2_reel_preview] texts: Suggested Songs | Focus | Kingston | Good Looking | Intro | Losing | Fade into You | Reel Preview
+STOREDBG [l2_reel_preview] tooltips: Search iTunes
+STORECAP tap 387.4 76.8
+STORECAP tap 276.8 545.5
+STOREDBG [reelify] layers: video:Video layer 1:0:55, video:Video layer 2:55:27, video:Video layer 3:82:27, image:Image layer 4:109:27, video:Video layer 5:136:27, video:Video layer 6:163:55, image:Image layer 7:218:27, video:Video layer 8:245:27, video:Video layer 9:272:27, audio:Focus:0:299
+STORECAP dismiss l4_result_f20
+STORECAP shot l4_result_f20
+STOREDBG [l4_result_f20] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 9.97s | LENGTH | 10 | LAYERS | Focus | Frame 20 (0.67 s) | 30 fps · 9.97s
+STOREDBG [l4_result_f20] tooltips: AI Video Assistant,Save,Show menu
+STORECAP dismiss l4_result_f75
+STORECAP shot l4_result_f75
+STOREDBG [l4_result_f75] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 9.97s | LENGTH | 10 | LAYERS | Focus | Frame 75 (2.50 s) | 30 fps · 9.97s
+STOREDBG [l4_result_f75] tooltips: AI Video Assistant,Save,Show menu
+STORECAP dismiss l4_result_f140
+STORECAP shot l4_result_f140
+STOREDBG [l4_result_f140] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 9.97s | LENGTH | 10 | LAYERS | Focus | Frame 140 (4.67 s) | 30 fps · 9.97s
+STOREDBG [l4_result_f140] tooltips: AI Video Assistant,Save,Show menu
+STORECAP rec_stop j_reelify
+STOREDBG step ai-basic
+STORECAP rec_start j_ai_basic
+STORECAP tap 315.2 695.8
+STORECAP tap 205.7 301.0
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STORECAP tap 181.7 234.5
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STORECAP tap 181.7 292.5
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STORECAP tap 72.6 619.6
+STORECAP dismiss b1_graphic_editor_before
+STORECAP shot b1_graphic_editor_before
+STOREDBG [b1_graphic_editor_before] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 9.97s | LENGTH | 11 | LAYERS | Focus | Frame 30 (1.00 s) | 30 fps · 9.97s | GRAPHIC LAYER | Add FloatingBubbleText | MEDIA & CONTENT | Edit Graphic Source Code | Name | TIMING | Start (s) | Duration (s) | End (s) | APPEARANCE | Background Color (Hex) | Opacity | Border Radius | Border Color | Border Width | TRANSITIONS & ANIMATIONS | Slide In (Left) | Intro Animation | Slide Out (Left) | Outro Animation
+STOREDBG [b1_graphic_editor_before] tooltips: AI Video Assistant,Save,Show menu,Ask AI to edit layer
+STORECAP tap 315.4 129.0
+STORECAP tap 214.0 785.3
+STORECAP tap 249.6 850.3
+STORECAP dismiss b2_prompt
+STORECAP shot b2_prompt
+STOREDBG [b2_prompt] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 9.97s | LENGTH | 11 | LAYERS | Focus | Frame 30 (1.00 s) | 30 fps · 9.97s | GRAPHIC LAYER | Add FloatingBubbleText | MEDIA & CONTENT | Edit Graphic Source Code | Name | TIMING | Start (s) | Duration (s) | End (s) | APPEARANCE | Background Color (Hex) | Opacity | Border Radius | Border Color | Border Width | TRANSITIONS & ANIMATIONS | Slide In (Left) | Intro Animation | Slide Out (Left) | Outro Animation | Targeting: | Template (floating-bubble-text-graphic179660226410910) | Ask AI to change styling, timing, animation...
+STOREDBG [b2_prompt] tooltips: AI Video Assistant,Save,Show menu,Ask AI to edit layer,Gemini API Settings,Voice Input
+STORECAP tap 374.4 812.8
+STORECAP dismiss b2_thinking
+STORECAP shot b2_thinking
+STOREDBG [b2_thinking] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 9.97s | LENGTH | 11 | LAYERS | Focus | Frame 30 (1.00 s) | 30 fps · 9.97s | GRAPHIC LAYER | Add FloatingBubbleText | MEDIA & CONTENT | Edit Graphic Source Code | Name | TIMING | Start (s) | Duration (s) | End (s) | APPEARANCE | Background Color (Hex) | Opacity | Border Radius | Border Color | Border Width | TRANSITIONS & ANIMATIONS | Slide In (Left) | Intro Animation | Slide Out (Left) | Outro Animation | Targeting: | Template (floating-bubble-text-graphic179660226410910) | Stop | AI is generating changes...
+STOREDBG [b2_thinking] tooltips: AI Video Assistant,Save,Show menu,Ask AI to edit layer,Gemini API Settings,Voice Input
+STOREDBG [b2_after] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 9.97s | LENGTH | 11 | LAYERS | Focus | Frame 30 (1.00 s) | 30 fps · 9.97s | GRAPHIC LAYER | Add FloatingBubbleText | MEDIA & CONTENT | Edit Graphic Source Code | Name | TIMING | Start (s) | Duration (s) | End (s) | APPEARANCE | Background Color (Hex) | Opacity | Border Radius | Border Color | Border Width | TRANSITIONS & ANIMATIONS | Slide In (Left) | Intro Animation | Slide Out (Left) | Outro Animation
+STOREDBG [b2_after] tooltips: AI Video Assistant,Save,Show menu,Ask AI to edit layer
+STORECAP dismiss b3_graphic_editor_after
+STORECAP shot b3_graphic_editor_after
+STOREDBG [b3_graphic_editor_after] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 9.97s | LENGTH | 11 | LAYERS | Focus | Frame 30 (1.00 s) | 30 fps · 9.97s | GRAPHIC LAYER | Add FloatingBubbleText | MEDIA & CONTENT | Edit Graphic Source Code | Name | TIMING | Start (s) | Duration (s) | End (s) | APPEARANCE | Background Color (Hex) | Opacity | Border Radius | Border Color | Border Width | TRANSITIONS & ANIMATIONS | Slide In (Left) | Intro Animation | Slide Out (Left) | Outro Animation
+STOREDBG [b3_graphic_editor_after] tooltips: AI Video Assistant,Save,Show menu,Ask AI to edit layer
+STORECAP tap 371.4 129.0
+STOREDBG [ai-basic] layers: video:Video layer 1:0:55, video:Video layer 2:55:27, video:Video layer 3:82:27, image:Image layer 4:109:27, video:Video layer 5:136:27, video:Video layer 6:163:55, image:Image layer 7:218:27, video:Video layer 8:245:27, video:Video layer 9:272:27, audio:Focus:0:299, graphic:Floating Text Chip:120:180
+STORECAP dismiss b4_result_f140
+STORECAP shot b4_result_f140
+STOREDBG [b4_result_f140] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 9.97s | LENGTH | 11 | LAYERS | Focus | Frame 140 (4.67 s) | 30 fps · 9.97s
+STOREDBG [b4_result_f140] tooltips: AI Video Assistant,Save,Show menu
+STORECAP dismiss b4_result_f165
+STORECAP shot b4_result_f165
+STOREDBG [b4_result_f165] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 9.97s | LENGTH | 11 | LAYERS | Focus | Frame 165 (5.50 s) | 30 fps · 9.97s
+STOREDBG [b4_result_f165] tooltips: AI Video Assistant,Save,Show menu
+STORECAP dismiss b4_result_f200
+STORECAP shot b4_result_f200
+STOREDBG [b4_result_f200] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 9.97s | LENGTH | 11 | LAYERS | Focus | Frame 200 (6.67 s) | 30 fps · 9.97s
+STOREDBG [b4_result_f200] tooltips: AI Video Assistant,Save,Show menu
+STORECAP rec_stop j_ai_basic
+STOREDBG step ai-chart
+STORECAP tap 379.9 87.8
+STORECAP tap 309.5 100.3
+STORECAP rec_start j_ai_chart
+STORECAP tap 315.2 695.8
+STORECAP tap 205.7 301.0
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STORECAP tap 181.7 234.5
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STORECAP tap 181.7 466.5
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STORECAP tap 72.6 639.1
+STORECAP dismiss d1_chart_editor_before
+STORECAP shot d1_chart_editor_before
+STOREDBG [d1_chart_editor_before] texts: EDITING VIDEO: | Untitled Video 2 | 1080x1920 | VIDEO SIZE | 6s | LENGTH | 1 | LAYERS | Frame 0 (0.00 s) | 30 fps · 6s | GRAPHIC LAYER | Add ChartAnimation | MEDIA & CONTENT | Edit Graphic Source Code | Name | TIMING | Start (s) | Duration (s) | End (s) | APPEARANCE | Background Color (Hex) | Opacity | Border Radius | Border Color | Border Width | TRANSITIONS & ANIMATIONS | Fade In | Intro Animation | Fade Out | Outro Animation
+STOREDBG [d1_chart_editor_before] tooltips: AI Video Assistant,Save,Show menu,Ask AI to edit layer
+STORECAP tap 315.4 129.0
+STORECAP tap 214.0 472.9
+STORECAP tap 249.6 572.9
+STORECAP dismiss d2_prompt
+STORECAP shot d2_prompt
+STOREDBG [d2_prompt] texts: EDITING VIDEO: | Untitled Video 2 | 1080x1920 | VIDEO SIZE | 6s | LENGTH | 1 | LAYERS | Frame 0 (0.00 s) | 30 fps · 6s | GRAPHIC LAYER | Add ChartAnimation | MEDIA & CONTENT | Edit Graphic Source Code | Name | TIMING | Start (s) | Duration (s) | End (s) | APPEARANCE | Background Color (Hex) | Opacity | Border Radius | Targeting: | Template (chart-animation-graphic17966023611140) | Ask AI to change styling, timing, animation...
+STOREDBG [d2_prompt] tooltips: AI Video Assistant,Save,Show menu,Ask AI to edit layer,Gemini API Settings,Voice Input
+STORECAP tap 374.4 500.4
+STORECAP dismiss d2_thinking
+STORECAP shot d2_thinking
+STOREDBG [d2_thinking] texts: EDITING VIDEO: | Untitled Video 2 | 1080x1920 | VIDEO SIZE | 6s | LENGTH | 1 | LAYERS | Frame 0 (0.00 s) | 30 fps · 6s | GRAPHIC LAYER | Add ChartAnimation | MEDIA & CONTENT | Edit Graphic Source Code | Name | TIMING | Start (s) | Duration (s) | End (s) | APPEARANCE | Background Color (Hex) | Opacity | Border Radius | Border Color | Border Width | TRANSITIONS & ANIMATIONS | Fade In | Intro Animation | Fade Out | Outro Animation | Targeting: | Template (chart-animation-graphic17966023611140) | Stop | AI is generating changes...
+STOREDBG [d2_thinking] tooltips: AI Video Assistant,Save,Show menu,Ask AI to edit layer,Gemini API Settings,Voice Input
+STOREDBG [d2_after] texts: EDITING VIDEO: | Untitled Video 2 | 1080x1920 | VIDEO SIZE | 6s | LENGTH | 1 | LAYERS | Frame 0 (0.00 s) | 30 fps · 6s | GRAPHIC LAYER | Add ChartAnimation | MEDIA & CONTENT | Edit Graphic Source Code | Name | TIMING | Start (s) | Duration (s) | End (s) | APPEARANCE | Background Color (Hex) | Opacity | Border Radius | Border Color | Border Width | TRANSITIONS & ANIMATIONS | Fade In | Intro Animation | Fade Out | Outro Animation
+STOREDBG [d2_after] tooltips: AI Video Assistant,Save,Show menu,Ask AI to edit layer
+STORECAP dismiss d3_chart_editor_after
+STORECAP shot d3_chart_editor_after
+STOREDBG [d3_chart_editor_after] texts: EDITING VIDEO: | Untitled Video 2 | 1080x1920 | VIDEO SIZE | 6s | LENGTH | 1 | LAYERS | Frame 0 (0.00 s) | 30 fps · 6s | GRAPHIC LAYER | Add ChartAnimation | MEDIA & CONTENT | Edit Graphic Source Code | Name | TIMING | Start (s) | Duration (s) | End (s) | APPEARANCE | Background Color (Hex) | Opacity | Border Radius | Border Color | Border Width | TRANSITIONS & ANIMATIONS | Fade In | Intro Animation | Fade Out | Outro Animation
+STOREDBG [d3_chart_editor_after] tooltips: AI Video Assistant,Save,Show menu,Ask AI to edit layer
+STORECAP tap 371.4 129.0
+STORECAP dismiss d4_chart_f20
+STORECAP shot d4_chart_f20
+STOREDBG [d4_chart_f20] texts: EDITING VIDEO: | Untitled Video 2 | 1080x1920 | VIDEO SIZE | 6s | LENGTH | 1 | LAYERS | Frame 20 (0.67 s) | 30 fps · 6s
+STOREDBG [d4_chart_f20] tooltips: AI Video Assistant,Save,Show menu
+STORECAP dismiss d4_chart_f45
+STORECAP shot d4_chart_f45
+STOREDBG [d4_chart_f45] texts: EDITING VIDEO: | Untitled Video 2 | 1080x1920 | VIDEO SIZE | 6s | LENGTH | 1 | LAYERS | Frame 45 (1.50 s) | 30 fps · 6s
+STOREDBG [d4_chart_f45] tooltips: AI Video Assistant,Save,Show menu
+STORECAP dismiss d4_chart_f80
+STORECAP shot d4_chart_f80
+STOREDBG [d4_chart_f80] texts: EDITING VIDEO: | Untitled Video 2 | 1080x1920 | VIDEO SIZE | 6s | LENGTH | 1 | LAYERS | Frame 80 (2.67 s) | 30 fps · 6s
+STOREDBG [d4_chart_f80] tooltips: AI Video Assistant,Save,Show menu
+STORECAP dismiss d4_chart_f140
+STORECAP shot d4_chart_f140
+STOREDBG [d4_chart_f140] texts: EDITING VIDEO: | Untitled Video 2 | 1080x1920 | VIDEO SIZE | 6s | LENGTH | 1 | LAYERS | Frame 140 (4.67 s) | 30 fps · 6s
+STOREDBG [d4_chart_f140] tooltips: AI Video Assistant,Save,Show menu
+STORECAP rec_stop j_ai_chart
+STOREDBG step library
+STORECAP tap 315.2 695.8
+STORECAP tap 205.7 301.0
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STORECAP tap 181.7 234.5
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STORECAP tap 181.7 292.5
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STORECAP dismiss g1_library_text
+STORECAP shot g1_library_text
+STOREDBG [g1_library_text] texts: EDITING VIDEO: | Untitled Video 2 | 1080x1920 | VIDEO SIZE | 6s | LENGTH | 1 | LAYERS | Frame 140 (4.67 s) | 30 fps · 6s | Graphics Library | Background | Text | Animated Text | Bounce Text | Bubble Pop Text | Floating Text Chip | Glitch Text | Popping Scale Text | Pulsing Text | Slide Text | Typewriter Subtitle | Intro & Outro | Image & Media
+STOREDBG [g1_library_text] tooltips: AI Video Assistant,Save,Show menu
+STORECAP tap 181.7 292.5
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STORECAP tap 181.7 350.5
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STORECAP dismiss g2_library_intro
+STORECAP shot g2_library_intro
+STOREDBG [g2_library_intro] texts: EDITING VIDEO: | Untitled Video 2 | 1080x1920 | VIDEO SIZE | 6s | LENGTH | 1 | LAYERS | Frame 140 (4.67 s) | 30 fps · 6s | Graphics Library | Background | Text | Intro & Outro | Chapter Title | Cinematic Title Intro | Countdown Intro | Credits Roll | End Card | Lower Third | Quote Card | Subscribe Reminder | Title Split | Image & Media
+STOREDBG [g2_library_intro] tooltips: AI Video Assistant,Save,Show menu
+STOREDBG step templates
+STORECAP tap 379.9 87.8
+STORECAP tap 308.8 196.3
+STORECAP dismiss t1_templates_feed
+STORECAP shot t1_templates_feed
+STOREDBG [t1_templates_feed] texts: EDITING VIDEO: | Untitled Video 2 | 1080x1920 | VIDEO SIZE | 6s | LENGTH | 1 | LAYERS | Frame 140 (4.67 s) | 30 fps · 6s | Browse Templates | Viral Podcast Short | 10s · 30 FPS | 9:16 | ONE HABIT THAT | CHANGES | The standard TikTok/Reels format. High-contrast captions over a slightly darkened background with a slow cinematic zoom. | Use Template
+STOREDBG [t1_templates_feed] tooltips: AI Video Assistant,Save,Show menu
+STORECAP done all
