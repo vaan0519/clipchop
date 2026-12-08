@@ -13,20 +13,7 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
           mkdir out && cd out
           UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"
-          for tag in corporate cinematic inspiring piano ambient chill lounge elegant fashion uplifting; do
-            curl -fsSL -A "$UA" "https://mixkit.co/free-stock-music/tag/$tag/" -o p.html || continue
-            grep -oE 'https://assets\.mixkit\.co/music/[0-9]+/[0-9]+\.mp3' p.html | sort -u | head -6 | sed "s#^#$tag #" >> urls.txt
-          done
-          sort -u -k2,2 urls.txt > u.txt
-          while read -r tag url; do
-            id=$(basename "$url" .mp3)
-            curl -fsSL -A "$UA" -o "$tag-$id.mp3" "$url" || continue
-            d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$tag-$id.mp3" | cut -d. -f1)
-            if [ "${d:-0}" -lt 60 ]; then rm -f "$tag-$id.mp3"; continue; fi
-            echo "$tag-$id.mp3 ${d}s $url" >> index.txt
-          done < u.txt
-          for p in $(seq 1 3); do :; done
-          for tag in corporate cinematic inspiring piano ambient chill lounge elegant fashion uplifting acoustic happy; do curl -fsSL -A "$UA" "https://mixkit.co/free-stock-music/tag/$tag/" -o page_$tag.html || true; done
-          rm -f p.html *.mp3
+          for id in 131 173 132 160 130 175 568 763 31; do curl -fsSL -A "$UA" -o "m$id.mp3" "https://assets.mixkit.co/music/$id/$id.mp3" || true; done
+          ls -la
           git init -q && git checkout -q -b store-music && git config user.name gha && git config user.email a@b.c
           git add -A && git commit -qm music && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" store-music
