@@ -27,14 +27,14 @@ jobs:
         with: {channel: stable, flutter-version: 3.44.x, cache: true}
       - name: Demo media (Blender open movies, CC-BY)
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg imagemagick >/dev/null
           bash .github/scripts/store_media.sh "$RUNNER_TEMP/demo"
           cd "$RUNNER_TEMP/demo" && nohup python3 -m http.server 8765 >/dev/null 2>&1 &
       - name: Build capture APK
         run: |
           flutter pub get
           flutter build apk --debug --target-platform android-x64 -t integration_test/store_capture_test.dart \
-            --dart-define=STORE_DEMO=true --dart-define=GEMINI_KEY=${{ secrets.GEMINI_API_KEY }} --dart-define=CAPTURE_DARK=${{ matrix.dark }} --dart-define=CAPTURE_ONLY=ai
+            --dart-define=STORE_DEMO=true --dart-define=GEMINI_KEY=${{ secrets.GEMINI_API_KEY }} --dart-define=CAPTURE_DARK=${{ matrix.dark }} 
       - name: Run on emulator and capture
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -54,9 +54,14 @@ jobs:
           set -e
           D="$RUNNER_TEMP/capture"; [ -d "$D" ] || exit 0
           mkdir -p "$RUNNER_TEMP/demo_out" && mkdir -p "$D/demo" && cp "$RUNNER_TEMP"/demo/*.mp4 "$RUNNER_TEMP"/demo/*.jpg "$RUNNER_TEMP"/demo/*.mp3 "$RUNNER_TEMP"/demo/*.txt "$D/demo/" 2>/dev/null || true 2>/dev/null || true
+          if [ -d "$D/seq" ]; then
+            mkdir -p "$D/seqj"
+            for f in "$D"/seq/*.png; do convert "$f" -resize 720x -quality 90 "$D/seqj/$(basename "${f%.png}").jpg"; done
+            rm -rf "$D/seq"
+          fi
           cd "$D"
-          git init -q && git checkout -q -b store-assets-ai
+          git init -q && git checkout -q -b store-assets-v6
           git config user.name "github-actions" && git config user.email "actions@github.com"
           echo "run ${{ github.run_number }} (${{ github.sha }})" > RUN.txt
           git add -A && git commit -qm "Store capture run ${{ github.run_number }} [skip ci]"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" store-assets-ai
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" store-assets-v6

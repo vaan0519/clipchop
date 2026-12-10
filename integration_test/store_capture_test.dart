@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart' show timeDilation;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -202,7 +203,7 @@ Future<bool> pickInGallery(int count, String tag) async {
     await wait(700);
   }
   await shot('${tag}_picker', settle: 1500);
-  await tapFinder(find.textContaining('Confirm'), 'confirm');
+  await tapSlow(find.textContaining('Confirm'), 'confirm', ms: 2400);
   await wait(2000);
   if (find.text('Preview').evaluate().isNotEmpty && find.textContaining('Confirm').evaluate().isNotEmpty) {
     log('[$tag] picker still open (nothing selected) -> closing');
@@ -240,68 +241,111 @@ Future<void> reveal(String text, {int tries = 8}) async {
 }
 
 /// Opens the graphics library, expands [category] and adds [title]; returns once the editor is open.
-Future<bool> addGraphic(String category, String title) async {
-  await addLayer('+ GRAPHIC');
+
+late Directory ackDir;
+
+/// Slow Flutter animations so the (slow) emulator recording still captures them smoothly.
+Future<void> dilate(double d) async {
+  timeDilation = d;
+  mark('dilate', d.toStringAsFixed(1));
+  await wait(50);
+}
+
+/// Tap with slowed-down transition: logs the tap, waits for the animation to finish.
+Future<bool> tapSlow(Finder f, String label, {int ms = 2600}) async {
+  await dilate(4.0);
+  final ok = await tapFinder(f, label);
+  await wait(ms);
+  await dilate(1.0);
+  return ok;
+}
+
+Future<bool> tapTextSlow(String t, {int ms = 2600, bool last = true}) => tapSlow(last ? find.text(t).last : find.text(t).first, 'text:$t', ms: ms);
+
+/// Frame-accurate screenshot synced with the host (host touches an ack file via run-as).
+Future<void> snap(String name) async {
+  final ack = File('${ackDir.path}/$name');
+  mark('seqshot', name);
+  final end = DateTime.now().add(const Duration(seconds: 15));
+  while (!ack.existsSync() && DateTime.now().isBefore(end)) { await Future<void>.delayed(const Duration(milliseconds: 60)); }
+}
+
+/// Plays the editor frame by frame: seek, settle, snapshot.
+Future<void> seq(String name, int from, int to, {int step = 2, int settleMs = 900}) async {
+  StoreDemo.clearSelection?.call();
+  StoreDemo.seek?.call(from);
+  await wait(2500);
+  StoreDemo.clearSelection?.call();
+  mark('seq_start', '$name $from $to $step');
+  var k = 0;
+  for (var f = from; f <= to; f += step) {
+    StoreDemo.seek?.call(f);
+    await wait(settleMs);
+    await snap('${name}_${(k++).toString().padLeft(4, '0')}');
+  }
+  mark('seq_end', name);
+}
+
+/// Types into a field character by character (no soft keyboard is installed on the capture device).
+Future<void> typeInto(Finder field, String text, {int cps = 28}) async {
+  final et = find.descendant(of: field, matching: find.byType(EditableText));
+  if (et.evaluate().isEmpty) return;
+  final ctrl = T.c.widget<EditableText>(et.first).controller;
+  mark('typing', 'start');
+  for (var i = 1; i <= text.length; i++) {
+    ctrl.text = text.substring(0, i);
+    ctrl.selection = TextSelection.collapsed(offset: i);
+    await Future<void>.delayed(Duration(milliseconds: 1000 ~/ cps));
+  }
+  mark('typing', 'end');
+}
+
+Future<void> openCreateItem(String item) async {
+  await tapSlow(find.byIcon(Icons.create), 'create', ms: 2200);
+  await tapTextSlow(item, ms: 2400);
+}
+
+Future<void> addLayerSlow(String button) async {
+  await tapSlow(iconOf(Icons.add, 24), 'add-layer', ms: 2400);
+  await waitFor(find.text('Add Layer'), timeoutMs: 10000);
+  await tapTextSlow(button, ms: 2600);
+}
+
+Future<bool> openGraphic(String category, String title) async {
+  await addLayerSlow('+ GRAPHIC');
   if (!await waitFor(find.text('Graphics Library'), timeoutMs: 15000)) return false;
-  await wait(1500);
-  for (final c in ['Background', 'Text', 'Intro & Outro', 'Image & Media', 'Charts & Data']) {
-    // collapse anything open that isn't ours (first item of each category as the probe)
-    final probe = {'Background': 'Bokeh Circles', 'Text': 'Animated Text', 'Intro & Outro': 'Chapter Title', 'Image & Media': 'Split Screen', 'Charts & Data': 'Bar Chart'}[c]!;
-    if (c != category && find.text(probe).evaluate().isNotEmpty) { await tapText(c); await wait(1200); }
+  await wait(1000);
+  final probes = {'Background': 'Bokeh Circles', 'Text': 'Animated Text', 'Intro & Outro': 'Chapter Title', 'Image & Media': 'Split Screen', 'Charts & Data': 'Bar Chart'};
+  for (final c in probes.keys) {
+    if (c != category && find.text(probes[c]!).evaluate().isNotEmpty) { await tapText(c); await wait(1000); }
   }
   await reveal(category);
-  if (find.text(title).evaluate().isEmpty) { await tapText(category); await wait(2500); }
+  if (find.text(title).evaluate().isEmpty) await tapTextSlow(category, ms: 2400);
   await reveal(title);
-  if (!await tapText(title)) return false;
-  await wait(5000);
+  await wait(20000); // let the live previews load
+  if (!await tapTextSlow(title, ms: 3500)) return false;
+  await wait(3000);
   return true;
 }
 
-/// Opens the AI sheet from the open layer editor, types [prompt], sends and waits for the result.
-Future<bool> askAi(String prompt, String tag, {String? targetName}) async {
+Future<bool> aiEdit(String prompt, String tag, {required String targetName}) async {
   if (kGeminiKey.isEmpty) { log('no Gemini key: skipping $tag'); return false; }
-  await tapFinder(find.byIcon(Icons.auto_awesome), 'ai-sparkle');
-  await wait(2500);
-  if (targetName != null) {
-    // switch "Targeting" to the graphic's own template code
-    await tapText(targetName);
-    await wait(1200);
-    await tapFinder(find.textContaining('Template code'), 'target-template');
-    await wait(1200);
-  }
+  await tapSlow(find.byIcon(Icons.auto_awesome), 'ai-sparkle', ms: 2600);
+  await tapTextSlow(targetName, ms: 1800);
+  await tapSlow(find.textContaining('Template code'), 'target-template', ms: 1800);
   final fields = find.byType(TextField);
   if (fields.evaluate().isEmpty) return false;
-  await T.enterText(fields.last, prompt);
+  await typeInto(fields.last, prompt);
   await wait(1200);
-  await shot('${tag}_prompt', settle: 300);
-  await tapFinder(find.byIcon(Icons.send), 'ai-send');
-  await wait(700);
-  await shot('${tag}_thinking', settle: 0);
+  await shot('${tag}_prompt', settle: 200);
+  await tapSlow(find.byIcon(Icons.send), 'ai-send', ms: 1500);
+  mark('ai', 'thinking');
   final end = DateTime.now().add(const Duration(seconds: 150));
-  while (find.text('Stop').evaluate().isNotEmpty && DateTime.now().isBefore(end)) { await wait(1000); }
-  await wait(4000);
-  dump('${tag}_after');
+  while (find.text('Stop').evaluate().isNotEmpty && DateTime.now().isBefore(end)) { await wait(500); }
+  mark('ai', 'done');
+  await wait(3500);
+  await shot('${tag}_result', settle: 300);
   return true;
-}
-
-Future<void> exportRender(String tag, {String quality = 'Social HQ'}) async {
-  await popToStudio();
-  await studioFrame(0, settle: 1500);
-  await tapFinder(find.byTooltip('Save'), 'save');
-  await wait(2500);
-  await shot('${tag}_export_options', settle: 300);
-  await tapText(quality, last: false);
-  await wait(800);
-  final before = find.textContaining('Saved to').evaluate().length;
-  await tapText('Add to Render Queue');
-  await wait(12000);
-  await shot('${tag}_rendering', settle: 0);
-  final end = DateTime.now().add(const Duration(minutes: 14));
-  while (find.textContaining('Saved to').evaluate().length <= before && DateTime.now().isBefore(end)) { await wait(3000); }
-  await shot('${tag}_render_done', settle: 500);
-  mark('exec', 'front');
-  await wait(6000);
-  await popToStudio();
 }
 
 void main() {
@@ -314,7 +358,8 @@ void main() {
     await prefs.setBool('clipchop_onboarding_walkthrough_done_v2', true);
     await prefs.setString('clipchop_theme_mode_v1', kDark ? 'dark' : 'light');
     if (kGeminiKey.isNotEmpty) await prefs.setString('clipchop_gemini_api_keys', jsonEncode([kGeminiKey]));
-    log('gemini key present: ${kGeminiKey.isNotEmpty}');
+    ackDir = Directory('${(await getApplicationSupportDirectory()).path}/acks')..createSync(recursive: true);
+    log('ack dir ${ackDir.path}');
 
     final dir = Directory('${(await getTemporaryDirectory()).path}/storedemo')..createSync(recursive: true);
     final manifest = jsonDecode(await (await fetch('manifest.json', dir)).readAsString()) as Map<String, dynamic>;
@@ -327,190 +372,154 @@ void main() {
       return '$kHost/clip${(vi++ % 5) + 1}.mp4';
     };
     final trip = (manifest['trip'] as List).cast<String>();
-    final reel = (manifest['reel'] as List).cast<Map<String, dynamic>>();
 
     app.main();
-    await wait(6000);
+    await wait(7000);
+    await waitFor(find.text('Reelify'), timeoutMs: 30000);
+    await shot('a1_welcome');
+    await tapText('Skip for now');
+    await wait(3000);
 
-    // ================= Welcome =================
-    await step('welcome', () async {
-      await waitFor(find.text('Reelify'), timeoutMs: 30000);
-      await shot('a1_welcome');
-    });
-
-    // ================= Reverse Engineer + Remake =================
-    if (kOnly.isEmpty) await step('reverse', () async {
+    // ================= J1: Reverse Engineer -> remake =================
+    await step('reverse', () async {
       await recStart('j_reverse');
-      if (find.text('Reverse Engineer').evaluate().isEmpty) {
-        await tapFinder(find.byIcon(Icons.create), 'create');
-        await wait(800);
-      }
-      await tapText('Reverse Engineer');
+      mark('beat', 'empty');
+      await wait(2500);
+      await openCreateItem('Reverse Engineer');
       await waitFor(find.textContaining('scene cuts'), timeoutMs: 30000);
-      await shot('r1_finding_cuts', settle: 1200);
+      mark('beat', 'finding');
       await waitFor(find.text('Replace Media'), timeoutMs: 240000);
-      await wait(4000);
+      await wait(3000);
       await waitGone(spinners(), timeoutMs: 150000);
-      await shot('r2_scenes_found', settle: 3000);
-      await tapFinder(find.byIcon(Icons.folder_special), 'remix-pick');
+      mark('beat', 'scenes');
+      await wait(3000);
+      await shot('r2_scenes_found', settle: 200);
+      await tapSlow(find.byIcon(Icons.folder_special), 'remix-pick', ms: 3000);
       var ok = await pickInGallery(8, 'r3');
       if (!ok) {
         StoreDemo.remixFiles = [for (final f in trip) await fetch(f, dir)];
         await tapFinder(find.byIcon(Icons.folder_special), 'remix-pick-demo');
       }
       await waitFor(find.text('Replace Media'), timeoutMs: 60000);
-      await wait(4000);
+      await wait(3000);
       await waitGone(spinners(), timeoutMs: 120000);
-      await shot('r4_scenes_replaced', settle: 3000);
-      await tapFinder(appBarCheck(), 'remix-check');
+      mark('beat', 'replaced');
+      await wait(3000);
+      await shot('r4_scenes_replaced', settle: 200);
+      await tapSlow(appBarCheck(), 'remix-check', ms: 2600);
       await waitFor(find.text('Create New Video?'), timeoutMs: 30000);
-      await shot('r5_insert_create', settle: 800);
-      await tapText('Create');
-      await wait(9000);
-      layers('remake');
-      for (final f in [15, 60, 110, 170]) {
-        await studioFrame(f, settle: 7000);
-        await shot('r6_result_f$f', settle: 300);
-      }
-      await timeline(true);
-      await shot('r7_result_timeline');
-      await timeline(false);
+      await tapTextSlow('Create', ms: 3000);
+      await wait(7000);
+      mark('beat', 'editor');
       await recStop('j_reverse');
+      layers('remake');
+      await seq('s_remake', 0, 186, step: 2, settleMs: 900);
     });
-    if (kOnly.isEmpty) await step('remake-export', () => exportRender('rx'));
 
-    // ================= Reelify =================
+    // ================= J2: Reelify =================
     mark('exec', 'push_party');
     await wait(30000);
     await step('reelify', () async {
-      await recStart('j_reelify');
-      await tapFinder(find.byIcon(Icons.create), 'create');
-      await wait(1200);
-      await shot('l0_create_menu', settle: 300);
-      await tapText('Reelify');
-      final picked = await pickInGallery(9, 'l1');
-      if (!picked) {
-        if (find.text('Reel Preview').evaluate().isEmpty) await popToStudio();
-        StoreDemo.reelFiles = [for (final c in reel) await fetch(c['file'] as String, dir)];
-        StoreDemo.reelDurations = [for (final c in reel) (c['duration'] as num).toDouble()];
-        await tapFinder(find.byIcon(Icons.create), 'create');
-        await wait(1000);
-        await tapText('Reelify');
-      }
-      await waitFor(find.text('Reel Preview'), timeoutMs: 120000);
+      await openCreateItem('New Video');
       await wait(3000);
+      await recStart('j_reelify');
+      mark('beat', 'empty');
+      await wait(2500);
+      await openCreateItem('Reelify');
+      final picked = await pickInGallery(9, 'l1');
+      if (!picked) { log('reelify picker failed'); return; }
+      await waitFor(find.text('Reel Preview'), timeoutMs: 120000);
+      mark('beat', 'analyzing');
       final end = DateTime.now().add(const Duration(seconds: 120));
-      while (find.textContaining('Analyzing').evaluate().isNotEmpty && DateTime.now().isBefore(end)) { await wait(500); }
-      await wait(8000);
-      await shot('l2_reel_preview');
-      await tapFinder(appBarCheck(), 'reel-check');
-      await waitFor(find.text('Create New Video?'), timeoutMs: 30000);
-      await tapText('Create');
+      while (find.textContaining('Analyzing').evaluate().isNotEmpty && DateTime.now().isBefore(end)) { await wait(400); }
+      mark('beat', 'preview');
       await wait(9000);
-      layers('reelify');
-      for (final f in [20, 75, 140]) {
-        await studioFrame(f, settle: 7000);
-        await shot('l4_result_f$f', settle: 300);
-      }
+      await shot('l2_reel_preview', settle: 200);
+      await tapSlow(appBarCheck(), 'reel-check', ms: 2600);
+      await waitFor(find.text('Create New Video?'), timeoutMs: 30000);
+      await tapTextSlow('Create', ms: 3000);
+      await wait(7000);
+      mark('beat', 'editor');
       await recStop('j_reelify');
+      layers('reelify');
+      await seq('s_reel', 0, 186, step: 2, settleMs: 900);
     });
-    if (kOnly.isEmpty) await step('reel-export-plain', () => exportRender('lp'));
 
-    // ================= Captions on the reel =================
-    if (kOnly.isEmpty) await step('captions', () async {
+    // ================= J3: Auto captions =================
+    await step('captions', () async {
+      StoreDemo.seek?.call(0);
+      await wait(2000);
       await recStart('j_captions');
-      StoreDemo.seek?.call(0);
-      await wait(1500);
-      await addLayer('+ AUTOCAP');
+      mark('beat', 'empty');
+      await wait(2000);
+      await addLayerSlow('+ AUTOCAP');
       await wait(5000);
-      final idx = (StoreDemo.layerSummary?.call() ?? []).indexWhere((l) => l.startsWith('autocap'));
-      if (idx >= 0) {
-        unawaited(StoreDemo.openLayer!(idx));
-        await wait(3500);
-        await shot('c1_caption_editor');
-        await tapText('Hormozi (Bold Neon Yellow)');
-        await wait(1500);
-        await shot('c2_caption_styles', settle: 500);
-        await tapText('Hormozi (Bold Neon Yellow)');
-        await wait(1500);
-        await saveEditor();
-      }
-      for (final f in [15, 55, 95, 135]) {
-        await studioFrame(f, settle: 9000);
-        await shot('c3_result_f$f', settle: 300);
-      }
+      mark('beat', 'added');
       await recStop('j_captions');
+      await seq('s_caps', 0, 210, step: 2, settleMs: 900);
     });
 
-    // ================= AI: restyle a title =================
-    await step('ai-basic', () async {
-      await recStart('j_ai_basic');
-      StoreDemo.seek?.call(30);
+    // ================= J4: AI restyles a title =================
+    await step('ai-title', () async {
+      StoreDemo.seek?.call(20);
+      await wait(2000);
+      await recStart('j_ai_title');
+      mark('beat', 'empty');
+      await wait(2000);
+      if (!await openGraphic('Text', 'Floating Text Chip')) return;
+      mark('beat', 'editor-before');
       await wait(1500);
-      if (!await addGraphic('Text', 'Floating Text Chip')) return;
-      await shot('b1_graphic_editor_before');
-      await askAi("Change the text to 'IBIZA NIGHTS'. Make it huge (130px), extra bold, gold (#FFD54A) with a soft golden glow, no background bubble, centered on screen.", 'b2', targetName: 'Floating Text Chip');
-      await shot('b3_graphic_editor_after');
-      await saveEditor();
-      layers('ai-basic');
-      final g = (StoreDemo.layerSummary?.call() ?? []).lastWhere((l) => l.startsWith('graphic'), orElse: () => 'graphic:x:30:300');
-      final gs = int.tryParse(g.split(':')[2]) ?? 30;
-      for (final f in [gs + 20, gs + 45, gs + 80]) {
-        await studioFrame(f, settle: 8000);
-        await shot('b4_result_f$f', settle: 300);
-      }
-      await recStop('j_ai_basic');
+      await aiEdit("Change the text to 'IBIZA NIGHTS'. Make it huge (130px), extra bold, gold (#FFD54A) with a soft golden glow, no background bubble, centered on screen.", 'b', targetName: 'Floating Text Chip');
+      await tapSlow(find.byIcon(Icons.check), 'editor-save', ms: 3000);
+      mark('beat', 'saved');
+      await wait(2500);
+      await recStop('j_ai_title');
+      final g = (StoreDemo.layerSummary?.call() ?? []).lastWhere((l) => l.startsWith('graphic'), orElse: () => 'graphic:x:20:300');
+      final gs = int.tryParse(g.split(':')[2]) ?? 20;
+      await seq('s_title', gs, gs + 140, step: 2, settleMs: 900);
     });
-    if (kOnly.isEmpty) await step('reel-export', () => exportRender('lx'));
 
-    // ================= AI: your data in a chart =================
-    await step('ai-chart', () async {
+    // ================= J5: Export =================
+    await step('export', () async {
       await popToStudio();
-      await tapFinder(find.byIcon(Icons.create), 'create');
-      await wait(1000);
-      await tapText('New Video');
-      await wait(4000);
-      await popToStudio();
-      await recStart('j_ai_chart');
       StoreDemo.seek?.call(0);
-      if (!await addGraphic('Charts & Data', 'Bar Chart')) return;
-      await shot('d1_chart_editor_before');
-      await askAi('Use my data: Instagram followers per month — Jan 1.2k, Feb 1.9k, Mar 2.6k, Apr 4.1k, May 6.8k, Jun 9.5k. Title: "My growth in 2026". Purple bars, bold white labels.', 'd2', targetName: 'Bar Chart');
-      await shot('d3_chart_editor_after');
-      await saveEditor();
-      for (final f in [20, 45, 80, 140]) {
-        await studioFrame(f, settle: 8000);
-        await shot('d4_chart_f$f', settle: 300);
-      }
-      await recStop('j_ai_chart');
+      await wait(2000);
+      await recStart('j_export');
+      mark('beat', 'empty');
+      await wait(2000);
+      await tapSlow(find.byTooltip('Save'), 'save', ms: 2800);
+      await tapTextSlow('Social HQ', ms: 1500, last: false);
+      final before = find.textContaining('Saved to').evaluate().length;
+      await tapTextSlow('Add to Render Queue', ms: 2000);
+      mark('beat', 'rendering');
+      final end = DateTime.now().add(const Duration(minutes: 14));
+      while (find.textContaining('Saved to').evaluate().length <= before && DateTime.now().isBefore(end)) { await wait(1500); }
+      mark('beat', 'done');
+      await wait(4000);
+      await recStop('j_export');
+      mark('exec', 'front');
+      await wait(6000);
+      await popToStudio();
     });
-    await popToStudio();
 
-    // ================= Graphics library =================
-    await step('library', () async {
-      await addLayer('+ GRAPHIC');
-      await waitFor(find.text('Graphics Library'), timeoutMs: 15000);
+    // ================= J6: AI chart from your data =================
+    await step('ai-chart', () async {
+      await openCreateItem('New Video');
+      await wait(3000);
+      StoreDemo.seek?.call(0);
+      await recStart('j_ai_chart');
+      mark('beat', 'empty');
+      await wait(2500);
+      if (!await openGraphic('Charts & Data', 'Bar Chart')) return;
+      mark('beat', 'editor-before');
       await wait(1500);
-      if (find.text('Bokeh Circles').evaluate().isNotEmpty) { await tapText('Background'); await wait(1200); }
-      if (find.text('Animated Text').evaluate().isEmpty) { await tapText('Text'); }
-      await wait(45000);
-      await shot('g1_library_text', settle: 0);
-      await tapText('Text'); await wait(1200);
-      await tapText('Intro & Outro');
-      await wait(45000);
-      await shot('g2_library_intro', settle: 0);
+      await aiEdit('Use my data: Instagram followers per month — Jan 1.2k, Feb 1.9k, Mar 2.6k, Apr 4.1k, May 6.8k, Jun 9.5k. Title: "My growth in 2026". Purple bars, bold white labels.', 'd', targetName: 'Bar Chart');
+      await tapSlow(find.byIcon(Icons.check), 'editor-save', ms: 3000);
+      mark('beat', 'saved');
+      await wait(2500);
+      await recStop('j_ai_chart');
+      await seq('s_chart', 0, 165, step: 1, settleMs: 450);
     });
-    await popToStudio();
-
-    // ================= Templates =================
-    await step('templates', () async {
-      await tapFinder(find.byIcon(Icons.create), 'create');
-      await wait(1000);
-      await tapText('Templates');
-      await wait(45000);
-      await shot('t1_templates_feed', settle: 0);
-    });
-    await popToStudio();
 
     mark('done', 'all');
     await wait(3000);

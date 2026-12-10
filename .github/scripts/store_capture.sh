@@ -4,12 +4,14 @@
 set -uo pipefail
 APK=$1; OUT=$2; PKG=com.appdev.clipchop
 DEMO=${DEMO_DIR:-}
-mkdir -p "$OUT/shots" "$OUT/videos" "$OUT/renders"
+mkdir -p "$OUT/shots" "$OUT/videos" "$OUT/renders" "$OUT/seq"
 EV="$OUT/events.txt"; : > "$EV"
 adb shell settings put system screen_off_timeout 1800000
 adb shell svc power stayon true
 adb install -r -g "$APK"
 adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher || true
+# No soft keyboard on the capture device (text is typed programmatically)
+for ime in $(adb shell ime list -s | tr -d '\r'); do adb shell ime disable "$ime" || true; done
 adb shell settings put global sysui_demo_allowed 1
 adb shell am broadcast -a com.android.systemui.demo -e command enter
 adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0941
@@ -41,6 +43,9 @@ adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1
       *"STORECAP "*) echo "$(date +%s.%N) ${line##*STORECAP }" >> "$EV" ;;
     esac
     case "$line" in
+      *"STORECAP seqshot "*) n=${line##*STORECAP seqshot }
+           adb exec-out screencap -p > "$OUT/seq/$n.png" </dev/null
+           adb shell run-as $PKG touch "files/acks/$n" </dev/null ;;
       *"STORECAP shot "*)  n=${line##*STORECAP shot };  adb exec-out screencap -p > "$OUT/shots/$n.png" </dev/null ;;
       *"STORECAP rec_start "*) n=${line##*STORECAP rec_start }
            (adb shell screenrecord --bit-rate 16000000 --time-limit 178 "/sdcard/$n.mp4" >/dev/null 2>&1 </dev/null &) ;;
