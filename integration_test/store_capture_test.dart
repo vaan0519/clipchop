@@ -305,6 +305,13 @@ Future<void> openCreateItem(String item) async {
   await tapTextSlow(item, ms: 2400);
 }
 
+Future<void> newEmptyVideo() async {
+  await openCreateItem('New Video');
+  await wait(3500);
+  if (find.text('Skip for now').evaluate().isNotEmpty) { await tapText('Skip for now'); await wait(2500); }
+  await popToStudio();
+}
+
 Future<void> addLayerSlow(String button) async {
   await tapSlow(iconOf(Icons.add, 24), 'add-layer', ms: 2400);
   await waitFor(find.text('Add Layer'), timeoutMs: 10000);
@@ -381,7 +388,7 @@ void main() {
     await wait(3000);
 
     // ================= J1: Reverse Engineer -> remake =================
-    await step('reverse', () async {
+    if (kOnly.isEmpty) await step('reverse', () async {
       await recStart('j_reverse');
       mark('beat', 'empty');
       await wait(2500);
@@ -420,8 +427,7 @@ void main() {
     mark('exec', 'push_party');
     await wait(30000);
     await step('reelify', () async {
-      await openCreateItem('New Video');
-      await wait(3000);
+      await newEmptyVideo();
       await recStart('j_reelify');
       mark('beat', 'empty');
       await wait(2500);
@@ -504,8 +510,7 @@ void main() {
 
     // ================= J6: AI chart from your data =================
     await step('ai-chart', () async {
-      await openCreateItem('New Video');
-      await wait(3000);
+      await newEmptyVideo();
       StoreDemo.seek?.call(0);
       await recStart('j_ai_chart');
       mark('beat', 'empty');

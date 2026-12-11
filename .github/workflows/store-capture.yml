@@ -34,7 +34,7 @@ jobs:
         run: |
           flutter pub get
           flutter build apk --debug --target-platform android-x64 -t integration_test/store_capture_test.dart \
-            --dart-define=STORE_DEMO=true --dart-define=GEMINI_KEY=${{ secrets.GEMINI_API_KEY }} --dart-define=CAPTURE_DARK=${{ matrix.dark }} 
+            --dart-define=STORE_DEMO=true --dart-define=GEMINI_KEY=${{ secrets.GEMINI_API_KEY }} --dart-define=CAPTURE_DARK=${{ matrix.dark }} --dart-define=CAPTURE_ONLY=noreverse 
       - name: Run on emulator and capture
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -60,8 +60,8 @@ jobs:
             rm -rf "$D/seq"
           fi
           cd "$D"
-          git init -q && git checkout -q -b store-assets-v6
+          git init -q && git checkout -q -b store-assets-v6b
           git config user.name "github-actions" && git config user.email "actions@github.com"
           echo "run ${{ github.run_number }} (${{ github.sha }})" > RUN.txt
           git add -A && git commit -qm "Store capture run ${{ github.run_number }} [skip ci]"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" store-assets-v6
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" store-assets-v6b

@@ -35,6 +35,10 @@ if [ -n "$DEMO" ]; then
 fi
 adb logcat -c
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1
+sleep 8
+adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null
+adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0941 >/dev/null
+adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null
 (
   adb logcat -v raw -s flutter:I </dev/null | while IFS= read -r line; do
     line=${line//$'\r'/}
