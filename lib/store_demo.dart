@@ -9,6 +9,9 @@ class StoreDemo {
   /// Video used by Reverse Engineer instead of the file picker.
   static String? reverseVideoPath;
 
+  /// Project zip used by Import Project instead of the file picker.
+  static String? importZipPath;
+
   /// Clips used by Reelify / + REEL instead of the gallery picker.
   static List<File>? reelFiles;
   static List<double>? reelDurations;

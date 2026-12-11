@@ -8,7 +8,7 @@ permissions:
 jobs:
   capture:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 300
     strategy:
       fail-fast: false
       matrix:
@@ -29,12 +29,14 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg imagemagick >/dev/null
           bash .github/scripts/store_media.sh "$RUNNER_TEMP/demo"
+          git fetch -q origin store-adproj && git --work-tree="$RUNNER_TEMP/demo" checkout origin/store-adproj -- . && git reset -q
+          ls -la "$RUNNER_TEMP/demo"
           cd "$RUNNER_TEMP/demo" && nohup python3 -m http.server 8765 >/dev/null 2>&1 &
       - name: Build capture APK
         run: |
           flutter pub get
           flutter build apk --debug --target-platform android-x64 -t integration_test/store_capture_test.dart \
-            --dart-define=STORE_DEMO=true --dart-define=GEMINI_KEY=${{ secrets.GEMINI_API_KEY }} --dart-define=CAPTURE_DARK=${{ matrix.dark }} --dart-define=CAPTURE_ONLY=noreverse 
+            --dart-define=STORE_DEMO=true --dart-define=GEMINI_KEY=${{ secrets.GEMINI_API_KEY }} --dart-define=CAPTURE_DARK=${{ matrix.dark }} --dart-define=CAPTURE_ONLY=adproj 
       - name: Run on emulator and capture
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -60,8 +62,8 @@ jobs:
             rm -rf "$D/seq"
           fi
           cd "$D"
-          git init -q && git checkout -q -b store-assets-v6b
+          git init -q && git checkout -q -b store-assets-v7proj
           git config user.name "github-actions" && git config user.email "actions@github.com"
           echo "run ${{ github.run_number }} (${{ github.sha }})" > RUN.txt
           git add -A && git commit -qm "Store capture run ${{ github.run_number }} [skip ci]"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" store-assets-v6b
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" store-assets-v7proj

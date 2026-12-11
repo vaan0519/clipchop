@@ -387,6 +387,41 @@ void main() {
     await tapText('Skip for now');
     await wait(3000);
 
+    // ================= Ad projects: import zip -> render in app =================
+    if (kOnly == 'adproj') {
+      final names = (await (await fetch('adproj.txt', dir)).readAsString()).split('\n').where((l) => l.trim().isNotEmpty).toList();
+      for (var i = 0; i < names.length; i++) {
+        await step('adproj-$i', () async {
+          StoreDemo.importZipPath = (await fetch(names[i].trim(), dir)).path;
+          await openCreateItem('Import Project');
+          await waitFor(find.textContaining('Project imported'), timeoutMs: 120000);
+          await wait(25000);
+          StoreDemo.seek?.call(0);
+          await wait(4000);
+          await shot('p${i}_editor_f0', settle: 500);
+          for (final f in [75, 200, 330, 470, 600]) {
+            StoreDemo.seek?.call(f);
+            await wait(5000);
+            await shot('p${i}_editor_f$f', settle: 500);
+          }
+          StoreDemo.seek?.call(0);
+          await wait(2000);
+          await tapSlow(find.byTooltip('Save'), 'save', ms: 2800);
+          await tapTextSlow('Social HQ', ms: 1500, last: false);
+          final before = find.textContaining('Saved to').evaluate().length;
+          await tapTextSlow('Add to Render Queue', ms: 2000);
+          final end = DateTime.now().add(const Duration(minutes: 45));
+          while (find.textContaining('Saved to').evaluate().length <= before && DateTime.now().isBefore(end)) { await wait(3000); }
+          log('render done for ${names[i]}');
+          await wait(4000);
+          await popToStudio();
+        });
+      }
+      mark('done', 'all');
+      await wait(3000);
+      return;
+    }
+
     // ================= J1: Reverse Engineer -> remake =================
     if (kOnly.isEmpty) await step('reverse', () async {
       await recStart('j_reverse');

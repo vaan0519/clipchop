@@ -64,7 +64,7 @@ adb shell am broadcast -a com.android.systemui.demo -e command notifications -e 
   done
 ) &
 W=$!
-for i in $(seq 1 900); do
+for i in $(seq 1 2400); do
   [ -f /tmp/capture_done ] && break
   if ! adb shell pidof $PKG >/dev/null; then echo "app died"; sleep 8; adb shell pidof $PKG >/dev/null || break; fi
   sleep 6

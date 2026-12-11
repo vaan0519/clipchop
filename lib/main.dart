@@ -7827,11 +7827,17 @@ class _StudioScreenState extends State<StudioScreen> with WidgetsBindingObserver
     }
 
     try {
-      final result = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['zip']);
-      if (result == null || result.files.single.path == null) return;
+      String? pickedZip;
+      if (kStoreDemo && StoreDemo.importZipPath != null) {
+        pickedZip = StoreDemo.importZipPath;
+      } else {
+        final result = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['zip']);
+        if (result == null || result.files.single.path == null) return;
+        pickedZip = result.files.single.path!;
+      }
 
       setState(() => _isProcessingProject = true);
-      final bytes = await File(result.files.single.path!).readAsBytes();
+      final bytes = await File(pickedZip!).readAsBytes();
       final archive = ZipDecoder().decodeBytes(bytes);
 
       final projectFile = archive.findFile('project.json');
