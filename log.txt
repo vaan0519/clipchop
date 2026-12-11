@@ -1,0 +1,101 @@
+--------- beginning of main
+[IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(104)] Using the Impeller rendering backend (OpenGLES).
+The Dart VM service is listening on http://127.0.0.1:43539/3BIgToARoZE=/
+STOREDBG ack dir /data/user/0/com.appdev.clipchop/files/acks
+[ERROR:flutter/impeller/entity/contents/contents.cc(119)] Break on 'ImpellerValidationBreak' to inspect point of failure: Contents::SetInheritedOpacity should never be called when Contents::CanAcceptOpacity returns false.
+[ERROR:flutter/impeller/entity/contents/contents.cc(119)] Break on 'ImpellerValidationBreak' to inspect point of failure: Contents::SetInheritedOpacity should never be called when Contents::CanAcceptOpacity returns false.
+[ERROR:flutter/impeller/entity/contents/contents.cc(119)] Break on 'ImpellerValidationBreak' to inspect point of failure: Contents::SetInheritedOpacity should never be called when Contents::CanAcceptOpacity returns false.
+STORECAP dismiss a1_welcome
+STORECAP shot a1_welcome
+STOREDBG [a1_welcome] texts: EDITING VIDEO: | Untitled Video | 1080x1920 | VIDEO SIZE | 10s | LENGTH | 0 | LAYERS | Frame 0 (0.00 s) | 30 fps · 10s | Welcome to ClipChop | What would you like to create today? | Reelify | Reverse Engineer | Browse Templates | Skip for now
+STOREDBG [a1_welcome] tooltips: AI Video Assistant,Save,Show menu
+STORECAP tap 205.7 641.0
+STOREDBG step adproj-0
+STORECAP dilate 4.0
+STORECAP tap 379.9 87.8
+STORECAP dilate 1.0
+STORECAP dilate 4.0
+STORECAP tap 321.1 404.3
+STORECAP dilate 1.0
+STOREDBG flutter error: A RenderFlex overflowed by 22 pixels on the bottom.
+STORECAP dismiss p0_editor_f0
+STORECAP shot p0_editor_f0
+STOREDBG [p0_editor_f0] texts: EDITING VIDEO: | Ad · Remake + Reelify import | 1080x1920 | VIDEO SIZE | 30.70s | LENGTH | 41 | LAYERS | Soundtrack | Frame 0 (0.00 s) | 30 fps · 30.70s
+STOREDBG [p0_editor_f0] tooltips: AI Video Assistant,Save,Show menu
+STORECAP dismiss p0_editor_f75
+STORECAP shot p0_editor_f75
+STOREDBG [p0_editor_f75] texts: EDITING VIDEO: | Ad · Remake + Reelify import | 1080x1920 | VIDEO SIZE | 30.70s | LENGTH | 41 | LAYERS | Soundtrack | Frame 75 (2.50 s) | 30 fps · 30.70s
+STOREDBG [p0_editor_f75] tooltips: AI Video Assistant,Save,Show menu
+STORECAP dismiss p0_editor_f200
+STORECAP shot p0_editor_f200
+STOREDBG [p0_editor_f200] texts: EDITING VIDEO: | Ad · Remake + Reelify import | 1080x1920 | VIDEO SIZE | 30.70s | LENGTH | 41 | LAYERS | Soundtrack | Frame 200 (6.67 s) | 30 fps · 30.70s
+STOREDBG [p0_editor_f200] tooltips: AI Video Assistant,Save,Show menu
+STORECAP dismiss p0_editor_f330
+STORECAP shot p0_editor_f330
+STOREDBG [p0_editor_f330] texts: EDITING VIDEO: | Ad · Remake + Reelify import | 1080x1920 | VIDEO SIZE | 30.70s | LENGTH | 41 | LAYERS | Soundtrack | Frame 330 (11.00 s) | 30 fps · 30.70s
+STOREDBG [p0_editor_f330] tooltips: AI Video Assistant,Save,Show menu
+STORECAP dismiss p0_editor_f470
+STORECAP shot p0_editor_f470
+STOREDBG [p0_editor_f470] texts: EDITING VIDEO: | Ad · Remake + Reelify import | 1080x1920 | VIDEO SIZE | 30.70s | LENGTH | 41 | LAYERS | Soundtrack | Frame 470 (15.67 s) | 30 fps · 30.70s
+STOREDBG [p0_editor_f470] tooltips: AI Video Assistant,Save,Show menu
+STORECAP dismiss p0_editor_f600
+STORECAP shot p0_editor_f600
+STOREDBG [p0_editor_f600] texts: EDITING VIDEO: | Ad · Remake + Reelify import | 1080x1920 | VIDEO SIZE | 30.70s | LENGTH | 41 | LAYERS | Soundtrack | Frame 600 (20.00 s) | 30 fps · 30.70s
+STOREDBG [p0_editor_f600] tooltips: AI Video Assistant,Save,Show menu
+STORECAP dilate 4.0
+STORECAP tap 335.4 87.8
+STORECAP dilate 1.0
+STORECAP dilate 4.0
+STORECAP tap 68.7 431.0
+STORECAP dilate 1.0
+STORECAP dilate 4.0
+STORECAP tap 218.7 508.5
+STOREDBG flutter error: A RenderFlex overflowed by 20 pixels on the bottom.
+STORECAP dilate 1.0
+Loading ffmpeg-kit-flutter.
+Loaded ffmpeg-kit-flutter-android-full-gpl-x86_64-8.0.0.
+STOREDBG render done for clipchop_ad_main_1_remake_reelify.zip
+STOREDBG step adproj-1
+STORECAP dilate 4.0
+STORECAP tap 379.9 87.8
+STORECAP dilate 1.0
+STORECAP dilate 4.0
+STORECAP tap 321.1 404.3
+STORECAP dilate 1.0
+STOREDBG flutter error: A RenderFlex overflowed by 22 pixels on the bottom.
+STORECAP dismiss p1_editor_f0
+STORECAP shot p1_editor_f0
+STOREDBG [p1_editor_f0] texts: EDITING VIDEO: | Ad · AI + Charts + Captions import | 1080x1920 | VIDEO SIZE | 25.13s | LENGTH | 40 | LAYERS | Soundtrack | Frame 0 (0.00 s) | 30 fps · 25.13s
+STOREDBG [p1_editor_f0] tooltips: AI Video Assistant,Save,Show menu
+STORECAP dismiss p1_editor_f75
+STORECAP shot p1_editor_f75
+STOREDBG [p1_editor_f75] texts: EDITING VIDEO: | Ad · AI + Charts + Captions import | 1080x1920 | VIDEO SIZE | 25.13s | LENGTH | 40 | LAYERS | Soundtrack | Frame 75 (2.50 s) | 30 fps · 25.13s
+STOREDBG [p1_editor_f75] tooltips: AI Video Assistant,Save,Show menu
+STORECAP dismiss p1_editor_f200
+STORECAP shot p1_editor_f200
+STOREDBG [p1_editor_f200] texts: EDITING VIDEO: | Ad · AI + Charts + Captions import | 1080x1920 | VIDEO SIZE | 25.13s | LENGTH | 40 | LAYERS | Soundtrack | Frame 200 (6.67 s) | 30 fps · 25.13s
+STOREDBG [p1_editor_f200] tooltips: AI Video Assistant,Save,Show menu
+STORECAP dismiss p1_editor_f330
+STORECAP shot p1_editor_f330
+STOREDBG [p1_editor_f330] texts: EDITING VIDEO: | Ad · AI + Charts + Captions import | 1080x1920 | VIDEO SIZE | 25.13s | LENGTH | 40 | LAYERS | Soundtrack | Frame 330 (11.00 s) | 30 fps · 25.13s
+STOREDBG [p1_editor_f330] tooltips: AI Video Assistant,Save,Show menu
+STORECAP dismiss p1_editor_f470
+STORECAP shot p1_editor_f470
+STOREDBG [p1_editor_f470] texts: EDITING VIDEO: | Ad · AI + Charts + Captions import | 1080x1920 | VIDEO SIZE | 25.13s | LENGTH | 40 | LAYERS | Soundtrack | Frame 470 (15.67 s) | 30 fps · 25.13s
+STOREDBG [p1_editor_f470] tooltips: AI Video Assistant,Save,Show menu
+STORECAP dismiss p1_editor_f600
+STORECAP shot p1_editor_f600
+STOREDBG [p1_editor_f600] texts: EDITING VIDEO: | Ad · AI + Charts + Captions import | 1080x1920 | VIDEO SIZE | 25.13s | LENGTH | 40 | LAYERS | Soundtrack | Frame 600 (20.00 s) | 30 fps · 25.13s
+STOREDBG [p1_editor_f600] tooltips: AI Video Assistant,Save,Show menu
+STORECAP dilate 4.0
+STORECAP tap 335.4 87.8
+STORECAP dilate 1.0
+STORECAP dilate 4.0
+STORECAP tap 68.7 383.5
+STORECAP dilate 1.0
+STORECAP dilate 4.0
+STORECAP tap 218.7 461.0
+STOREDBG flutter error: A RenderFlex overflowed by 20 pixels on the bottom.
+STORECAP dilate 1.0
+STOREDBG render done for clipchop_ad_main_2_ai_chart_captions.zip
+STORECAP done all
