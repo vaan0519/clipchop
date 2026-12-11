@@ -13,7 +13,21 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
           mkdir out && cd out
           UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"
-          for id in 131 173 132 160 130 175 568 763 31; do curl -fsSL -A "$UA" -o "m$id.mp3" "https://assets.mixkit.co/music/$id/$id.mp3" || true; done
+          for tag in hip-hop trap edm electro house funk upbeat dance party energetic phonk pop; do
+            curl -fsSL -A "$UA" "https://mixkit.co/free-stock-music/tag/$tag/" -o page_$tag.html || true
+          done
+          python3 - <<'PY'
+          import re,glob,json
+          seen={}
+          for f in glob.glob('page_*.html'):
+              h=open(f).read()
+              for m in re.finditer(r'"name":"([^"]+)","genre":"([^"]*)","byArtist":"([^"]*)","duration":"PT(\d+)M(\d+)S","url":"https://assets\.mixkit\.co/music/(\d+)/',h):
+                  n,g,a,mm,ss,i=m.groups(); d=int(mm)*60+int(ss)
+                  if d>=50: seen[i]=dict(name=n,genre=g,artist=a,dur=d,tag=f[5:-5])
+          json.dump(seen,open('catalog.json','w'),indent=1)
+          PY
+          python3 -c "import json;[print(k) for k in json.load(open('catalog.json'))]" | head -40 | while read id; do curl -fsSL -A "$UA" -o "m$id.mp3" "https://assets.mixkit.co/music/$id/$id.mp3" || true; done
+          rm -f page_*.html
           ls -la
           git init -q && git checkout -q -b store-music && git config user.name gha && git config user.email a@b.c
           git add -A && git commit -qm music && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" store-music
