@@ -52,13 +52,10 @@ adb shell am broadcast -a com.android.systemui.demo -e command notifications -e 
            adb shell run-as $PKG touch "files/acks/$n" </dev/null ;;
       *"STORECAP shot "*)  n=${line##*STORECAP shot };  adb exec-out screencap -p > "$OUT/shots/$n.png" </dev/null ;;
       *"STORECAP rec_start "*) n=${line##*STORECAP rec_start }
-           # host-side recorder: smooth 30 fps capture that doesn't load the guest (guest screenrecord only managed ~3 fps)
-           r=$(adb emu screenrecord start --time-limit 180 --fps 30 "$OUT/videos/$n.webm" </dev/null 2>&1)
-           echo "emu screenrecord start: $r" >> "$OUT/log.txt"
-           case "$r" in *KO*|*rror*|"") (adb shell screenrecord --size 720x1600 --bit-rate 12000000 --time-limit 178 "/sdcard/$n.mp4" >/dev/null 2>&1 </dev/null &) ;; esac ;;
+           (adb shell screenrecord --bit-rate 16000000 --time-limit 178 "/sdcard/$n.mp4" >/dev/null 2>&1 </dev/null &) ;;
       *"STORECAP rec_stop "*) n=${line##*STORECAP rec_stop }
-           adb emu screenrecord stop </dev/null >/dev/null 2>&1; adb shell pkill -INT screenrecord </dev/null; sleep 3
-           [ -s "$OUT/videos/$n.webm" ] || { adb pull "/sdcard/$n.mp4" "$OUT/videos/$n.mp4" >/dev/null 2>&1 </dev/null; adb shell rm -f "/sdcard/$n.mp4" </dev/null; } ;;
+           adb shell pkill -INT screenrecord </dev/null; sleep 3
+           adb pull "/sdcard/$n.mp4" "$OUT/videos/$n.mp4" >/dev/null 2>&1 </dev/null; adb shell rm -f "/sdcard/$n.mp4" </dev/null ;;
       *"STORECAP exec push_party"*) push_media party1.mp4 party2.mp4 party3.mp4 partyphoto1.jpg party4.mp4 party5.mp4 partyphoto2.jpg party6.mp4 party7.mp4
            echo "$(date +%s.%N) exec_done push_party" >> "$EV" ;;
       *"STORECAP exec front"*) sleep 1
