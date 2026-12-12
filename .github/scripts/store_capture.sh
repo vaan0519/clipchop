@@ -52,9 +52,13 @@ adb shell am broadcast -a com.android.systemui.demo -e command notifications -e 
            adb shell run-as $PKG touch "files/acks/$n" </dev/null ;;
       *"STORECAP shot "*)  n=${line##*STORECAP shot };  adb exec-out screencap -p > "$OUT/shots/$n.png" </dev/null ;;
       *"STORECAP rec_start "*) n=${line##*STORECAP rec_start }
-           (adb shell screenrecord --bit-rate 16000000 --time-limit 178 "/sdcard/$n.mp4" >/dev/null 2>&1 </dev/null &) ;;
-      *"STORECAP rec_stop "*) n=${line##*STORECAP rec_stop }; adb shell pkill -INT screenrecord </dev/null; sleep 2
-           adb pull "/sdcard/$n.mp4" "$OUT/videos/$n.mp4" >/dev/null 2>&1 </dev/null; adb shell rm -f "/sdcard/$n.mp4" </dev/null ;;
+           # host-side recorder: smooth 30 fps capture that doesn't load the guest (guest screenrecord only managed ~3 fps)
+           r=$(adb emu screenrecord start --time-limit 180 --fps 30 "$OUT/videos/$n.webm" </dev/null 2>&1)
+           echo "emu screenrecord start: $r" >> "$OUT/log.txt"
+           case "$r" in *KO*|*rror*|"") (adb shell screenrecord --size 720x1600 --bit-rate 12000000 --time-limit 178 "/sdcard/$n.mp4" >/dev/null 2>&1 </dev/null &) ;; esac ;;
+      *"STORECAP rec_stop "*) n=${line##*STORECAP rec_stop }
+           adb emu screenrecord stop </dev/null >/dev/null 2>&1; adb shell pkill -INT screenrecord </dev/null; sleep 3
+           [ -s "$OUT/videos/$n.webm" ] || { adb pull "/sdcard/$n.mp4" "$OUT/videos/$n.mp4" >/dev/null 2>&1 </dev/null; adb shell rm -f "/sdcard/$n.mp4" </dev/null; } ;;
       *"STORECAP exec push_party"*) push_media party1.mp4 party2.mp4 party3.mp4 partyphoto1.jpg party4.mp4 party5.mp4 partyphoto2.jpg party6.mp4 party7.mp4
            echo "$(date +%s.%N) exec_done push_party" >> "$EV" ;;
       *"STORECAP exec front"*) sleep 1
@@ -75,4 +79,9 @@ find "$OUT/renders" -type f ! -name '*.mp4' -delete 2>/dev/null || true
 adb logcat -d > "$OUT/logcat_full.txt" 2>/dev/null
 kill $W 2>/dev/null || true
 rm -f /tmp/capture_done
+for w in "$OUT"/videos/*.webm; do
+  [ -s "$w" ] || continue
+  ffprobe -v error -show_entries format=duration:stream=width,height,r_frame_rate -of csv=p=0 "$w" || true
+  ffmpeg -nostdin -loglevel error -y -i "$w" -vf fps=30 -c:v libx264 -preset veryfast -crf 17 -pix_fmt yuv420p "${w%.webm}.mp4" && rm -f "$w"
+done
 ls -la "$OUT/shots" "$OUT/videos" "$OUT/renders"

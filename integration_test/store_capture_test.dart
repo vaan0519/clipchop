@@ -423,7 +423,7 @@ void main() {
     }
 
     // ================= J1: Reverse Engineer -> remake =================
-    if (kOnly.isEmpty) await step('reverse', () async {
+    if (kOnly.isEmpty || kOnly == 'noexport') await step('reverse', () async {
       await recStart('j_reverse');
       mark('beat', 'empty');
       await wait(2500);
@@ -521,7 +521,7 @@ void main() {
     });
 
     // ================= J5: Export =================
-    await step('export', () async {
+    if (kOnly != 'noexport') await step('export', () async {
       await popToStudio();
       StoreDemo.seek?.call(0);
       await wait(2000);
