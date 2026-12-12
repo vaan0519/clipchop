@@ -52,10 +52,18 @@ adb shell am broadcast -a com.android.systemui.demo -e command notifications -e 
            adb shell run-as $PKG touch "files/acks/$n" </dev/null ;;
       *"STORECAP shot "*)  n=${line##*STORECAP shot };  adb exec-out screencap -p > "$OUT/shots/$n.png" </dev/null ;;
       *"STORECAP rec_start "*) n=${line##*STORECAP rec_start }
-           (adb shell screenrecord --bit-rate 16000000 --time-limit 178 "/sdcard/$n.mp4" >/dev/null 2>&1 </dev/null &) ;;
+           # screenrecord stops at 180 s, so record back-to-back parts until rec_stop; stitched on the host afterwards
+           rm -f "/tmp/rec_stop_$n"
+           ( k=0; while [ ! -f "/tmp/rec_stop_$n" ]; do
+               echo "$(date +%s.%N) recseg $n $k" >> "$EV"
+               adb shell screenrecord --bit-rate 16000000 --time-limit 170 "/sdcard/${n}_p$k.mp4" </dev/null >/dev/null 2>&1
+               k=$((k+1)); done ) & ;;
       *"STORECAP rec_stop "*) n=${line##*STORECAP rec_stop }
-           adb shell pkill -INT screenrecord </dev/null; sleep 3
-           adb pull "/sdcard/$n.mp4" "$OUT/videos/$n.mp4" >/dev/null 2>&1 </dev/null; adb shell rm -f "/sdcard/$n.mp4" </dev/null ;;
+           touch "/tmp/rec_stop_$n"; adb shell pkill -INT screenrecord </dev/null; sleep 4
+           mkdir -p "$OUT/parts"
+           for k in 0 1 2 3 4 5 6 7 8 9; do
+             adb pull "/sdcard/${n}_p$k.mp4" "$OUT/parts/${n}_p$k.mp4" >/dev/null 2>&1 </dev/null && adb shell rm -f "/sdcard/${n}_p$k.mp4" </dev/null
+           done ;;
       *"STORECAP exec push_party"*) push_media party1.mp4 party2.mp4 party3.mp4 partyphoto1.jpg party4.mp4 party5.mp4 partyphoto2.jpg party6.mp4 party7.mp4
            echo "$(date +%s.%N) exec_done push_party" >> "$EV" ;;
       *"STORECAP exec front"*) sleep 1
@@ -76,9 +84,5 @@ find "$OUT/renders" -type f ! -name '*.mp4' -delete 2>/dev/null || true
 adb logcat -d > "$OUT/logcat_full.txt" 2>/dev/null
 kill $W 2>/dev/null || true
 rm -f /tmp/capture_done
-for w in "$OUT"/videos/*.webm; do
-  [ -s "$w" ] || continue
-  ffprobe -v error -show_entries format=duration:stream=width,height,r_frame_rate -of csv=p=0 "$w" || true
-  ffmpeg -nostdin -loglevel error -y -i "$w" -vf fps=30 -c:v libx264 -preset veryfast -crf 17 -pix_fmt yuv420p "${w%.webm}.mp4" && rm -f "$w"
-done
+python3 "$(dirname "$0")/stitch_parts.py" "$OUT" "$EV" || true
 ls -la "$OUT/shots" "$OUT/videos" "$OUT/renders"
