@@ -13,6 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../lib/main.dart' as app;
 import '../lib/store_demo.dart';
+import 'package:wechat_assets_picker/wechat_assets_picker.dart' show PhotoManager, RequestType, ThumbnailSize;
 
 const String kHost = String.fromEnvironment('DEMO_HOST', defaultValue: 'http://10.0.2.2:8765');
 const bool kDark = bool.fromEnvironment('CAPTURE_DARK');
@@ -245,6 +246,24 @@ Future<void> reveal(String text, {int tries = 8}) async {
 late Directory ackDir;
 
 /// Slow Flutter animations so the (slow) emulator recording still captures them smoothly.
+/// Generate gallery thumbnails up front so the picker never shows empty tiles on camera.
+Future<void> warmThumbs() async {
+  try {
+    await PhotoManager.requestPermissionExtend();
+    final paths = await PhotoManager.getAssetPathList(type: RequestType.common, onlyAll: true);
+    if (paths.isEmpty) return;
+    final n = await paths.first.assetCountAsync;
+    final list = await paths.first.getAssetListRange(start: 0, end: n);
+    for (final a in list) {
+      await a.thumbnailDataWithSize(const ThumbnailSize.square(200));
+      await a.thumbnailDataWithSize(const ThumbnailSize.square(400));
+    }
+    log('warmed ${list.length} thumbnails');
+  } catch (e) {
+    log('warm thumbnails failed: $e');
+  }
+}
+
 Future<void> dilate(double d) async {
   timeDilation = d;
   mark('dilate', d.toStringAsFixed(1));
@@ -389,6 +408,7 @@ void main() {
     await shot('a1_welcome');
     await tapText('Skip for now');
     await wait(3000);
+    await warmThumbs();
 
     // ================= Ad projects: import zip -> render in app =================
     if (kOnly == 'adproj') {
@@ -464,6 +484,7 @@ void main() {
     // ================= J2: Reelify =================
     mark('exec', 'push_party');
     await wait(30000);
+    await warmThumbs();
     await step('reelify', () async {
       await newEmptyVideo();
       await recStart('j_reelify');
