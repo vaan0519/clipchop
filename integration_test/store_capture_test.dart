@@ -252,10 +252,13 @@ Future<void> dilate(double d) async {
 }
 
 /// Tap with slowed-down transition: logs the tap, waits for the animation to finish.
+/// The emulator only renders ~3-5 fps, so transitions run 16x slower and the edit plays them back 24x faster:
+/// every transition gets plenty of real frames and looks smooth.
+const double kDil = 16.0;
 Future<bool> tapSlow(Finder f, String label, {int ms = 2600}) async {
-  await dilate(4.0);
+  await dilate(kDil);
   final ok = await tapFinder(f, label);
-  await wait(ms);
+  await wait((ms * kDil / 4).round());
   await dilate(1.0);
   return ok;
 }
@@ -287,7 +290,7 @@ Future<void> seq(String name, int from, int to, {int step = 2, int settleMs = 90
 }
 
 /// Types into a field character by character (no soft keyboard is installed on the capture device).
-Future<void> typeInto(Finder field, String text, {int cps = 28}) async {
+Future<void> typeInto(Finder field, String text, {int cps = 10}) async {
   final et = find.descendant(of: field, matching: find.byType(EditableText));
   if (et.evaluate().isEmpty) return;
   final ctrl = T.c.widget<EditableText>(et.first).controller;
