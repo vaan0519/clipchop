@@ -1,0 +1,817 @@
+--------- beginning of main
+[IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(104)] Using the Impeller rendering backend (OpenGLES).
+The Dart VM service is listening on http://127.0.0.1:41719/P8pP4b9p1ks=/
+STOREDBG ack dir /data/user/0/com.appdev.clipchop/files/acks
+[ERROR:flutter/impeller/entity/contents/contents.cc(119)] Break on 'ImpellerValidationBreak' to inspect point of failure: Contents::SetInheritedOpacity should never be called when Contents::CanAcceptOpacity returns false.
+[ERROR:flutter/impeller/entity/contents/contents.cc(119)] Break on 'ImpellerValidationBreak' to inspect point of failure: Contents::SetInheritedOpacity should never be called when Contents::CanAcceptOpacity returns false.
+STORECAP dismiss a1_welcome
+STORECAP shot a1_welcome
+STOREDBG [a1_welcome] texts: EDITING VIDEO: | Untitled Video | 1080x1920 | VIDEO SIZE | 10s | LENGTH | 0 | LAYERS | Frame 0 (0.00 s) | 30 fps · 10s | Welcome to ClipChop | What would you like to create today? | Reelify | Reverse Engineer | Browse Templates | Skip for now
+STOREDBG [a1_welcome] tooltips: AI Video Assistant,Save,Show menu
+STORECAP tap 205.7 641.0
+STOREDBG warmed 12 thumbnails
+STOREDBG step reverse
+STORECAP rec_start j_reverse
+STORECAP beat empty
+STORECAP dilate 16.0
+STORECAP tap 379.9 87.8
+STORECAP dilate 1.0
+STORECAP dilate 16.0
+STORECAP tap 330.6 292.3
+Loading ffmpeg-kit-flutter.
+Loaded ffmpeg-kit-flutter-android-full-gpl-x86_64-8.0.0.
+STORECAP dilate 1.0
+STORECAP beat finding
+STORECAP beat scenes
+STORECAP dismiss r2_scenes_found
+STORECAP shot r2_scenes_found
+STOREDBG [r2_scenes_found] texts: Original audio | Choose Media | No Preview | Scene 1 | Scene 2 | Scene 3 | Scene 4 | Scene 5 | Scene 6 | Replace Media
+STOREDBG [r2_scenes_found] tooltips: Auto-Match AI Media
+STORECAP dilate 16.0
+STORECAP tap 379.4 668.8
+STORECAP dilate 1.0
+STOREDBG [r3] asset widget types: _ModalScope<List<AssetEntity>>,AssetPicker<AssetEntity, AssetPathEntity, DefaultAssetPickerBuilderDelegate<DefaultAssetPickerProvider>>,ChangeNotifierProvider<DefaultAssetPickerProvider>,_InheritedProviderScope<DefaultAssetPickerProvider?>,AssetPickerAppBarWrapper,Consumer<DefaultAssetPickerProvider>,Selector<DefaultAssetPickerProvider, PathWrapper<AssetPathEntity>?>,Selector<DefaultAssetPickerProvider, List<AssetEntity>>,AssetEntityGridItemBuilder,Selector<DefaultAssetPickerProvider, String>,Selector<DefaultAssetPickerProvider, List<PathWrapper<AssetPathEntity>>>,AssetPickerAppBar
+STOREDBG [r3] cell 102.85714285714286
+STORECAP tap 81.3 124.5
+STORECAP tap 184.1 124.5
+STORECAP tap 287.0 124.5
+STORECAP tap 389.8 124.5
+STORECAP tap 81.3 227.4
+STORECAP tap 184.1 227.4
+STORECAP tap 287.0 227.4
+STORECAP tap 389.8 227.4
+STORECAP dismiss r3_picker
+STORECAP shot r3_picker
+STOREDBG [r3_picker] texts: 00:04 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 00:00 | Preview (8) | Confirm (8/50) | Recent (13) | Camera (8) | clipchop_media (5) | Recent
+STOREDBG [r3_picker] tooltips: Close
+STORECAP dilate 16.0
+STORECAP tap 322.5 864.8
+STORECAP dilate 1.0
+STORECAP beat replaced
+STORECAP dismiss r4_scenes_replaced
+STORECAP shot r4_scenes_replaced
+STOREDBG [r4_scenes_replaced] texts: Original audio | Choose Media | Scene 1 | No Preview | Scene 2 | Scene 3 | Scene 4 | Scene 5 | Scene 6 | Replace Media
+STOREDBG [r4_scenes_replaced] tooltips: Auto-Match AI Media
+STORECAP dilate 16.0
+STORECAP tap 387.4 76.8
+STORECAP dilate 1.0
+STORECAP dilate 16.0
+STORECAP tap 276.8 545.5
+STORECAP dilate 1.0
+STORECAP beat editor
+STORECAP rec_stop j_reverse
+STOREDBG [remake] layers: video:Scene 1:0:34, video:Scene 2:34:28, video:Scene 3:62:36, video:Scene 4:98:24, video:Scene 5:122:30, video:Scene 6:152:36, video:Scene 7:188:28, video:Scene 8:216:40, audio:Original audio:0:256
+STORECAP seq_start s_remake 0 186 2
+STORECAP seqshot s_remake_0000
+STORECAP seqshot s_remake_0001
+STORECAP seqshot s_remake_0002
+STORECAP seqshot s_remake_0003
+STORECAP seqshot s_remake_0004
+STORECAP seqshot s_remake_0005
+STORECAP seqshot s_remake_0006
+STORECAP seqshot s_remake_0007
+STORECAP seqshot s_remake_0008
+STORECAP seqshot s_remake_0009
+STORECAP seqshot s_remake_0010
+STORECAP seqshot s_remake_0011
+STORECAP seqshot s_remake_0012
+STORECAP seqshot s_remake_0013
+STORECAP seqshot s_remake_0014
+STORECAP seqshot s_remake_0015
+STORECAP seqshot s_remake_0016
+STORECAP seqshot s_remake_0017
+STORECAP seqshot s_remake_0018
+STORECAP seqshot s_remake_0019
+STORECAP seqshot s_remake_0020
+STORECAP seqshot s_remake_0021
+STORECAP seqshot s_remake_0022
+STORECAP seqshot s_remake_0023
+STORECAP seqshot s_remake_0024
+STORECAP seqshot s_remake_0025
+STORECAP seqshot s_remake_0026
+STORECAP seqshot s_remake_0027
+STORECAP seqshot s_remake_0028
+STORECAP seqshot s_remake_0029
+STORECAP seqshot s_remake_0030
+STORECAP seqshot s_remake_0031
+STORECAP seqshot s_remake_0032
+STORECAP seqshot s_remake_0033
+STORECAP seqshot s_remake_0034
+STORECAP seqshot s_remake_0035
+STORECAP seqshot s_remake_0036
+STORECAP seqshot s_remake_0037
+STORECAP seqshot s_remake_0038
+STORECAP seqshot s_remake_0039
+STORECAP seqshot s_remake_0040
+STORECAP seqshot s_remake_0041
+STORECAP seqshot s_remake_0042
+STORECAP seqshot s_remake_0043
+STORECAP seqshot s_remake_0044
+STORECAP seqshot s_remake_0045
+STORECAP seqshot s_remake_0046
+STORECAP seqshot s_remake_0047
+STORECAP seqshot s_remake_0048
+STORECAP seqshot s_remake_0049
+STORECAP seqshot s_remake_0050
+STORECAP seqshot s_remake_0051
+STORECAP seqshot s_remake_0052
+STORECAP seqshot s_remake_0053
+STORECAP seqshot s_remake_0054
+STORECAP seqshot s_remake_0055
+STORECAP seqshot s_remake_0056
+STORECAP seqshot s_remake_0057
+STORECAP seqshot s_remake_0058
+STORECAP seqshot s_remake_0059
+STORECAP seqshot s_remake_0060
+STORECAP seqshot s_remake_0061
+STORECAP seqshot s_remake_0062
+STORECAP seqshot s_remake_0063
+STORECAP seqshot s_remake_0064
+STORECAP seqshot s_remake_0065
+STORECAP seqshot s_remake_0066
+STORECAP seqshot s_remake_0067
+STORECAP seqshot s_remake_0068
+STORECAP seqshot s_remake_0069
+STORECAP seqshot s_remake_0070
+STORECAP seqshot s_remake_0071
+STORECAP seqshot s_remake_0072
+STORECAP seqshot s_remake_0073
+STORECAP seqshot s_remake_0074
+STORECAP seqshot s_remake_0075
+STORECAP seqshot s_remake_0076
+STORECAP seqshot s_remake_0077
+STORECAP seqshot s_remake_0078
+STORECAP seqshot s_remake_0079
+STORECAP seqshot s_remake_0080
+STORECAP seqshot s_remake_0081
+STORECAP seqshot s_remake_0082
+STORECAP seqshot s_remake_0083
+STORECAP seqshot s_remake_0084
+STORECAP seqshot s_remake_0085
+STORECAP seqshot s_remake_0086
+STORECAP seqshot s_remake_0087
+STORECAP seqshot s_remake_0088
+STORECAP seqshot s_remake_0089
+STORECAP seqshot s_remake_0090
+STORECAP seqshot s_remake_0091
+STORECAP seqshot s_remake_0092
+STORECAP seqshot s_remake_0093
+STORECAP seq_end s_remake
+STORECAP exec push_party
+STOREDBG warmed 22 thumbnails
+STOREDBG step reelify
+STORECAP dilate 16.0
+STORECAP tap 379.9 87.8
+STORECAP dilate 1.0
+STORECAP dilate 16.0
+STORECAP tap 309.5 100.3
+STORECAP dilate 1.0
+STORECAP rec_start j_reelify
+STORECAP beat empty
+STORECAP dilate 16.0
+STORECAP tap 379.9 87.8
+STORECAP dilate 1.0
+STORECAP dilate 16.0
+STORECAP tap 297.2 244.3
+STORECAP dilate 1.0
+STOREDBG [l1] asset widget types: _ModalScope<List<AssetEntity>>,AssetPicker<AssetEntity, AssetPathEntity, DefaultAssetPickerBuilderDelegate<DefaultAssetPickerProvider>>,ChangeNotifierProvider<DefaultAssetPickerProvider>,_InheritedProviderScope<DefaultAssetPickerProvider?>,AssetPickerAppBarWrapper,Consumer<DefaultAssetPickerProvider>,Selector<DefaultAssetPickerProvider, PathWrapper<AssetPathEntity>?>,Selector<DefaultAssetPickerProvider, List<AssetEntity>>,AssetEntityGridItemBuilder,Selector<DefaultAssetPickerProvider, String>,Selector<DefaultAssetPickerProvider, List<PathWrapper<AssetPathEntity>>>,AssetPickerAppBar
+STOREDBG [l1] cell 102.85714285714286
+STORECAP tap 81.3 124.5
+STORECAP tap 184.1 124.5
+STORECAP tap 287.0 124.5
+STORECAP tap 389.8 124.5
+STORECAP tap 81.3 227.4
+STORECAP tap 184.1 227.4
+STORECAP tap 287.0 227.4
+STORECAP tap 389.8 227.4
+STORECAP tap 81.3 330.3
+STORECAP dismiss l1_picker
+STORECAP shot l1_picker
+STOREDBG [l1_picker] texts: 00:04 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 00:08 | 00:21 | 00:16 | 00:20 | Preview (9) | Confirm (9/50) | Recent (22) | Camera (17) | clipchop_media (5) | Recent
+STOREDBG [l1_picker] tooltips: Close
+STORECAP dilate 16.0
+STORECAP tap 322.5 864.8
+STORECAP dilate 1.0
+STORECAP beat analyzing
+STORECAP beat preview
+STORECAP dismiss l2_reel_preview
+STORECAP shot l2_reel_preview
+STOREDBG [l2_reel_preview] texts: Suggested Songs | Focus | Feels Like We Only Go Backwards | You Get What You Give | No. 1 Party Anthem | Fade into You | Champagne Coast | Reel Preview
+STOREDBG [l2_reel_preview] tooltips: Search iTunes
+STORECAP dilate 16.0
+STORECAP tap 387.4 76.8
+STORECAP dilate 1.0
+STORECAP dilate 16.0
+STORECAP tap 276.8 545.5
+STORECAP dilate 1.0
+STORECAP beat editor
+STORECAP rec_stop j_reelify
+STOREDBG [reelify] layers: video:Video layer 1:0:55, video:Video layer 2:55:27, video:Video layer 3:82:27, image:Image layer 4:109:27, video:Video layer 5:136:27, video:Video layer 6:163:55, image:Image layer 7:218:27, video:Video layer 8:245:27, video:Video layer 9:272:27, audio:Focus:0:299
+STORECAP seq_start s_reel 0 186 2
+STORECAP seqshot s_reel_0000
+STORECAP seqshot s_reel_0001
+STORECAP seqshot s_reel_0002
+STORECAP seqshot s_reel_0003
+STORECAP seqshot s_reel_0004
+STORECAP seqshot s_reel_0005
+STORECAP seqshot s_reel_0006
+STORECAP seqshot s_reel_0007
+STORECAP seqshot s_reel_0008
+STORECAP seqshot s_reel_0009
+STORECAP seqshot s_reel_0010
+STORECAP seqshot s_reel_0011
+STORECAP seqshot s_reel_0012
+STORECAP seqshot s_reel_0013
+STORECAP seqshot s_reel_0014
+STORECAP seqshot s_reel_0015
+STORECAP seqshot s_reel_0016
+STORECAP seqshot s_reel_0017
+STORECAP seqshot s_reel_0018
+STORECAP seqshot s_reel_0019
+STORECAP seqshot s_reel_0020
+STORECAP seqshot s_reel_0021
+STORECAP seqshot s_reel_0022
+STORECAP seqshot s_reel_0023
+STORECAP seqshot s_reel_0024
+STORECAP seqshot s_reel_0025
+STORECAP seqshot s_reel_0026
+STORECAP seqshot s_reel_0027
+STORECAP seqshot s_reel_0028
+STORECAP seqshot s_reel_0029
+STORECAP seqshot s_reel_0030
+STORECAP seqshot s_reel_0031
+STORECAP seqshot s_reel_0032
+STORECAP seqshot s_reel_0033
+STORECAP seqshot s_reel_0034
+STORECAP seqshot s_reel_0035
+STORECAP seqshot s_reel_0036
+STORECAP seqshot s_reel_0037
+STORECAP seqshot s_reel_0038
+STORECAP seqshot s_reel_0039
+STORECAP seqshot s_reel_0040
+STORECAP seqshot s_reel_0041
+STORECAP seqshot s_reel_0042
+STORECAP seqshot s_reel_0043
+STORECAP seqshot s_reel_0044
+STORECAP seqshot s_reel_0045
+STORECAP seqshot s_reel_0046
+STORECAP seqshot s_reel_0047
+STORECAP seqshot s_reel_0048
+STORECAP seqshot s_reel_0049
+STORECAP seqshot s_reel_0050
+STORECAP seqshot s_reel_0051
+STORECAP seqshot s_reel_0052
+STORECAP seqshot s_reel_0053
+STORECAP seqshot s_reel_0054
+STORECAP seqshot s_reel_0055
+STORECAP seqshot s_reel_0056
+STORECAP seqshot s_reel_0057
+STORECAP seqshot s_reel_0058
+STORECAP seqshot s_reel_0059
+STORECAP seqshot s_reel_0060
+STORECAP seqshot s_reel_0061
+STORECAP seqshot s_reel_0062
+STORECAP seqshot s_reel_0063
+STORECAP seqshot s_reel_0064
+STORECAP seqshot s_reel_0065
+STORECAP seqshot s_reel_0066
+STORECAP seqshot s_reel_0067
+STORECAP seqshot s_reel_0068
+STORECAP seqshot s_reel_0069
+STORECAP seqshot s_reel_0070
+STORECAP seqshot s_reel_0071
+STORECAP seqshot s_reel_0072
+STORECAP seqshot s_reel_0073
+STORECAP seqshot s_reel_0074
+STORECAP seqshot s_reel_0075
+STORECAP seqshot s_reel_0076
+STORECAP seqshot s_reel_0077
+STORECAP seqshot s_reel_0078
+STORECAP seqshot s_reel_0079
+STORECAP seqshot s_reel_0080
+STORECAP seqshot s_reel_0081
+STORECAP seqshot s_reel_0082
+STORECAP seqshot s_reel_0083
+STORECAP seqshot s_reel_0084
+STORECAP seqshot s_reel_0085
+STORECAP seqshot s_reel_0086
+STORECAP seqshot s_reel_0087
+STORECAP seqshot s_reel_0088
+STORECAP seqshot s_reel_0089
+STORECAP seqshot s_reel_0090
+STORECAP seqshot s_reel_0091
+STORECAP seqshot s_reel_0092
+STORECAP seqshot s_reel_0093
+STORECAP seq_end s_reel
+STOREDBG step captions
+STORECAP rec_start j_captions
+STORECAP beat empty
+STORECAP dilate 16.0
+STORECAP tap 315.2 695.8
+STORECAP dilate 1.0
+STORECAP dilate 16.0
+STORECAP tap 205.7 637.0
+STORECAP dilate 1.0
+STORECAP beat added
+STORECAP rec_stop j_captions
+STORECAP seq_start s_caps 0 210 2
+STORECAP seqshot s_caps_0000
+STORECAP seqshot s_caps_0001
+STORECAP seqshot s_caps_0002
+STORECAP seqshot s_caps_0003
+STORECAP seqshot s_caps_0004
+STORECAP seqshot s_caps_0005
+STORECAP seqshot s_caps_0006
+STORECAP seqshot s_caps_0007
+STORECAP seqshot s_caps_0008
+STORECAP seqshot s_caps_0009
+STORECAP seqshot s_caps_0010
+STORECAP seqshot s_caps_0011
+STORECAP seqshot s_caps_0012
+STORECAP seqshot s_caps_0013
+STORECAP seqshot s_caps_0014
+STORECAP seqshot s_caps_0015
+STORECAP seqshot s_caps_0016
+STORECAP seqshot s_caps_0017
+STORECAP seqshot s_caps_0018
+STORECAP seqshot s_caps_0019
+STORECAP seqshot s_caps_0020
+STORECAP seqshot s_caps_0021
+STORECAP seqshot s_caps_0022
+STORECAP seqshot s_caps_0023
+STORECAP seqshot s_caps_0024
+STORECAP seqshot s_caps_0025
+STORECAP seqshot s_caps_0026
+STORECAP seqshot s_caps_0027
+STORECAP seqshot s_caps_0028
+STORECAP seqshot s_caps_0029
+STORECAP seqshot s_caps_0030
+STORECAP seqshot s_caps_0031
+STORECAP seqshot s_caps_0032
+STORECAP seqshot s_caps_0033
+STORECAP seqshot s_caps_0034
+STORECAP seqshot s_caps_0035
+STORECAP seqshot s_caps_0036
+STORECAP seqshot s_caps_0037
+STORECAP seqshot s_caps_0038
+STORECAP seqshot s_caps_0039
+STORECAP seqshot s_caps_0040
+STORECAP seqshot s_caps_0041
+STORECAP seqshot s_caps_0042
+STORECAP seqshot s_caps_0043
+STORECAP seqshot s_caps_0044
+STORECAP seqshot s_caps_0045
+STORECAP seqshot s_caps_0046
+STORECAP seqshot s_caps_0047
+STORECAP seqshot s_caps_0048
+STORECAP seqshot s_caps_0049
+STORECAP seqshot s_caps_0050
+STORECAP seqshot s_caps_0051
+STORECAP seqshot s_caps_0052
+STORECAP seqshot s_caps_0053
+STORECAP seqshot s_caps_0054
+STORECAP seqshot s_caps_0055
+STORECAP seqshot s_caps_0056
+STORECAP seqshot s_caps_0057
+STORECAP seqshot s_caps_0058
+STORECAP seqshot s_caps_0059
+STORECAP seqshot s_caps_0060
+STORECAP seqshot s_caps_0061
+STORECAP seqshot s_caps_0062
+STORECAP seqshot s_caps_0063
+STORECAP seqshot s_caps_0064
+STORECAP seqshot s_caps_0065
+STORECAP seqshot s_caps_0066
+STORECAP seqshot s_caps_0067
+STORECAP seqshot s_caps_0068
+STORECAP seqshot s_caps_0069
+STORECAP seqshot s_caps_0070
+STORECAP seqshot s_caps_0071
+STORECAP seqshot s_caps_0072
+STORECAP seqshot s_caps_0073
+STORECAP seqshot s_caps_0074
+STORECAP seqshot s_caps_0075
+STORECAP seqshot s_caps_0076
+STORECAP seqshot s_caps_0077
+STORECAP seqshot s_caps_0078
+STORECAP seqshot s_caps_0079
+STORECAP seqshot s_caps_0080
+STORECAP seqshot s_caps_0081
+STORECAP seqshot s_caps_0082
+STORECAP seqshot s_caps_0083
+STORECAP seqshot s_caps_0084
+STORECAP seqshot s_caps_0085
+STORECAP seqshot s_caps_0086
+STORECAP seqshot s_caps_0087
+STORECAP seqshot s_caps_0088
+STORECAP seqshot s_caps_0089
+STORECAP seqshot s_caps_0090
+STORECAP seqshot s_caps_0091
+STORECAP seqshot s_caps_0092
+STORECAP seqshot s_caps_0093
+STORECAP seqshot s_caps_0094
+STORECAP seqshot s_caps_0095
+STORECAP seqshot s_caps_0096
+STORECAP seqshot s_caps_0097
+STORECAP seqshot s_caps_0098
+STORECAP seqshot s_caps_0099
+STORECAP seqshot s_caps_0100
+STORECAP seqshot s_caps_0101
+STORECAP seqshot s_caps_0102
+STORECAP seqshot s_caps_0103
+STORECAP seqshot s_caps_0104
+STORECAP seqshot s_caps_0105
+STORECAP seq_end s_caps
+STOREDBG step ai-title
+STORECAP rec_start j_ai_title
+STORECAP beat empty
+STORECAP dilate 16.0
+STORECAP tap 315.2 695.8
+STORECAP dilate 1.0
+STORECAP dilate 16.0
+STORECAP tap 205.7 301.0
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STORECAP dilate 1.0
+STORECAP tap 181.7 234.5
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STORECAP dilate 16.0
+STORECAP tap 181.7 292.5
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STORECAP dilate 1.0
+STORECAP dilate 16.0
+STORECAP tap 72.6 619.6
+STORECAP dilate 1.0
+STORECAP beat editor-before
+STORECAP dilate 16.0
+STORECAP tap 315.4 129.0
+STORECAP dilate 1.0
+STORECAP dilate 16.0
+STORECAP tap 214.0 472.9
+STORECAP dilate 1.0
+STORECAP dilate 16.0
+STORECAP tap 249.6 572.9
+STORECAP dilate 1.0
+STORECAP typing start
+STORECAP typing end
+STORECAP dismiss b_prompt
+STORECAP shot b_prompt
+STOREDBG [b_prompt] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 9.97s | LENGTH | 12 | LAYERS | Focus | FRIDAY NIGHT | Frame 20 (0.67 s) | 30 fps · 9.97s | GRAPHIC LAYER | Add FloatingBubbleText | MEDIA & CONTENT | Edit Graphic Source Code | Name | TIMING | Start (s) | Duration (s) | End (s) | APPEARANCE | Background Color (Hex) | Opacity | Border Radius | Targeting: | Template (floating-bubble-text-graphic179704369705811) | Ask AI to change styling, timing, animation...
+STOREDBG [b_prompt] tooltips: AI Video Assistant,Save,Show menu,Ask AI to edit layer,Gemini API Settings,Voice Input
+STORECAP dilate 16.0
+STORECAP tap 374.4 500.4
+STORECAP dilate 1.0
+STORECAP ai thinking
+STORECAP ai done
+STORECAP dismiss b_result
+STORECAP shot b_result
+STOREDBG [b_result] texts: EDITING VIDEO: | Reelify 2 | 1080x1920 | VIDEO SIZE | 9.97s | LENGTH | 12 | LAYERS | Focus | FRIDAY NIGHT | Frame 20 (0.67 s) | 30 fps · 9.97s | GRAPHIC LAYER | Add FloatingBubbleText | MEDIA & CONTENT | Edit Graphic Source Code | Name | TIMING | Start (s) | Duration (s) | End (s) | APPEARANCE | Background Color (Hex) | Opacity | Border Radius | Border Color | Border Width | TRANSITIONS & ANIMATIONS | Slide In (Right) | Intro Animation | Fade Out | Outro Animation
+STOREDBG [b_result] tooltips: AI Video Assistant,Save,Show menu,Ask AI to edit layer
+STORECAP dilate 16.0
+STORECAP tap 371.4 129.0
+STORECAP dilate 1.0
+STORECAP beat saved
+STORECAP rec_stop j_ai_title
+STORECAP seq_start s_title 132 272 2
+STORECAP seqshot s_title_0000
+STORECAP seqshot s_title_0001
+STORECAP seqshot s_title_0002
+STORECAP seqshot s_title_0003
+STORECAP seqshot s_title_0004
+STORECAP seqshot s_title_0005
+STORECAP seqshot s_title_0006
+STORECAP seqshot s_title_0007
+STORECAP seqshot s_title_0008
+STORECAP seqshot s_title_0009
+STORECAP seqshot s_title_0010
+STORECAP seqshot s_title_0011
+STORECAP seqshot s_title_0012
+STORECAP seqshot s_title_0013
+STORECAP seqshot s_title_0014
+STORECAP seqshot s_title_0015
+STORECAP seqshot s_title_0016
+STORECAP seqshot s_title_0017
+STORECAP seqshot s_title_0018
+STORECAP seqshot s_title_0019
+STORECAP seqshot s_title_0020
+STORECAP seqshot s_title_0021
+STORECAP seqshot s_title_0022
+STORECAP seqshot s_title_0023
+STORECAP seqshot s_title_0024
+STORECAP seqshot s_title_0025
+STORECAP seqshot s_title_0026
+STORECAP seqshot s_title_0027
+STORECAP seqshot s_title_0028
+STORECAP seqshot s_title_0029
+STORECAP seqshot s_title_0030
+STORECAP seqshot s_title_0031
+STORECAP seqshot s_title_0032
+STORECAP seqshot s_title_0033
+STORECAP seqshot s_title_0034
+STORECAP seqshot s_title_0035
+STORECAP seqshot s_title_0036
+STORECAP seqshot s_title_0037
+STORECAP seqshot s_title_0038
+STORECAP seqshot s_title_0039
+STORECAP seqshot s_title_0040
+STORECAP seqshot s_title_0041
+STORECAP seqshot s_title_0042
+STORECAP seqshot s_title_0043
+STORECAP seqshot s_title_0044
+STORECAP seqshot s_title_0045
+STORECAP seqshot s_title_0046
+STORECAP seqshot s_title_0047
+STORECAP seqshot s_title_0048
+STORECAP seqshot s_title_0049
+STORECAP seqshot s_title_0050
+STORECAP seqshot s_title_0051
+STORECAP seqshot s_title_0052
+STORECAP seqshot s_title_0053
+STORECAP seqshot s_title_0054
+STORECAP seqshot s_title_0055
+STORECAP seqshot s_title_0056
+STORECAP seqshot s_title_0057
+STORECAP seqshot s_title_0058
+STORECAP seqshot s_title_0059
+STORECAP seqshot s_title_0060
+STORECAP seqshot s_title_0061
+STORECAP seqshot s_title_0062
+STORECAP seqshot s_title_0063
+STORECAP seqshot s_title_0064
+STORECAP seqshot s_title_0065
+STORECAP seqshot s_title_0066
+STORECAP seqshot s_title_0067
+STORECAP seqshot s_title_0068
+STORECAP seqshot s_title_0069
+STORECAP seqshot s_title_0070
+STORECAP seq_end s_title
+STOREDBG step ai-chart
+STORECAP dilate 16.0
+STORECAP tap 379.9 87.8
+STORECAP dilate 1.0
+STORECAP dilate 16.0
+STORECAP tap 309.5 100.3
+STORECAP dilate 1.0
+STORECAP rec_start j_ai_chart
+STORECAP beat empty
+STORECAP dilate 16.0
+STORECAP tap 315.2 695.8
+STORECAP dilate 1.0
+STORECAP dilate 16.0
+STORECAP tap 205.7 301.0
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STORECAP dilate 1.0
+STORECAP tap 181.7 234.5
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STORECAP dilate 16.0
+STORECAP tap 181.7 466.5
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STOREDBG flutter error: ListTile background color or ink splashes may be invisible.
+STORECAP dilate 1.0
+STORECAP dilate 16.0
+STORECAP tap 72.6 639.1
+STORECAP dilate 1.0
+STORECAP beat editor-before
+STORECAP dilate 16.0
+STORECAP tap 315.4 129.0
+STORECAP dilate 1.0
+STORECAP dilate 16.0
+STORECAP tap 214.0 472.9
+STORECAP dilate 1.0
+STORECAP dilate 16.0
+STORECAP tap 249.6 572.9
+STORECAP dilate 1.0
+STORECAP typing start
+STORECAP typing end
+STORECAP dismiss d_prompt
+STORECAP shot d_prompt
+STOREDBG [d_prompt] texts: EDITING VIDEO: | Untitled Video 3 | 1080x1920 | VIDEO SIZE | 6s | LENGTH | 1 | LAYERS | Frame 0 (0.00 s) | 30 fps · 6s | GRAPHIC LAYER | Add ChartAnimation | MEDIA & CONTENT | Edit Graphic Source Code | Name | TIMING | Start (s) | Duration (s) | End (s) | APPEARANCE | Background Color (Hex) | Opacity | Border Radius | Targeting: | Template (chart-animation-graphic17970441841050) | Ask AI to change styling, timing, animation...
+STOREDBG [d_prompt] tooltips: AI Video Assistant,Save,Show menu,Ask AI to edit layer,Gemini API Settings,Voice Input
+STORECAP dilate 16.0
+STORECAP tap 374.4 500.4
+STORECAP dilate 1.0
+STORECAP ai thinking
+STORECAP ai done
+STORECAP dismiss d_result
+STORECAP shot d_result
+STOREDBG [d_result] texts: EDITING VIDEO: | Untitled Video 3 | 1080x1920 | VIDEO SIZE | 6s | LENGTH | 1 | LAYERS | Frame 0 (0.00 s) | 30 fps · 6s | GRAPHIC LAYER | Add ChartAnimation | MEDIA & CONTENT | Edit Graphic Source Code | Name | TIMING | Start (s) | Duration (s) | End (s) | APPEARANCE | Background Color (Hex) | Opacity | Border Radius | Border Color | Border Width | TRANSITIONS & ANIMATIONS | Slide In (Left) | Intro Animation | Fade Out | Outro Animation
+STOREDBG [d_result] tooltips: AI Video Assistant,Save,Show menu,Ask AI to edit layer
+STORECAP dilate 16.0
+STORECAP tap 371.4 129.0
+STORECAP dilate 1.0
+STORECAP beat saved
+STORECAP rec_stop j_ai_chart
+STORECAP seq_start s_chart 0 165 1
+STORECAP seqshot s_chart_0000
+STORECAP seqshot s_chart_0001
+STORECAP seqshot s_chart_0002
+STORECAP seqshot s_chart_0003
+STORECAP seqshot s_chart_0004
+STORECAP seqshot s_chart_0005
+STORECAP seqshot s_chart_0006
+STORECAP seqshot s_chart_0007
+STORECAP seqshot s_chart_0008
+STORECAP seqshot s_chart_0009
+STORECAP seqshot s_chart_0010
+STORECAP seqshot s_chart_0011
+STORECAP seqshot s_chart_0012
+STORECAP seqshot s_chart_0013
+STORECAP seqshot s_chart_0014
+STORECAP seqshot s_chart_0015
+STORECAP seqshot s_chart_0016
+STORECAP seqshot s_chart_0017
+STORECAP seqshot s_chart_0018
+STORECAP seqshot s_chart_0019
+STORECAP seqshot s_chart_0020
+STORECAP seqshot s_chart_0021
+STORECAP seqshot s_chart_0022
+STORECAP seqshot s_chart_0023
+STORECAP seqshot s_chart_0024
+STORECAP seqshot s_chart_0025
+STORECAP seqshot s_chart_0026
+STORECAP seqshot s_chart_0027
+STORECAP seqshot s_chart_0028
+STORECAP seqshot s_chart_0029
+STORECAP seqshot s_chart_0030
+STORECAP seqshot s_chart_0031
+STORECAP seqshot s_chart_0032
+STORECAP seqshot s_chart_0033
+STORECAP seqshot s_chart_0034
+STORECAP seqshot s_chart_0035
+STORECAP seqshot s_chart_0036
+STORECAP seqshot s_chart_0037
+STORECAP seqshot s_chart_0038
+STORECAP seqshot s_chart_0039
+STORECAP seqshot s_chart_0040
+STORECAP seqshot s_chart_0041
+STORECAP seqshot s_chart_0042
+STORECAP seqshot s_chart_0043
+STORECAP seqshot s_chart_0044
+STORECAP seqshot s_chart_0045
+STORECAP seqshot s_chart_0046
+STORECAP seqshot s_chart_0047
+STORECAP seqshot s_chart_0048
+STORECAP seqshot s_chart_0049
+STORECAP seqshot s_chart_0050
+STORECAP seqshot s_chart_0051
+STORECAP seqshot s_chart_0052
+STORECAP seqshot s_chart_0053
+STORECAP seqshot s_chart_0054
+STORECAP seqshot s_chart_0055
+STORECAP seqshot s_chart_0056
+STORECAP seqshot s_chart_0057
+STORECAP seqshot s_chart_0058
+STORECAP seqshot s_chart_0059
+STORECAP seqshot s_chart_0060
+STORECAP seqshot s_chart_0061
+STORECAP seqshot s_chart_0062
+STORECAP seqshot s_chart_0063
+STORECAP seqshot s_chart_0064
+STORECAP seqshot s_chart_0065
+STORECAP seqshot s_chart_0066
+STORECAP seqshot s_chart_0067
+STORECAP seqshot s_chart_0068
+STORECAP seqshot s_chart_0069
+STORECAP seqshot s_chart_0070
+STORECAP seqshot s_chart_0071
+STORECAP seqshot s_chart_0072
+STORECAP seqshot s_chart_0073
+STORECAP seqshot s_chart_0074
+STORECAP seqshot s_chart_0075
+STORECAP seqshot s_chart_0076
+STORECAP seqshot s_chart_0077
+STORECAP seqshot s_chart_0078
+STORECAP seqshot s_chart_0080
+STORECAP seqshot s_chart_0081
+STORECAP seqshot s_chart_0082
+STORECAP seqshot s_chart_0083
+STORECAP seqshot s_chart_0084
+STORECAP seqshot s_chart_0085
+STORECAP seqshot s_chart_0086
+STORECAP seqshot s_chart_0087
+STORECAP seqshot s_chart_0088
+STORECAP seqshot s_chart_0089
+STORECAP seqshot s_chart_0090
+STORECAP seqshot s_chart_0091
+STORECAP seqshot s_chart_0092
+STORECAP seqshot s_chart_0093
+STORECAP seqshot s_chart_0094
+STORECAP seqshot s_chart_0095
+STORECAP seqshot s_chart_0096
+STORECAP seqshot s_chart_0097
+STORECAP seqshot s_chart_0098
+STORECAP seqshot s_chart_0099
+STORECAP seqshot s_chart_0100
+STORECAP seqshot s_chart_0101
+STORECAP seqshot s_chart_0102
+STORECAP seqshot s_chart_0103
+STORECAP seqshot s_chart_0104
+STORECAP seqshot s_chart_0105
+STORECAP seqshot s_chart_0106
+STORECAP seqshot s_chart_0107
+STORECAP seqshot s_chart_0108
+STORECAP seqshot s_chart_0109
+STORECAP seqshot s_chart_0110
+STORECAP seqshot s_chart_0111
+STORECAP seqshot s_chart_0112
+STORECAP seqshot s_chart_0113
+STORECAP seqshot s_chart_0114
+STORECAP seqshot s_chart_0115
+STORECAP seqshot s_chart_0116
+STORECAP seqshot s_chart_0117
+STORECAP seqshot s_chart_0118
+STORECAP seqshot s_chart_0119
+STORECAP seqshot s_chart_0120
+STORECAP seqshot s_chart_0121
+STORECAP seqshot s_chart_0122
+STORECAP seqshot s_chart_0123
+STORECAP seqshot s_chart_0124
+STORECAP seqshot s_chart_0125
+STORECAP seqshot s_chart_0126
+STORECAP seqshot s_chart_0127
+STORECAP seqshot s_chart_0128
+STORECAP seqshot s_chart_0129
+STORECAP seqshot s_chart_0130
+STORECAP seqshot s_chart_0131
+STORECAP seqshot s_chart_0132
+STORECAP seqshot s_chart_0133
+STORECAP seqshot s_chart_0134
+STORECAP seqshot s_chart_0135
+STORECAP seqshot s_chart_0136
+STORECAP seqshot s_chart_0137
+STORECAP seqshot s_chart_0138
+STORECAP seqshot s_chart_0139
+STORECAP seqshot s_chart_0140
+STORECAP seqshot s_chart_0141
+STORECAP seqshot s_chart_0142
+STORECAP seqshot s_chart_0143
+STORECAP seqshot s_chart_0144
+STORECAP seqshot s_chart_0145
+STORECAP seqshot s_chart_0146
+STORECAP seqshot s_chart_0147
+STORECAP seqshot s_chart_0148
+STORECAP seqshot s_chart_0149
+STORECAP seqshot s_chart_0150
+STORECAP seqshot s_chart_0151
+STORECAP seqshot s_chart_0152
+STORECAP seqshot s_chart_0153
+STORECAP seqshot s_chart_0154
+STORECAP seqshot s_chart_0155
+STORECAP seqshot s_chart_0156
+STORECAP seqshot s_chart_0157
+STORECAP seqshot s_chart_0158
+STORECAP seqshot s_chart_0159
+STORECAP seqshot s_chart_0160
+STORECAP seqshot s_chart_0161
+STORECAP seqshot s_chart_0162
+STORECAP seqshot s_chart_0163
+STORECAP seqshot s_chart_0164
+STORECAP seqshot s_chart_0165
+STORECAP seq_end s_chart
+STORECAP done all
